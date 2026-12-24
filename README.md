@@ -47,7 +47,8 @@ Arbitrum   no exposure found
 |---|---|---|
 | [blockmachine, SN19](https://blockmachine.io) | Reads approvals and balances on Ethereum, BNB Chain, Base and Arbitrum | **Working** |
 | Desearch, SN22 | Finds the first public reports of a new hack | Planned |
-| Chutes, SN64 | Works out which address in a report is the hacked contract | Planned |
+| Harnyx, SN67 | Researches a report and names the hacked contract, with sources | Planned |
+| Hippius, SN75 | Stores the evidence behind each alert | Planned |
 
 One wallet check is about 20,000 on-chain reads. SN19 answers them in 11 requests, in about 3 to 5 seconds in our tests.
 
@@ -66,9 +67,9 @@ If a chain cannot be read, the tool says so. It never treats a failed check as g
 
 The full design, with the measurements behind each decision, is in [docs/design.md](docs/design.md).
 
-1. Test Desearch and Chutes on past incidents
+1. Test Desearch and Harnyx on past incidents
 2. Wallet page, Telegram alerts, and reminders until the approval is gone
-3. Early detection, measured against how long the public list takes today (median 16.5 hours after the first cited post, over 18 incidents)
+3. Early detection, run silently first and measured against how long the public list takes today (median 16.5 hours after the first cited post, over 18 incidents)
 
 ## Development
 

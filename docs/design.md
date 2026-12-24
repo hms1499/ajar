@@ -2,7 +2,6 @@
 
 - **Status:** design approved on 24 December 2026. A proof of concept of the wallet check exists; everything else is planned.
 - **"StillExposed" is a working name.**
-- **"P1"** marks work that comes after the first complete version.
 
 ---
 
@@ -27,7 +26,7 @@ Everything below was measured on 24 December 2026 with public data and no API ke
 | E1 | How often does this happen? | 13 incidents in 2026, about $25M stolen; 3 of them in December | The product behaves like insurance and is silent most of the time. It must be useful the moment a wallet is pasted |
 | E2 | Do four chains give enough coverage? | Ethereum, BNB Chain, Base and Arbitrum touch 71 of 76 incidents, and all 13 from 2026 | Launch on these four |
 | E3 | Do victims revoke on their own? | In one PoolTogether drain transaction (15 December), USDC was taken from 55 addresses. **54 of them still had the approval 9 days later**; the other one is a contract. Those 54 now hold 0 USDC | Keep reminding until it is fixed. Separate "funds at risk now" from "future deposits at risk" |
-| E4 | How fast does public news arrive? | For the 5 incidents with a transaction to compare: the first cited post came 2.8 h, 11 h, 20 h, 20 h and 9 days after the attack | Never promise to beat the first wave. Polling every 5 minutes is enough |
+| E4 | How fast does public news arrive? | For the 5 incidents with a transaction to compare: the first cited post came 2.8 h, 11 h, 20 h, 20 h and 9 days after the attack | Never promise to beat the first wave. Polling every hour is enough |
 | E5 | How fast is the best public list? | From the first cited post to the Revoke.cash listing: **median 16.5 h** (18 incidents since 2025; 5 took over 24 h, 3 were listed before the cited post) | This is the baseline to beat, and also our safety net |
 | E6 | Do posts contain the contract address? | Full text of 26 posts on 17 incidents: 14 posts contain an address, covering 11 of 17 incidents. **4 posts include an address in the wrong role**, such as the attacker's wallet | AI cannot be the source of truth. Read the thread and linked pages, then verify on chain |
 | E7 | Who posts first? | Of 18 incidents: the project itself 8, security accounts 8, individuals 2 | A trusted-account list is not enough. A keyword query is needed too |
@@ -114,61 +113,68 @@ People who are not affected receive nothing. Message text comes from **fixed tem
 |---|---|---|---|
 | **A. Public reports plus on-chain verification** | Covers many incident types; explainable, with sources | Later than the attack itself (E4) | **Chosen** |
 | B. On-chain detection only | Potentially the fastest | Sample too small (E12); hard to explain to users | Run silently after the MVP |
-| C. Import the Revoke.cash list only | Simple and accurate | Median delay of 16.5 h (E5); does not use Desearch or Chutes | **Safety net under A** |
+| C. Import the Revoke.cash list only | Simple and accurate | Median delay of 16.5 h (E5); does not use Desearch or Harnyx | **Safety net under A** |
 
 Combining A and C gives the product a **floor**. Even if AI detection fails completely, users are still messaged about every incident on the public list.
 
 ### 5.2 Diagram
 
 ```
-   X posts, web                 Revoke.cash list (MIT)
-        │                               │
-        ▼                               │ hourly
+   X posts                      Revoke.cash list (MIT)
+        │ hourly                        │ hourly
+        ▼                               │
  ┌─────────────┐                        │
- │ 1 INGEST    │ Desearch SN22, 5 min   │
+ │ 1 INGEST    │ Desearch SN22          │
  └──────┬──────┘                        │
         ▼                               │
  ┌─────────────┐                        │
- │ 2 TRIAGE    │ Chutes SN64            │
- └──────┬──────┘ schema-checked JSON    │
+ │ 2 FILTER    │ plain code             │
+ └──────┬──────┘ at most 3 leads a day  │
         ▼                               │
  ┌─────────────┐                        │
- │ 3 VERIFY    │ blockmachine SN19      │
+ │ 3 RESEARCH  │ Harnyx SN67            │
+ └──────┬──────┘ JSON with citations    │
+        ▼                               │
+ ┌─────────────┐                        │
+ │ 4 VERIFY    │ blockmachine SN19      │
  └──────┬──────┘                        │
         ▼                               ▼
- ┌──────────────────────────────────────────┐
- │ 4 INCIDENTS  PROVEN · REPORTED · REVIEW  │──► operator approval (REVIEW)
- └──────┬───────────────────────────────────┘
+ ┌──────────────────────────────────────────┐    ┌──────────────┐
+ │ 5 INCIDENTS  PROVEN · REPORTED · REVIEW  │───►│ Evidence     │
+ └──────┬───────────────────────────────────┘    │ Hippius SN75 │
+        │            REVIEW waits for operator   └──────────────┘
         ▼
  ┌─────────────┐      ┌───────────────────┐
- │ 5 EXPOSURE  │◄─────│ Web: paste wallet │
+ │ 6 EXPOSURE  │◄─────│ Web: paste wallet │
  │ SN19, 2k    │      └───────────────────┘
  └──────┬──────┘
         ▼
  ┌─────────────┐      ┌───────────────────┐
- │ 6 NOTIFY    │─────►│ Telegram          │
+ │ 7 NOTIFY    │─────►│ Telegram          │
  └──────┬──────┘      └───────────────────┘
         ▼
-   7 RECHECK every 6 h until the approval is 0
+   8 RECHECK every 6 h until the approval is 0
 
- State: PostgreSQL. Processes: web (Next.js) + worker (Node).
+ State: PostgreSQL. One Next.js app. A scheduler calls its job endpoint every hour.
 ```
 
 ### 5.3 Role of each subnet
 
 | Subnet | Job | If removed | On failure |
 |---|---|---|---|
-| **Desearch (22)** | Finds X posts, reads threads and linked pages | No early detection | Fall back to the public list |
-| **Chutes (64)** | Drops irrelevant posts; identifies the protocol, chain and role of each address | Cannot tell the hacked contract from the attacker's wallet (E6) | Posts wait in the queue and are retried |
+| **Desearch (22)** | Finds new X posts about approval hacks | No early signal | Fall back to the public list |
+| **Harnyx (67)** | Researches one lead: which contract, on which chain, according to which sources | A lead stays a rumour with no confirmed address (E6) | The lead is retried once, then goes to REVIEW |
 | **blockmachine (19)** | Verifies the hack, checks wallets, confirms revocation | The product stops working | Public RPC fallback in batches of 200 (tested on all 4 chains) |
-| **Hippius (75)**, P1 | Stores evidence snapshots and hashes, because posts can be deleted | No historical proof | Keep in PostgreSQL and upload later |
+| **Hippius (75)** | Stores evidence snapshots and hashes, because posts can be deleted | No proof of what was known, and when | Keep in PostgreSQL and upload later |
+
+**Why Harnyx instead of Chutes:** a chat model can only label the text it is given, and a cited post has a correct address in only 11 of 17 incidents. Harnyx searches for the missing address and returns the sources with it. It also has starter credits, and Chutes has no free tier that we could find.
 
 ### 5.4 Incident confidence levels
 
 | Level | Condition | Action |
 |---|---|---|
 | **PROVEN** | In a drain transaction, at least 3 different source wallets had an approval to the suspect contract, read at the block just before the transaction or now | Message exposed wallets |
-| **REPORTED** | The project's official account names the address, **or** at least 2 independent trusted sources name it, **or** it is on the Revoke.cash list | Message exposed wallets, labelled "reported, not yet proven on-chain" |
+| **REPORTED** | The project's official account names the address, **or** at least 2 independent sources name it, counting both trusted X accounts and pages cited by Harnyx, **or** it is on the Revoke.cash list | Message exposed wallets, labelled "reported, not yet proven on-chain" |
 | **REVIEW** | Everything else | Message the operator only, with approve and reject buttons |
 
 REPORTED is acceptable because the action we recommend is revoking one approval. A false alert costs the user a small gas fee. A missed alert can cost them their tokens.
@@ -187,16 +193,17 @@ The threshold of 3 wallets is a starting proposal and will be tuned with the rep
 
 **D2. Every result has three states: `exposed`, `clear`, `unknown`.** A failed call is `unknown`, never `clear`. This is the most important safety rule in the product.
 
-**D3. Poll X ourselves every 5 minutes.** Desearch Monitors run once an hour at most. We use two queries: one for trusted accounts, and one by keyword to catch the affected project's own account (E7). X limits a query to 512 characters.
+**D3. Poll X ourselves every hour.** Desearch Monitors also run hourly, but they add a paid AI screening step and decide relevance for us. Hourly polling costs little speed, because public reports arrive hours after an attack (E4). It also keeps the running cost low. We use two queries: one for trusted accounts, and one by keyword to catch the affected project's own account (E7). X limits a query to 512 characters.
 
-**D4. AI labels facts; it does not create them.** Every address the model returns must appear word for word in the source, or it is dropped. The model has no tools, never sees user wallets, and does not write messages.
+**D4. The AI researches, and code decides.** Harnyx returns JSON with citations. An address is accepted only if it appears word for word in a cited excerpt or in the original post. Harnyx sees public posts only. It never sees user wallets, and it does not write messages.
 
 **D5. Never ask for a wallet connection.** The revoke button opens `revoke.cash/address/{wallet}?chainId={id}&spenderSearch={contract}`. Their source code reads both parameters. Each message also prints the contract address, so users can open the site themselves and check.
 - *Trade-off:* this sends users to a partly competing product. In return, we never become a template for phishing pages that ask for a signature.
 
-**D6. One TypeScript package, two processes, one PostgreSQL database.** The queue is a PostgreSQL table read with `FOR UPDATE SKIP LOCKED`. Telegram uses long polling, so no public webhook is needed. Anyone can run everything with `docker compose up`.
-- *Not serverless,* because the product needs loops that run all the time.
-- *No Redis or queue library,* because the load is small.
+**D6. One Next.js app, one PostgreSQL database, one hourly job.** The web page, the Telegram webhook and the job endpoint are parts of the same app. A scheduler calls the job endpoint with a secret. Each run does a small amount of work, saves its state and exits. Research tasks are started in one run and collected in a later one, so no request waits for them.
+- *Changed from the first version,* which used an always-on worker. Hourly polling makes that unnecessary, and serverless hosting has a free tier.
+- *Free hosting:* Vercel Hobby for the app, Neon for PostgreSQL, and GitHub Actions as the scheduler. Vercel's own cron on Hobby runs only once a day.
+- *Self-hosting:* `docker compose up` starts the app, PostgreSQL and a loop that calls the same endpoint. Anyone can run everything this way.
 
 **D7. No USD values, and limited approvals are shown as limits.** Some approvals are effectively unlimited, and others are capped: one wallet in E3 had approved only 91.19 USDC. An approval of a quadrillion tokens or more reads "can take all your USDC". Anything smaller reads "can take up to 91.19 USDC". Without USD values, no price source is needed.
 
@@ -204,12 +211,13 @@ The threshold of 3 wallets is a starting proposal and will be tuned with the rep
 
 | Part | Choice | Notes (npm versions on 24 December 2026) |
 |---|---|---|
-| Web | Next.js 16.5 | Wallet page, incident pages, `/status` |
+| App | Next.js 16.5 | Wallet page, incident pages, `/status`, Telegram webhook, job endpoint |
 | Chain access | viem 2.58 | Multicall3 support included |
 | Database | PostgreSQL + Drizzle 0.45 | |
 | Telegram | grammY 1.48 | |
 | Validation | Zod 4.6 | Shared by the API and the AI output |
-| Chutes client | `fetch` | OpenAI-compatible API, no SDK needed |
+| Harnyx and Desearch clients | `fetch` | Plain REST. The Harnyx SDK is still v0.1.0 |
+| Evidence storage | `@aws-sdk/client-s3` | Hippius is S3-compatible |
 | Tests | Vitest 5.1 | Needs Node 22.12 or newer |
 
 ---
@@ -219,6 +227,7 @@ The threshold of 3 wallets is a starting proposal and will be tuned with the rep
 | Table | Main columns | Key constraint |
 |---|---|---|
 | `posts` | post id, author, text, time, matching query | `UNIQUE(post_id)` |
+| `research_tasks` | lead, Harnyx task id, idempotency key, status, result, credits charged | `UNIQUE(idempotency_key)`, which prevents paying twice |
 | `incidents` | slug, name, confidence level, state, attack / detection / activation times | `UNIQUE(slug)` |
 | `incident_contracts` | incident, chain, address, `fixed` | `UNIQUE(chain, address)`, which merges duplicate incidents |
 | `incident_assets` | incident, chain, token, kind (`erc20`, `nft`) | |
@@ -239,15 +248,25 @@ A wallet pasted on the website is **not stored** unless the user subscribes to a
 | Fake hack news that lures people to a link | Links from posts are never forwarded. Messages only contain links built by our code, to Revoke.cash and our own pages |
 | A trusted security account is hijacked | One trusted source alone is never enough to send an alert (section 5.4) |
 | A project's official account is hijacked | It can trigger REPORTED alone. The worst case is an unnecessary revoke, because our links never come from the post |
-| A post contains instructions aimed at the AI | The model has no tools, its output must match a schema, and addresses must appear in the source |
+| A post or web page contains instructions aimed at the AI | Harnyx has no access to our systems. Its output must match a schema, and addresses must appear in a cited source |
+| Fake pages mislead the research | Two independent sources or an on-chain proof are still required (section 5.4) |
+| Someone else calls the job endpoint | It requires a secret, and a lock stops two runs at once |
 | A common contract is flagged by mistake | A list of sensitive contracts (Permit2, major routers) always goes to REVIEW |
-| The server is tricked into fetching a URL | The server never opens URLs found in posts. Desearch reads them |
-| The link between a wallet and a person leaks | We store only the chat id and wallet. `/delete` erases both. We state that SN19 sees wallet addresses, and Desearch and Chutes do not |
+| The server is tricked into fetching a URL | The server never opens URLs found in posts. Harnyx reads public pages for us |
+| The link between a wallet and a person leaks | We store only the chat id and wallet. `/delete` erases both. We state that SN19 sees wallet addresses, and the other subnets do not |
 | The wallet page is abused | Rate limit per IP and a short cache |
 | API keys leak | Keys stay on the server. `.env` is never committed; `.env.example` is provided |
 | A process dies midway | Each step saves its state in PostgreSQL and can be run again |
 
-**SN19 capacity:** one wallet check costs 14 request units. Keyless access (60 units/min) supports about 4 checks per minute, which is enough for development. The $9/month plan (1,000 units/min) supports about 71 and is **required before any public demo**. Keyless access also serves only the latest 10,000 blocks, although older transaction receipts were still returned in our tests.
+**SN19 capacity:** one wallet check costs 11 request units.
+
+| Access | Limit | Wallet checks |
+|---|---|---|
+| No key | 60 units per minute per IP address | About 5 per minute |
+| Free key | 10,000 units per month, 100 per minute | About 900 per month |
+| $9 per month | 5 million units, 1,000 per minute | About 90 per minute |
+
+We start on the free tiers. Keyless limits are counted per IP address, and serverless hosts share addresses, so production uses the free key first and the public RPC fallback after that. The paid plan is the first thing to buy if usage grows. Keyless access also serves only the latest 10,000 blocks, although older transaction receipts were still returned in our tests.
 
 ---
 
@@ -255,17 +274,23 @@ A wallet pasted on the website is **not stored** unless the user subscribes to a
 
 This tells us whether the product is any good.
 
-**Data:** incidents from the Revoke.cash list. The trusted-account list and prompts may only be tuned on incidents **from 2024 and earlier**. Incidents from 2025–2026 are held back for the final test, so that we do not grade ourselves on answers we have already seen.
+**Three separate tests, because one test cannot answer every question**
+
+1. **Finding (replay):** can Desearch find a report within the first days, searching by date? Queries are tuned on incidents **from 2024 and earlier**. Incidents from 2025–2026 are held back for one final run.
+2. **Research accuracy:** does Harnyx name the right contract? On past incidents it can also read articles written later, so this score is an **upper limit**, not a forecast.
+3. **Speed (live):** the pipeline runs silently from late December to 17 January. Every lead is timestamped and compared with the Revoke.cash list. This is the only honest measure of speed.
 
 | Metric | Measured baseline | Target |
 |---|---|---|
-| Incidents found with the right address | 11 of 17, by scanning only the cited posts for addresses | ≥ 70% |
-| Wrong addresses sent to users | 4 of 26 posts contain a wrong-role address | 0 |
-| Delay from the first post we see to an alert being ready | Median 16.5 h (public list) | Median ≤ 1 h |
-| False alerts on 30 random days with no incident | None yet | 0 messages sent |
+| Held-out incidents where Desearch finds a relevant post | None yet | At least 13 of 18 |
+| Known incidents where Harnyx names a correct contract | 11 of 17, by scanning the cited posts for addresses | At least 9 of 10 |
+| Wrong addresses accepted by our rules | 4 of 26 posts contain one | 0 |
+| Live delay compared with the public list | The list takes a median of 16.5 h after the first cited post | Reported for every live incident |
 | Wallet check time | 3.3–4.1 s | ≤ 5 s at p95 |
 
-**Against centralised services:** run the same dataset through a centralised LLM and compare RPC limits. First results: keyless SN19 allows 10,000-block log queries and batches of 2,000 checks. Of the three public Ethereum RPCs tried for logs, one required a token for old data, and two capped queries at 100 and 50 blocks.
+About one incident a month reaches the list, so the live test may see only one to three. We will report them individually and draw no statistics from them.
+
+**Against centralised services:** compare RPC limits and the cost per researched incident. First results: keyless SN19 allows 10,000-block log queries and batches of 2,000 checks. Of the three public Ethereum RPCs tried for logs, one required a token for old data, and two capped queries at 100 and 50 blocks.
 
 The targets are proposals. **If we miss one, we will report the real number.**
 
@@ -273,23 +298,23 @@ The targets are proposals. **If we miss one, we will report the real number.**
 
 ## 10. Monthly running cost
 
-| Item | Estimate | Basis |
+| Item | Per month | Basis |
 |---|---:|---|
-| Desearch | $26–52 | 2 queries every 5 minutes, 10–20 posts each, $0.15 per 1,000 posts |
-| Chutes | under $5 | Assumes about 100 posts a day on a low-cost model |
-| blockmachine | $9 | Standard plan, 5 million request units |
-| Hippius (P1) | $1–5 once | Minimum top-up |
-| Server | not priced yet | |
+| Desearch | $2–4 | Hourly, 2 queries, 10–20 posts each |
+| Harnyx | about $6 | Two tasks a day at $0.10 |
+| blockmachine | $0, or $9 | Free tiers, see section 8 |
+| Hippius | $0 | 2 GiB of private storage with a Google or GitHub sign-in |
+| Hosting, database, scheduler, Telegram | $0 | Free tiers |
 
-Desearch gives $5 of credit when a card is attached. These figures come from price lists, not from measured spend.
+These figures come from price lists, not from measured spend. Starter credits cover the first weeks.
 
 ---
 
 ## 11. Roadmap
 
 1. **Now:** check a wallet from the command line against the public incident list.
-2. **Next:** test Desearch and Chutes on past incidents, before building on them.
-3. **Then:** the wallet page, Telegram alerts and reminders, running on the public list.
-4. **After that:** early detection, with the replay benchmark deciding whether it is good enough to use.
+2. **Next:** test Desearch and Harnyx on past incidents, before building on them.
+3. **Alongside:** the wallet page, Telegram alerts and reminders, running on the public list.
+4. **After that:** early detection, first run silently and compared with the public list.
 
-**Not tested yet:** Desearch, Chutes, paid SN19 access, Hippius, Permit2 approvals, the Telegram flow, and whether users want this.
+**Not tested yet:** Desearch, Harnyx, Hippius, the hosting setup, Permit2 approvals, the Telegram flow, and whether users want this.
