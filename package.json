@@ -1,0 +1,26 @@
+{
+  "name": "stillexposed",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Checks whether a wallet still has token approvals to contracts that were hacked.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "check": "node src/cli.ts",
+    "demo": "node scripts/demo.ts",
+    "sync": "node scripts/sync-data.ts",
+    "test": "vitest run",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "viem": "2.58.15"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

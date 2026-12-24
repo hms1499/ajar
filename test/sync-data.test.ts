@@ -1,0 +1,38 @@
+import type { Address } from 'viem'
+import { expect, test } from 'vitest'
+import { pickTokens, toIncidents } from '../scripts/sync-data.ts'
+import type { Token } from '../src/data.ts'
+
+const A: Address = '0x6F5587E191C8b222F634C78111F97c4851663ba4'
+const B: Address = '0x9F4C5D8d9BE360DF36E67F52aE55C1B137B4d0C4'
+const raw = (o = {}) => ({ name: 'X', date: '2026-01-01', addresses: [{ chainId: 1, address: A }], ...o })
+const token = (symbol: string, n: number): Token => ({ chainId: 1, address: `0x${String(n).padStart(40, 'A')}`, symbol, decimals: 18 })
+
+test('drops incidents marked fixed', () =>
+  expect(toIncidents([{ slug: 'x', raw: raw({ fixed: true }) }])).toEqual({ incidents: [], skipped: [] }))
+
+test('keeps only contracts on our four chains', () => {
+  const addresses = [{ chainId: 1, address: A }, { chainId: 137, address: B }]
+  expect(toIncidents([{ slug: 'x', raw: raw({ addresses }) }]).incidents).toEqual([
+    { slug: 'x', name: 'X', date: '2026-01-01', contracts: [{ chainId: 1, address: A }] },
+  ])
+})
+
+test('drops incidents that are only on other chains', () =>
+  expect(toIncidents([{ slug: 'x', raw: raw({ addresses: [{ chainId: 137, address: B }] }) }]).incidents).toEqual([]))
+
+test('lists incidents with over 500 contracts as skipped, not silently dropped', () => {
+  const addresses = Array(501).fill({ chainId: 8453, address: A })
+  expect(toIncidents([{ slug: 'big', raw: raw({ addresses }) }])).toEqual({ incidents: [], skipped: ['big'] })
+})
+
+test('ranks tokens by approvals and always keeps the core symbols', () => {
+  const [DAI, PEPE, USDC] = [token('DAI', 1), token('PEPE', 2), token('USDC', 3)]
+  const approvals = new Map([[PEPE.address.toLowerCase(), 9], [USDC.address.toLowerCase(), 5]])
+  expect(pickTokens([DAI, PEPE, USDC], approvals, 2).map(t => t.symbol).sort()).toEqual(['DAI', 'USDC'])
+})
+
+test('leaves out tokens nobody approved recently unless they are core', () => {
+  const [OLD, PEPE] = [token('OLD', 1), token('PEPE', 2)]
+  expect(pickTokens([OLD, PEPE], new Map([[PEPE.address.toLowerCase(), 1]]), 50)).toEqual([PEPE])
+})

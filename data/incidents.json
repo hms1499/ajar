@@ -1,0 +1,2400 @@
+{
+ "sourceCommit": "8a3beea92a93cbff7347f8446220cb5bc1fac05f",
+ "incidents": [
+  {
+   "slug": "402bridge",
+   "name": "402bridge Hack / Rug Pull",
+   "date": "2025-10-27",
+   "contracts": [
+    {
+     "chainId": 8453,
+     "address": "0xed1AFc4DCfb39b9ab9d67f3f7f7d02803cEA9FC5"
+    }
+   ]
+  },
+  {
+   "slug": "aperture-finance",
+   "name": "Aperture Finance Hack",
+   "date": "2026-01-25",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0xD83d960deBEC397fB149b51F8F37DD3B5CFA8913"
+    },
+    {
+     "chainId": 1,
+     "address": "0x7d0047B9d66bCDEb3C16e788336b2ab66601d857"
+    },
+    {
+     "chainId": 1,
+     "address": "0xe008901D50a5740A5F52936c1d398C1f645e05cB"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xD83d960deBEC397fB149b51F8F37DD3B5CFA8913"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xe008901D50a5740A5F52936c1d398C1f645e05cB"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xccc715f90B31ca93eCEA9FA22F9A70ac02486e12"
+    },
+    {
+     "chainId": 56,
+     "address": "0x03BE7eFd24efaD6539931CeaAEEb5E02868bdB63"
+    },
+    {
+     "chainId": 56,
+     "address": "0xEF6dD72c942FD30DE86ED1372636f070c60ae7A5"
+    },
+    {
+     "chainId": 56,
+     "address": "0xe008901D50a5740A5F52936c1d398C1f645e05cB"
+    },
+    {
+     "chainId": 56,
+     "address": "0x4F42cB936EedFBcC5216C7Fc67EE52CcCFb56BF9"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x9D92e134fD74A370178B9E9960f7D5e818fE87c5"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xe008901D50a5740A5F52936c1d398C1f645e05cB"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x09243cBbd312d73eE671C1e3B473FBdFd91b2324"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x37f610E717fa767469C995Df941788b5D50c3724"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x4F42cB936EedFBcC5216C7Fc67EE52CcCFb56BF9"
+    }
+   ]
+  },
+  {
+   "slug": "atlantis-loans",
+   "name": "Atlantis Loans Hack",
+   "date": "2023-06-10",
+   "contracts": [
+    {
+     "chainId": 56,
+     "address": "0x7c0697155617b7A797CB7517d483DbBdB17089CF"
+    },
+    {
+     "chainId": 56,
+     "address": "0x24ce0E8a115b850DD9f8f28125534f102059A307"
+    },
+    {
+     "chainId": 56,
+     "address": "0xd47084cC0e974e5B88958FCA5FaFB7f7726C4058"
+    },
+    {
+     "chainId": 56,
+     "address": "0xE7E304F136c054Ee71199Efa6E26E8b0DAe242F3"
+    },
+    {
+     "chainId": 56,
+     "address": "0x0503FEaa5854E55E5607e40371e2a1b0d1B9df7F"
+    },
+    {
+     "chainId": 56,
+     "address": "0x788A791FF9641A5e1fF3596487b120c348bE1Db3"
+    },
+    {
+     "chainId": 56,
+     "address": "0xfEAd9619e88464e5aD1Ea9Df458dcc147F03ea0C"
+    },
+    {
+     "chainId": 56,
+     "address": "0x558B96Ee93Ea9C7ec9839BEAfab641d75F94E9a3"
+    },
+    {
+     "chainId": 56,
+     "address": "0x4e9bF21Ce718Dde4be2E0F5b167181b8AdAd12F6"
+    },
+    {
+     "chainId": 56,
+     "address": "0x59123a930E52b52EdB27F91135253331F36cd87c"
+    },
+    {
+     "chainId": 56,
+     "address": "0xCc7Fc8666F6e62cB44aa781de841eE6Be3BbE54c"
+    },
+    {
+     "chainId": 56,
+     "address": "0x219db7E6F8A609645E8559F8553A48C6e6b17f57"
+    },
+    {
+     "chainId": 56,
+     "address": "0xd7C38eb724a4610A9fB78F3f9F6C400577e30AC2"
+    },
+    {
+     "chainId": 56,
+     "address": "0xC182Ea25C72cE276F80748497775499059F6c74e"
+    },
+    {
+     "chainId": 56,
+     "address": "0x02A7dE4598DA1F18CB6AB85D342b4688FEC66E6B"
+    },
+    {
+     "chainId": 56,
+     "address": "0x2F4ba3A96B9B5b660C78310FddE4987c09a2eEba"
+    },
+    {
+     "chainId": 56,
+     "address": "0x5c81c0f55A15Dbc97749A83c843044702768A2A2"
+    },
+    {
+     "chainId": 56,
+     "address": "0x2C5056167cb2797a7D82996800F896D4F0684343"
+    },
+    {
+     "chainId": 56,
+     "address": "0x350bD6EFE303F5D6E10bD9e9d6347bc4a3E708c0"
+    },
+    {
+     "chainId": 56,
+     "address": "0x1e3C741e1d94b88871dCE2A9b55CC2b2b10AD04f"
+    },
+    {
+     "chainId": 56,
+     "address": "0x26458660BC2f9112e43De7f0DAE003298c6a6DC4"
+    },
+    {
+     "chainId": 56,
+     "address": "0x96FfC0C6e91FD65460Bd1dd180500fA5bDa11940"
+    },
+    {
+     "chainId": 56,
+     "address": "0x20c7E6eb3FaB3990A0DB8b2EEd57FF7d799603f9"
+    },
+    {
+     "chainId": 56,
+     "address": "0x14f235Bb338804D194679BEF1eD7F619F4fE684F"
+    },
+    {
+     "chainId": 56,
+     "address": "0x8DF3719eB4C9F17ecF30bA298CC2Da7c88162894"
+    },
+    {
+     "chainId": 56,
+     "address": "0x6A3EbE48a297a61048ddbeB0eF62da4E35eF11f2"
+    }
+   ]
+  },
+  {
+   "slug": "auctus",
+   "name": "Auctus Hack",
+   "date": "2022-03-26",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0xE7597F774fD0a15A617894dc39d45A28B97AFa4f"
+    }
+   ]
+  },
+  {
+   "slug": "badger",
+   "name": "BadgerDAO Frontend Hack",
+   "date": "2021-12-02",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x1FCdb04d0C5364FBd92C73cA8AF9BAA72c269107"
+    }
+   ]
+  },
+  {
+   "slug": "bancor",
+   "name": "Bancor Hack",
+   "date": "2020-06-18",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x8dFEB86C7C962577deD19AB2050AC78654feA9F7"
+    },
+    {
+     "chainId": 1,
+     "address": "0x5f58058C0eC971492166763c8C22632B583F667f"
+    },
+    {
+     "chainId": 1,
+     "address": "0x923cAb01E6a4639664aa64B76396Eec0ea7d3a5f"
+    }
+   ]
+  },
+  {
+   "slug": "bankroll-network",
+   "name": "Bankroll Network Hack",
+   "date": "2025-06-19",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x7B3611b0AfFc27D212A68293831d3B55354B802F"
+    },
+    {
+     "chainId": 1,
+     "address": "0x84A4eCCB81A1Fd0867C7682E2c85FFeF4538A2F4"
+    },
+    {
+     "chainId": 56,
+     "address": "0xAdEfb902CaB716B8043c5231ae9A50b8b4eE7c4e"
+    },
+    {
+     "chainId": 56,
+     "address": "0x16d0a151297a0393915239373897bCc955882110"
+    },
+    {
+     "chainId": 56,
+     "address": "0x0a15B914388d48d77fE70c8a832cD992dD05e76E"
+    },
+    {
+     "chainId": 56,
+     "address": "0x313E71df70b106BD8e456cfbAfd3583595EdE490"
+    },
+    {
+     "chainId": 56,
+     "address": "0xeF6676536a1d98942d149f52708770e11Db47BcE"
+    }
+   ]
+  },
+  {
+   "slug": "barnbridge",
+   "name": "BarnBridge Governance Attack",
+   "date": "2026-07-15",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0xDAA037F99d168b552c0c61B7Fb64cF7819D78310"
+    },
+    {
+     "chainId": 1,
+     "address": "0x372d02e58a8Fcf42114232F614D57f31401d4C7D"
+    },
+    {
+     "chainId": 1,
+     "address": "0xe6c1A8E7a879d7feBB8144276a62f9a6b381bd37"
+    },
+    {
+     "chainId": 1,
+     "address": "0x37923EB0F4a9097B2774eAB9D928AFaD6196cf76"
+    },
+    {
+     "chainId": 1,
+     "address": "0x99230f93135f3650ab5706b7B6D4B30b4EE961C9"
+    },
+    {
+     "chainId": 1,
+     "address": "0xA4f8310CD972b1fc3CA9F130b235A91bc882baDb"
+    },
+    {
+     "chainId": 1,
+     "address": "0xbF5649526aa1DC1dAA82ED29dDc65149278CA5d8"
+    },
+    {
+     "chainId": 1,
+     "address": "0x6ac048eE380cBf0Cb22c30401e710c28d91EB94d"
+    },
+    {
+     "chainId": 1,
+     "address": "0x7B1E1A841afE589F1b5337a2Eec41A18a58475Be"
+    },
+    {
+     "chainId": 1,
+     "address": "0x5cFcFb6171db72a26b84bc50EdD2d80b0F3fc094"
+    },
+    {
+     "chainId": 1,
+     "address": "0x02Cbe7FeAa8B969aCC43ab368B6ed45Cb63F3354"
+    }
+   ]
+  },
+  {
+   "slug": "basketdao-2021",
+   "name": "BasketDAO Peripheral Exploit",
+   "date": "2021-10-22",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x1f316C385a5249c83f48061DE45E691ACDc98F06"
+    }
+   ]
+  },
+  {
+   "slug": "basketdao",
+   "name": "BasketDAO Hack",
+   "date": "2022-03-27",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x4622aFF8E521A444C9301dA0efD05f6b482221b8"
+    },
+    {
+     "chainId": 1,
+     "address": "0x01A903c12A2Dd87A5410173A29543504DF8bD14B"
+    }
+   ]
+  },
+  {
+   "slug": "biswap-migrator",
+   "name": "Biswap v3 Migrator Hack",
+   "date": "2023-06-30",
+   "contracts": [
+    {
+     "chainId": 56,
+     "address": "0x839b0AFD0a0528ea184448E890cbaAFFD99C1dbf"
+    },
+    {
+     "chainId": 56,
+     "address": "0xb7933eB7A36CE8387910519f9ebA49403871c4C0"
+    }
+   ]
+  },
+  {
+   "slug": "bitkeep",
+   "name": "BitKeep Swap Hack",
+   "date": "2022-10-17",
+   "contracts": [
+    {
+     "chainId": 56,
+     "address": "0x75eB01BF6E265e2a7dbba1644913b5ADf0cC12DE"
+    }
+   ]
+  },
+  {
+   "slug": "bitmor",
+   "name": "Bitmor Hack",
+   "date": "2026-05-25",
+   "contracts": [
+    {
+     "chainId": 8453,
+     "address": "0x1D3F8fcfE508D7031c242E213B27FbE432f52c67"
+    }
+   ]
+  },
+  {
+   "slug": "brahma",
+   "name": "Brahma Hack",
+   "date": "2022-11-09",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0xD248B30A3207A766d318C7A87F5Cf334A439446D"
+    }
+   ]
+  },
+  {
+   "slug": "bscex",
+   "name": "BSCex Hack",
+   "date": "2023-02-27",
+   "contracts": [
+    {
+     "chainId": 56,
+     "address": "0x26585626e4A8D4fc409146B47a61790D9008967c"
+    },
+    {
+     "chainId": 56,
+     "address": "0x8F34C8232d482Cb65Fea0d05184596001997D352"
+    },
+    {
+     "chainId": 56,
+     "address": "0x544fde4E25dd7E0aFf084F4975D808AE366b746B"
+    },
+    {
+     "chainId": 56,
+     "address": "0x6D8981847Eb3cc2234179d0F0e72F6b6b2421a01"
+    }
+   ]
+  },
+  {
+   "slug": "bzx",
+   "name": "bZx Hack",
+   "date": "2021-11-05",
+   "contracts": [
+    {
+     "chainId": 56,
+     "address": "0x97eBF27d40D306aD00bb2922E02c58264b295a95"
+    },
+    {
+     "chainId": 56,
+     "address": "0xDa4f261f26C82766408dcF6Ba1b510fA8e64eFE9"
+    },
+    {
+     "chainId": 56,
+     "address": "0xf326b42A237086F1De4E7D68F2d2456fC787bc01"
+    },
+    {
+     "chainId": 56,
+     "address": "0x7343b25c4953f4C57ED4D16c33cbEDEFAE9E8Eb9"
+    },
+    {
+     "chainId": 56,
+     "address": "0x949cc03E43C24A954BAa963A00bfC5ab146c6CE7"
+    },
+    {
+     "chainId": 56,
+     "address": "0xacD39C8d46461bCa7D5Fb23eCD57A4CB0D31fAB5"
+    },
+    {
+     "chainId": 56,
+     "address": "0xC5b6cC0A9D61600BE42e83d8fA1331dB9E29e48C"
+    },
+    {
+     "chainId": 56,
+     "address": "0x49646513609085f39D9e44b413c74530Ba6E2c0F"
+    },
+    {
+     "chainId": 56,
+     "address": "0xA9f5746E6A44Cc40fC58B291c0f55FcA69389f1b"
+    },
+    {
+     "chainId": 56,
+     "address": "0xA726F2a7B200b03beB41d1713e6158e0bdA8731F"
+    },
+    {
+     "chainId": 56,
+     "address": "0xC47812857A74425e2039b57891a3DFcF51602d5d"
+    },
+    {
+     "chainId": 56,
+     "address": "0x1FDCA2422668B961E162A8849dc0C2feaDb58915"
+    }
+   ]
+  },
+  {
+   "slug": "celer",
+   "name": "Celer Frontend Hack",
+   "date": "2022-08-17",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x2A2aA50450811Ae589847D670cB913dF763318E8"
+    },
+    {
+     "chainId": 56,
+     "address": "0x5895da888Cbf3656D8f51E5Df9FD26E8E131e7CF"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x9c8B72f0D43BA23B96B878F1c1F75EdC2Beec9F9"
+    }
+   ]
+  },
+  {
+   "slug": "civtrade",
+   "name": "CivTrade Hack",
+   "date": "2023-07-08",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x7CAEC5E4a3906d0919895d113F7Ed9b3a0cbf826"
+    },
+    {
+     "chainId": 1,
+     "address": "0xF169BD68ED72B2fdC3C9234833197171AA000580"
+    }
+   ]
+  },
+  {
+   "slug": "concentric",
+   "name": "Concentric Hack",
+   "date": "2024-01-22",
+   "contracts": [
+    {
+     "chainId": 42161,
+     "address": "0x8883d82E852F966ce88A9a9917D70d6f9E3933d9"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xd0Bf4ae42E262b6BEa561a424E53525DF83F6368"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x2adA5779759B164Bee3F35392033F2EA213de436"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x600d0B555c0E2143C846a61C370106cB2A60dfb1"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x3Cc167d53AbEEA49bc780DA36104a9992bCd4De9"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x7F8863c2086FdE3d199f5dD27d555574D1bb7228"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x6277F4F9F55Bfc331Bcbe8dB2f221Ae186489915"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x319e70FC896A138619617B7D06f0DFcd2e554808"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x39c1bC90bA23d4D95EAfA9335ceB83e0826e7EA7"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x0f9da8eaf006079d772955644BaC36f17934b36E"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x920e5A9E4C8D8F8aE624230734B992fC18E000E9"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x02F747d9Cc9CB03D8e6Bb13B54ae609710aA5072"
+    }
+   ]
+  },
+  {
+   "slug": "cowswap",
+   "name": "CoW Swap DNS Hijack",
+   "date": "2026-04-14",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0xAfb2423F447D3e16931164C9970B9741aAb1723E"
+    },
+    {
+     "chainId": 1,
+     "address": "0x87690AB6c4228fAc0d77e94B3F9E47A7184bb430"
+    },
+    {
+     "chainId": 1,
+     "address": "0xBD364db4f6C1e3AE5c437E109260c4951ECAacC5"
+    },
+    {
+     "chainId": 1,
+     "address": "0xA6A59F6148b1397F62B74F1E331CF5Af2E1DA1A7"
+    },
+    {
+     "chainId": 1,
+     "address": "0xed0e416e0fEEA5b484ba5c95d375545AC2b60572"
+    },
+    {
+     "chainId": 56,
+     "address": "0xAfb2423F447D3e16931164C9970B9741aAb1723E"
+    },
+    {
+     "chainId": 56,
+     "address": "0xE0F07f64C6247168ce71B68FefB8CE2F9e8Cdcea"
+    },
+    {
+     "chainId": 56,
+     "address": "0x5a929ff9e5FAbb291814dc26CE1b8994A27174C5"
+    },
+    {
+     "chainId": 56,
+     "address": "0xb1857E250af4E48aC5778d967d8645c044EaA6fA"
+    },
+    {
+     "chainId": 56,
+     "address": "0x60Ec169e0688b9C7B7784A2b4de2F9e84Ebaf3d7"
+    },
+    {
+     "chainId": 56,
+     "address": "0x41e0990A226fe317061C5eA80625Bf1F5F973456"
+    },
+    {
+     "chainId": 56,
+     "address": "0x0921b3FD3893DE5518aCE08A20C115DacD09fDDC"
+    },
+    {
+     "chainId": 56,
+     "address": "0x1360232dC0461784f7496aA2360Fe7AEE2CA7226"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xAfb2423F447D3e16931164C9970B9741aAb1723E"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x6D44232C0C4F8B9D28dB0cC8E8Ae5ff234Adcd51"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x37C20ddC680925dc747310981a3f057300f9e276"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x3ee8f9848c5B55d84b5211c6a3c1C4289fEBaaFC"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x563c770e1ddDada7BD0F1dd14a020b6511388b8B"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x2299541e615A322d96f4D44b221839b37fc7B2A0"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xAfb2423F447D3e16931164C9970B9741aAb1723E"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x251db0b02A3516e5c70d5A49287c84EB4526d0c6"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x27C4BC76Ade76Bf688c5d847679F62dFc2d5A5e8"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x9448803C95baD8f89fAdf787DC0f43597d8F9e39"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xAb82a0E627127234452Cdfd8eAc9332586b2bbCE"
+    }
+   ]
+  },
+  {
+   "slug": "curve",
+   "name": "Curve Frontend Hack",
+   "date": "2022-08-09",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x9Eb5F8e83359Bb5013f3D8eee60bDCe5654e8881"
+    }
+   ]
+  },
+  {
+   "slug": "dexible",
+   "name": "Dexible Hack",
+   "date": "2023-02-17",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0xDE62E1b0edAa55aAc5ffBE21984D321706418024"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x7222B106ACaC96Dc5DbDBB4Eefa7649Dd1f5d434"
+    },
+    {
+     "chainId": 56,
+     "address": "0x53f416f782Ded95285C179F6cEEcA80324Bf4Cf7"
+    }
+   ]
+  },
+  {
+   "slug": "dolomite",
+   "name": "Dolomite Hack",
+   "date": "2024-03-20",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0xE2466deB9536A69BF8131Ecd0c267EE41dd1cdA0"
+    }
+   ]
+  },
+  {
+   "slug": "dydx",
+   "name": "dYdX Hack",
+   "date": "2021-11-27",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x53773fE5ff4451c896127Dd2c91b8dE7ac51Ba2C"
+    }
+   ]
+  },
+  {
+   "slug": "ekubo",
+   "name": "Ekubo Hack",
+   "date": "2026-05-05",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x8CCB1ffD5C2aa6Bd926473425Dea4c8c15DE60fd"
+    },
+    {
+     "chainId": 1,
+     "address": "0x8F52903D17E2D8d6c77D1A1DE0Cc975b6b5a0D15"
+    },
+    {
+     "chainId": 1,
+     "address": "0x4F168f17923435c999f5C8565ACAb52C2218EdF2"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xC93C4Ad185CA48d66FEfe80f906a67ef859fc47d"
+    }
+   ]
+  },
+  {
+   "slug": "furucombo",
+   "name": "Furucombo Hack",
+   "date": "2021-02-27",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x17e8Ca1b4798B97602895f63206afCd1Fc90Ca5f"
+    }
+   ]
+  },
+  {
+   "slug": "galxe",
+   "name": "Galxe Frontend Hack",
+   "date": "2023-10-06",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x0000eaab14253e1421aef4F48eE539F2653C0000"
+    },
+    {
+     "chainId": 1,
+     "address": "0x00008c6Dc619b0ea53dd8d02B58Bb726aFc40000"
+    },
+    {
+     "chainId": 56,
+     "address": "0x0000eaab14253e1421aef4F48eE539F2653C0000"
+    },
+    {
+     "chainId": 56,
+     "address": "0x00008c6Dc619b0ea53dd8d02B58Bb726aFc40000"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x0000eaab14253e1421aef4F48eE539F2653C0000"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x00008c6Dc619b0ea53dd8d02B58Bb726aFc40000"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x0000eaab14253e1421aef4F48eE539F2653C0000"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x00008c6Dc619b0ea53dd8d02B58Bb726aFc40000"
+    }
+   ]
+  },
+  {
+   "slug": "gondi",
+   "name": "GONDI Hack",
+   "date": "2026-03-09",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0xc10472AC1BF9F2E58Ff2C83596b4535334c90814"
+    },
+    {
+     "chainId": 1,
+     "address": "0x1FBa531724Ea2493a15Bf5c4EA05f6aB5C0FCd62"
+    },
+    {
+     "chainId": 1,
+     "address": "0x53CeDa4C47585df08201955820E23Bb261489140"
+    },
+    {
+     "chainId": 1,
+     "address": "0x3b59bFfe109e0f33F20887343759a98b48ecDF5F"
+    },
+    {
+     "chainId": 1,
+     "address": "0xfD31a0Cd628F0bab2cC174C3AbD6BFc2d01Aca61"
+    }
+   ]
+  },
+  {
+   "slug": "harvest-keeper",
+   "name": "Harvest Keeper Rug Pull",
+   "date": "2023-03-17",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x250CE5a8d8a8F0345Fb8708E0575C8Ede7710c14"
+    },
+    {
+     "chainId": 56,
+     "address": "0x250CE5a8d8a8F0345Fb8708E0575C8Ede7710c14"
+    }
+   ]
+  },
+  {
+   "slug": "hashflow",
+   "name": "Hashflow Hack",
+   "date": "2023-06-14",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x79cdFd7Bc46D577b95ed92bcdc8abAba1844Af0c"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x36c543B8bb76b330ecB66A13c1C1377f889f1919"
+    },
+    {
+     "chainId": 56,
+     "address": "0x375E05F6e12028e933ce598Ad1BEd7f1194aB071"
+    }
+   ]
+  },
+  {
+   "slug": "kreatorhood",
+   "name": "Kreatorhood Hack",
+   "date": "2026-12-05",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x086c81a5bD098c8c54c91E5921473281e972F305"
+    }
+   ]
+  },
+  {
+   "slug": "ledger-connect-kit",
+   "name": "Ledger Connect Kit Hack",
+   "date": "2023-12-14",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x9af49EB880E0eF621Fd45c6CB8C4738f6F59DAfa"
+    },
+    {
+     "chainId": 1,
+     "address": "0xcD4044190D80d46554744350A3A5e5e3Cc02d2C7"
+    },
+    {
+     "chainId": 1,
+     "address": "0x000067464bdCBeC51051ddCcE8551e702F130000"
+    },
+    {
+     "chainId": 1,
+     "address": "0x464dfDBD9d304DDa059E2e76F83421F45B358BE0"
+    },
+    {
+     "chainId": 1,
+     "address": "0x3b5d4EdBf190202D3C755A4F64C576c37e788f4E"
+    },
+    {
+     "chainId": 1,
+     "address": "0xD3C9b275A2F07edc7302a39144deE4B5a162dc62"
+    },
+    {
+     "chainId": 1,
+     "address": "0xA95Ae71E40BDC8Dfef525D17bbC86Ca6c4e5eb43"
+    },
+    {
+     "chainId": 1,
+     "address": "0x561c288b1d0c46574952F507c3c9A5D34D6937F9"
+    },
+    {
+     "chainId": 1,
+     "address": "0x2888811C0342eFD2E35718d94B12B422C60Ad1dc"
+    },
+    {
+     "chainId": 1,
+     "address": "0x38a78a0B73f432382eA23EE0cFEBC44ef4F7cC53"
+    },
+    {
+     "chainId": 1,
+     "address": "0xDFD5B70673D9900218c3Bb8487f9C18B474E88b6"
+    },
+    {
+     "chainId": 1,
+     "address": "0xa99258A6Fd209d9C269Ff3335B03a86d349c193D"
+    },
+    {
+     "chainId": 1,
+     "address": "0xA25243dA422f04Ed0bA3aa445bc3FF4fAD53fbfB"
+    },
+    {
+     "chainId": 1,
+     "address": "0xEB1014723e2D23F396E86F5b04EE7f7d251e298B"
+    },
+    {
+     "chainId": 1,
+     "address": "0xB62a435296D3729A54F1Bd095991CEa8696940F1"
+    },
+    {
+     "chainId": 1,
+     "address": "0x665932486b2a635DDBBD4F982FdF4E6430CDE431"
+    },
+    {
+     "chainId": 1,
+     "address": "0x0Fc039046C23C13E37C7C554468f3D80bD798331"
+    },
+    {
+     "chainId": 1,
+     "address": "0x94f09028204Fb1455c2F47018C93a865A7CE9a91"
+    },
+    {
+     "chainId": 1,
+     "address": "0x522BCEfE3e7261A5227cabF961E4F89AD757482f"
+    },
+    {
+     "chainId": 1,
+     "address": "0xBd10BBDfd000E9a7609fadA79baa450Eb441D460"
+    },
+    {
+     "chainId": 1,
+     "address": "0x1bdD75C80Ac5191245C656Ed0f61CA73CB7018ac"
+    },
+    {
+     "chainId": 1,
+     "address": "0x68FB18eac6324B04d733eAee047F3286E927c5ff"
+    },
+    {
+     "chainId": 1,
+     "address": "0xf5e2E79A63c864C62CFa50142e35d33b197B671C"
+    },
+    {
+     "chainId": 1,
+     "address": "0x350b68cC074b81a871712a9FB6C09685C740F60b"
+    },
+    {
+     "chainId": 1,
+     "address": "0x16fbd834934961B4E72282E203e307b3FE9a8e17"
+    },
+    {
+     "chainId": 1,
+     "address": "0xc1eb1416b4AD9D452f6E4dF1A09aAF61b90B1E01"
+    },
+    {
+     "chainId": 1,
+     "address": "0xBFb8E844F2B88dc2d6380d812F13C7e7F07be309"
+    },
+    {
+     "chainId": 1,
+     "address": "0xD28bdB3a27cfEcdBe21494449B5aCff26930AdcF"
+    },
+    {
+     "chainId": 1,
+     "address": "0xE0f7021a736C0ea6B9b7d037Ca77Dc401Bf823E5"
+    },
+    {
+     "chainId": 1,
+     "address": "0xBf29b6eEB75042fB84E68f7126Ead276B45e3fc1"
+    },
+    {
+     "chainId": 1,
+     "address": "0x1bed77a251dB4371086ae9D72b10e0fF0FDE04a7"
+    },
+    {
+     "chainId": 1,
+     "address": "0xC600F6F69Ed64B7C9A3B1f7C13434F7a77dC6321"
+    },
+    {
+     "chainId": 1,
+     "address": "0x1F8526C085a7A9DdD9B9106ecf28E246D6fd082f"
+    },
+    {
+     "chainId": 1,
+     "address": "0x7433000728A86E66d0151cdbC55c773e3D70d448"
+    },
+    {
+     "chainId": 1,
+     "address": "0xacA4eF195CfA9BF94DfA93F05d50a3dbC4d6dFE4"
+    },
+    {
+     "chainId": 1,
+     "address": "0x21834f8C1a2A81Ef8Bae0c546F0EbbFE8F08193C"
+    },
+    {
+     "chainId": 56,
+     "address": "0x000067464bdCBeC51051ddCcE8551e702F130000"
+    },
+    {
+     "chainId": 56,
+     "address": "0xc28A7b73d192Dc90312b90f8983C7FAF49DD8478"
+    },
+    {
+     "chainId": 56,
+     "address": "0xb9B30B9816Fa575bAadb976E03DE0AE52726A00E"
+    },
+    {
+     "chainId": 56,
+     "address": "0xA7f1e301E331a304CB2C77838928eAc8BBC8112D"
+    },
+    {
+     "chainId": 56,
+     "address": "0x4273B852cDC33e4E8Ae2792CF3AEC0d0f4E4D2f6"
+    },
+    {
+     "chainId": 56,
+     "address": "0xB3D4d0BA075dB1917741eD68F08b1cc4a17D983D"
+    },
+    {
+     "chainId": 56,
+     "address": "0x67d0f1850E42B6e53d9F34D852018DD26FF1eB62"
+    },
+    {
+     "chainId": 56,
+     "address": "0x327e0a3c7C1AfD013aDD8E6a3ddBfABC6A4d7b17"
+    },
+    {
+     "chainId": 56,
+     "address": "0xDDa3373EEECC114FecB41d9DaC2210bF06baBf08"
+    },
+    {
+     "chainId": 56,
+     "address": "0x41B0a6A2458a285f71BEf5811946e6Cf968e3F6f"
+    },
+    {
+     "chainId": 56,
+     "address": "0xE0Ba6725dee50E94FfE5D8c9cF77aaC3b874b12A"
+    },
+    {
+     "chainId": 56,
+     "address": "0xF650308A9f7f2Bcc9Ff368F31E62dE4884397f71"
+    },
+    {
+     "chainId": 56,
+     "address": "0xe9E07aab00FF472E9036382bfdD291Bb23aC8086"
+    },
+    {
+     "chainId": 56,
+     "address": "0xCbD9109bF67accFD3c1ef6B4Afc81C48cA244E12"
+    },
+    {
+     "chainId": 56,
+     "address": "0xb84F6073832F52195EbDc0dF724A0D124582A07b"
+    },
+    {
+     "chainId": 56,
+     "address": "0x8C98FE9233E609c36E4d4eAB3A89A684Ef0C6989"
+    },
+    {
+     "chainId": 56,
+     "address": "0xC6B67b2cDB05BaE3723Ca6E71E191b64d53727d8"
+    },
+    {
+     "chainId": 56,
+     "address": "0x9a03e651BE0F80E6F92739692988bE89DAFC3A87"
+    },
+    {
+     "chainId": 56,
+     "address": "0xF20F84304d301538B515E8bb0f1E634D3Fd9d485"
+    },
+    {
+     "chainId": 56,
+     "address": "0x8eF53D4919064aEb90eB58eD009c52e664e77993"
+    },
+    {
+     "chainId": 56,
+     "address": "0x0C9532E9B7a8280bBdE40f8DfB1281c9f8D4E2bB"
+    },
+    {
+     "chainId": 56,
+     "address": "0x49A4A83D2B28b515904A61C562463D805B39A2F1"
+    },
+    {
+     "chainId": 56,
+     "address": "0x3ecffc1b9409BdeE2380D2B9A2BD8B0F85d46e80"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x000067464bdCBeC51051ddCcE8551e702F130000"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x0A2759B4714ddCeeD3746110D99d524E696F34De"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xe87502B8efB8D4C17FDF70Ac60Bb8EB1BfeDD47D"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xFC2F1d7479829ddCC53308399cAf43FA92234910"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x2b8C5e098452E0961Cd41e1150470c51511Ad720"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xBF477A246e5E90Fb5481AAC87aAE2b93eaedaa40"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xd0663082Cc6120ba032976267054992b311311dE"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xafF28F3460147c3B9d9792cF0C638A7Da917F442"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xD66C72AcE9fA714fEe5A020e31E87690A530fB13"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xd982dCb289136F0539C222D671Ec1f70c1719d09"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xc0A2FAdA6911b6B01f0c8a315Ed5fa8BeCd31717"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x9DF2Ca8d80Bac99fc7728c807D27391BaF4De891"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x13dCd2C12856A6e4372505581767c41711F7CFd5"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xE5F3E431B165bA46023b7c6199bD4fF84725FeE0"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x62F3793f3df9B32a18A4F8051564E4f6838FAEC2"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x000067464bdCBeC51051ddCcE8551e702F130000"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x7f2F2b0439C03405666a9ae754761d86e8A8f764"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x34cFd929b553963fc1FBf3c6185fE17cCD719397"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xB00fCbB7E95809Fa8c0d6133b054bB2848981745"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xEA500c43992c6755a84b30172CF7Ff51D7850BA8"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x17963F148Af0A63C81963F70d1Da64Df3433f763"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xe03137e085f21d3395DEe734A38DAc3B54f16db4"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xe16f338d42FB4CB18dCbA481127e8bbC1351Fc4b"
+    }
+   ]
+  },
+  {
+   "slug": "lien-finance",
+   "name": "Lien Finance Hack",
+   "date": "2026-07-24",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x656e5e976d523a427f05B0c212A22A89ccD9eF18"
+    },
+    {
+     "chainId": 1,
+     "address": "0x7DB84492cfD27e47c39499D852DECC2a01476a75"
+    },
+    {
+     "chainId": 1,
+     "address": "0x0949C77aD52602Ac61B42d2DE0eEb1B7cC79250F"
+    }
+   ]
+  },
+  {
+   "slug": "liquid-crypto",
+   "name": "Liquid Crypto Hack",
+   "date": "2024-01-10",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x364f17A23AE4350319b7491224d10dF5796190bC"
+    },
+    {
+     "chainId": 56,
+     "address": "0x7aF28f224CF764e308463eDe2c34276d082092d4"
+    }
+   ]
+  },
+  {
+   "slug": "magic-eden",
+   "name": "Magic Eden / Limit Break Hack",
+   "date": "2026-09-24",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x9A1D00bEd7CD04BCDA516d721A596eb22Aac6834"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x9A1D00bEd7CD04BCDA516d721A596eb22Aac6834"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x9A1D00bEd7CD04BCDA516d721A596eb22Aac6834"
+    },
+    {
+     "chainId": 56,
+     "address": "0x9A1D00bEd7CD04BCDA516d721A596eb22Aac6834"
+    },
+    {
+     "chainId": 1,
+     "address": "0x9a1D00000000fC540e2000560054812452eB5366"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x9a1D00000000fC540e2000560054812452eB5366"
+    }
+   ]
+  },
+  {
+   "slug": "magpie",
+   "name": "Magpie Hack",
+   "date": "2024-04-23",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0xCf32c5bB41F7A302298a2D2072155800871BaaD3"
+    },
+    {
+     "chainId": 56,
+     "address": "0xCf32c5bB41F7A302298a2D2072155800871BaaD3"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xCf32c5bB41F7A302298a2D2072155800871BaaD3"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x6a1431bB23E08E3209dAE3130B441863855Fc14B"
+    }
+   ]
+  },
+  {
+   "slug": "merkle",
+   "name": "Merkle Trade Hack",
+   "date": "2024-04-18",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0xBf2685d3b22F9E4753aeAcbc8f14fC73965C17f2"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xBf2685d3b22F9E4753aeAcbc8f14fC73965C17f2"
+    },
+    {
+     "chainId": 56,
+     "address": "0xBf2685d3b22F9E4753aeAcbc8f14fC73965C17f2"
+    }
+   ]
+  },
+  {
+   "slug": "moby",
+   "name": "Moby Trade Hack",
+   "date": "2025-01-08",
+   "contracts": [
+    {
+     "chainId": 42161,
+     "address": "0xB03E14Eeb1a4B2F95a7e1CBe400BAec3E78d2a1F"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xA62027C5edc68Abc52D3a3BbDd213Fa12457320B"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x64e1faFA9e9d5F1a7431B886F5Fbff4052c5925d"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x6881E756EA3322AEAadE0267C2a7FcF2A887ee9A"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x46FA90cAbeCeA5369F5Ca9466655277EcA36b574"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x986B713fC57d653D29C57f23077E67eBe160a132"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x870daa37233be5624CEf865f56BE9326256a5b0e"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xDb6F4AA12Ac37332CFb02df2B795550a38A44b9c"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xB6F4c1Fe04D7539F1128c17c3D1FcfA6a169F2Ed"
+    }
+   ]
+  },
+  {
+   "slug": "multichain",
+   "name": "2022 Multichain Hack",
+   "date": "2022-01-17",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x6b7a87899490EcE95443e979cA9485CBE7E71522"
+    },
+    {
+     "chainId": 56,
+     "address": "0xae27785B2c91c91c072ba4484D759E0C92D6fae7"
+    },
+    {
+     "chainId": 56,
+     "address": "0xd1C5966f9F5Ee6881Ff6b261BBeDa45972B1B5f3"
+    },
+    {
+     "chainId": 1,
+     "address": "0xe95fD76CF16008c12FF3b3a937CB16Cd9Cc20284"
+    },
+    {
+     "chainId": 1,
+     "address": "0x765277EebeCA2e31912C9946eAe1021199B39C61"
+    },
+    {
+     "chainId": 56,
+     "address": "0xf9736ec3926703e85C843FC972BD89A7f8E827C0"
+    },
+    {
+     "chainId": 56,
+     "address": "0xABd380327Fe66724FFDa91A87c772FB8D00bE488"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x0caE51e1032e8461f4806e26332c030E34De3aDb"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xC931f61B1534EB21D8c11B24f3f5Ab2471d4aB50"
+    }
+   ]
+  },
+  {
+   "slug": "namecheap",
+   "name": "Namecheap DNS Hijack",
+   "date": "2022-06-23",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x65A8EC2C367A2d60EFC1944c6eAB614d73453B2f"
+    },
+    {
+     "chainId": 1,
+     "address": "0xCC326C1D41f64c5331bc7Ba555d75306C3159624"
+    },
+    {
+     "chainId": 1,
+     "address": "0xDD499857c8539bEF04477B52782bE6A9FbD3c82b"
+    },
+    {
+     "chainId": 1,
+     "address": "0x80142A55F0f4F6Bf6b5644B8C1f8A3cfeD0086Ae"
+    },
+    {
+     "chainId": 1,
+     "address": "0x3267EAd61cEB7D16c5eCc2BE572Ccf0538824E2f"
+    },
+    {
+     "chainId": 1,
+     "address": "0x3FE61E2306999EEaaFF2a3ac1d0fADA6F566587E"
+    },
+    {
+     "chainId": 1,
+     "address": "0x72a1A639C69F8002F035a7DC231d634D74e6b86E"
+    },
+    {
+     "chainId": 1,
+     "address": "0xdc2933aB1918678bcfD13BcD653A20C0e9CEBA9a"
+    },
+    {
+     "chainId": 1,
+     "address": "0xCc320Aa1FE572798A1F900cFa0dF6524B04c9624"
+    },
+    {
+     "chainId": 1,
+     "address": "0x65a8135596AE13C0Dd5c17bA1059C61Bc42D3B2f"
+    },
+    {
+     "chainId": 1,
+     "address": "0xcf50193c27DF08423BFe813676541B2268789332"
+    },
+    {
+     "chainId": 1,
+     "address": "0xF403a2c10B0B9feF8f0d4F931df5d86aD187AE31"
+    },
+    {
+     "chainId": 1,
+     "address": "0x8014ae6574CAcE1f2435a86d4ea0472f466786ae"
+    },
+    {
+     "chainId": 1,
+     "address": "0xA1da0E05114B5CD243Ad7eB2b09BAf90d7755EDf"
+    },
+    {
+     "chainId": 1,
+     "address": "0x72A13c100D35773157e1A156a9fB74362424b86E"
+    },
+    {
+     "chainId": 1,
+     "address": "0x80142A102f75e67853FB3289611408201aF686AE"
+    },
+    {
+     "chainId": 1,
+     "address": "0x8014c5f23b602622ed5A9D29F22C76e69bF086Ae"
+    },
+    {
+     "chainId": 1,
+     "address": "0xF403da4881e95233BE3B60813168f94cB025AE31"
+    },
+    {
+     "chainId": 1,
+     "address": "0x53775ae12C52AF2C8908Fc107D685b4666688E8C"
+    },
+    {
+     "chainId": 1,
+     "address": "0x65a8E56eE6B549456fD8927db3fA526B8d143B2f"
+    },
+    {
+     "chainId": 1,
+     "address": "0x65A89e791d2A4384F3760B3c207894B8A59a3B2f"
+    },
+    {
+     "chainId": 1,
+     "address": "0xBbBD505dAd14404b31F1b69e112c5d917b5fe884"
+    },
+    {
+     "chainId": 1,
+     "address": "0x3FE64d78D093F65532cBE82EF6Ffd8610C6d587e"
+    },
+    {
+     "chainId": 1,
+     "address": "0x3FE6fa8a659d2b720fBd0aE9A9A4653AE555587E"
+    },
+    {
+     "chainId": 1,
+     "address": "0xfdBCA05318dD888Df98a8F5c83474220c93B528E"
+    },
+    {
+     "chainId": 1,
+     "address": "0x4B94e8Ddd3bE9d10a9F64b40589C371Dd597080a"
+    },
+    {
+     "chainId": 1,
+     "address": "0x121C9Dd5aCA17B11684c827E6816BC9880Ec518f"
+    },
+    {
+     "chainId": 1,
+     "address": "0xDD492da24286D359D97F19875248BFF2C38FC82b"
+    },
+    {
+     "chainId": 1,
+     "address": "0xDd4967fa239C8fdd4F62E7E2CD8CB66f3366C82b"
+    },
+    {
+     "chainId": 1,
+     "address": "0xdd49ad972736A9E1a9866fe4a95CA64FBf7FC82B"
+    },
+    {
+     "chainId": 1,
+     "address": "0xDD49D5D420148F6514bac24eC8eC5Ba279e2c82B"
+    },
+    {
+     "chainId": 1,
+     "address": "0xF403Ee300B8B502dfC142372d6eeD3ff83E6AE31"
+    },
+    {
+     "chainId": 1,
+     "address": "0xf403366d476D76D109Db94c4A09480D7bDCfAe31"
+    },
+    {
+     "chainId": 1,
+     "address": "0xf4037D696e7D05F0720116Ffd724AE0c0275Ae31"
+    },
+    {
+     "chainId": 1,
+     "address": "0xF403e011a7A2995e87BAf4ac10b7189697eFae31"
+    },
+    {
+     "chainId": 1,
+     "address": "0xf403c3c4A0b29aed2d914C88CB542d74AeE5AE31"
+    },
+    {
+     "chainId": 1,
+     "address": "0xf4036F808770e1CDb4baA604D14b2f9c6601aE31"
+    },
+    {
+     "chainId": 1,
+     "address": "0x8014417c5f917F0C3338376ceb4E060b406a86AE"
+    },
+    {
+     "chainId": 1,
+     "address": "0x80149554D138c869588b45ce7ba757844C4F86AE"
+    },
+    {
+     "chainId": 1,
+     "address": "0x8014AAfaea23e0e5e866FA8b4508588f8fBE86ae"
+    },
+    {
+     "chainId": 1,
+     "address": "0xE631f8304d00EDFbAB8a0d0E7b3417B9614ED365"
+    },
+    {
+     "chainId": 1,
+     "address": "0xE631F05ddeb9b47c48dc1fF45426A1223697D365"
+    },
+    {
+     "chainId": 1,
+     "address": "0xbBbD216c0334a9E4CE7d0aCDe5189b5548E3e884"
+    }
+   ]
+  },
+  {
+   "slug": "nfttrader",
+   "name": "NFT Trader Hack",
+   "date": "2023-12-16",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x13d8faF4A690f5AE52E2D2C52938d1167057B9af"
+    },
+    {
+     "chainId": 1,
+     "address": "0x657E383EdB9A7407E468acBCc9Fe4C9730c7C275"
+    },
+    {
+     "chainId": 1,
+     "address": "0xC310e760778ECBca4C65B6C559874757A4c4Ece0"
+    }
+   ]
+  },
+  {
+   "slug": "niftyconnect",
+   "name": "NiftyConnect Hack",
+   "date": "2026-12-14",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0xaD7Ce050E176fDF23520330f0E7F342276b3c891"
+    },
+    {
+     "chainId": 1,
+     "address": "0x95030F92569282a9b9e8C8DE8E532CA2926Ed715"
+    },
+    {
+     "chainId": 1,
+     "address": "0x5D01D08834283885b97c4A9EEF16631707C83F9b"
+    }
+   ]
+  },
+  {
+   "slug": "orange-finance",
+   "name": "Orange Finance Hack",
+   "date": "2025-01-07",
+   "contracts": [
+    {
+     "chainId": 42161,
+     "address": "0x22dd31a495CafB229131A16C54a8e5b2f43C1162"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xe1B68841E764Cc31be1Eb1e59d156a4ED1217c2C"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x5f6D5a7e8eccA2A53C6322a96e9a48907A8284e0"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x708790D732c5886D56b0cBBEd7b60ABF47848FaA"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xE32132282D181967960928b77236B3c472d5f396"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x01E371c500C49beA2fa985334f46A8Dc906253Ea"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x3D2692Bb38686d0Fb9B1FAa2A3e2e5620EF112A9"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x49F60f02B45087ed99EcC4dE63D0337db0d0c6BF"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x5bb109E834A4e4c5422526f0f3d42783031BA80d"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xd6ecEb3978bf2b76958b96E8A207246b98C7d639"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x65Fb7fa8731710b435999cB7d036D689097548e8"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x59671Aa8F4E5adCcb26f4c88F0d6047B0ae7620b"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x0B48540e214bc196e1D0954834876691fE19068D"
+    }
+   ]
+  },
+  {
+   "slug": "paraswap",
+   "name": "ParaSwap Hack",
+   "date": "2024-03-20",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x00000000FdAC7708D0D360BDDc1bc7d097F47439"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x00000000FdAC7708D0D360BDDc1bc7d097F47439"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x00000000FdAC7708D0D360BDDc1bc7d097F47439"
+    },
+    {
+     "chainId": 56,
+     "address": "0x00000000FdAC7708D0D360BDDc1bc7d097F47439"
+    }
+   ]
+  },
+  {
+   "slug": "pooltogether",
+   "name": "PoolTogether Pod Hack",
+   "date": "2026-12-15",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x6F5587E191C8b222F634C78111F97c4851663ba4"
+    },
+    {
+     "chainId": 1,
+     "address": "0x9F4C5D8d9BE360DF36E67F52aE55C1B137B4d0C4"
+    },
+    {
+     "chainId": 1,
+     "address": "0x6C5492664df0ED36f29D654Fd62e9C3A3F6279A3"
+    },
+    {
+     "chainId": 1,
+     "address": "0x3fe4bf988948888F52a548d179140F6Aee01ABaA"
+    },
+    {
+     "chainId": 1,
+     "address": "0xD2Ac7E15C1243346bFdbbFb565082bbe1237FDC0"
+    },
+    {
+     "chainId": 1,
+     "address": "0x395fcB67ff8fdf5b9e2AeeCc02Ef7A8DE87a6677"
+    },
+    {
+     "chainId": 1,
+     "address": "0x5A8556bf11285EE19BC3b83c91681C40B23a4607"
+    },
+    {
+     "chainId": 1,
+     "address": "0xB3867CAE8944152A586a2035C5E313d11A587390"
+    }
+   ]
+  },
+  {
+   "slug": "premint",
+   "name": "PREMINT Frontend Hack",
+   "date": "2022-07-17",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0xf5D2f24C5438Af754920928B13D16E10a91aC31e"
+    },
+    {
+     "chainId": 1,
+     "address": "0x768c566DDE1A34e8907910f6185f8f65F16ad3F8"
+    },
+    {
+     "chainId": 1,
+     "address": "0x544Db63995E70d5bcf5707CBD2530C6E487965F4"
+    },
+    {
+     "chainId": 1,
+     "address": "0x5FcDCdCACAF5C553E1452f97543d77DFf09e643A"
+    },
+    {
+     "chainId": 1,
+     "address": "0x4eD07767e70199F2423dC67FDE6802C1E7D06cA1"
+    },
+    {
+     "chainId": 1,
+     "address": "0xeB9599391Ff595125F49181f521A8B7388b253A4"
+    },
+    {
+     "chainId": 1,
+     "address": "0x14ae598023CAFD6fE83a6600E55016927d8ea1D1"
+    },
+    {
+     "chainId": 1,
+     "address": "0x3F99d449D3812F461E8C579bef72B47A5fCF0825"
+    },
+    {
+     "chainId": 1,
+     "address": "0x5099E1D1da2065f444Ed89638FE7Eb7584B75aC5"
+    },
+    {
+     "chainId": 1,
+     "address": "0xbd9683AcF5721Dc3Fe27931093F55A8645A9ee89"
+    },
+    {
+     "chainId": 1,
+     "address": "0x4499bac5B15321b6fcD6Faf781Be8ae96EAAFeEf"
+    },
+    {
+     "chainId": 1,
+     "address": "0x883047f214Ded33c9b549f0d0D71f141134c824E"
+    },
+    {
+     "chainId": 1,
+     "address": "0x4A06a2C3b1Eb43Eaf49474216e560EF5E2Efed6C"
+    },
+    {
+     "chainId": 1,
+     "address": "0x5271245DB88C1bF363D855CF1106D28ba6B58789"
+    },
+    {
+     "chainId": 1,
+     "address": "0x408512284C300dbf399c50Ec9A536Dd030192701"
+    },
+    {
+     "chainId": 1,
+     "address": "0x87BDF7BDdcD7Df0aFd5462f52698343e60Ef3cA4"
+    },
+    {
+     "chainId": 1,
+     "address": "0xF93938eD7613e15561990e112e86278bed8a8404"
+    },
+    {
+     "chainId": 1,
+     "address": "0x16174fA335526dB45d427Fc26a0060646CC52ED9"
+    },
+    {
+     "chainId": 1,
+     "address": "0x0b8DB10Cb439113a34E217c1BC4d677F45468Ee1"
+    },
+    {
+     "chainId": 1,
+     "address": "0xf6eEBB79A76B4f6F776F7d59cf9f535f5B850C9d"
+    }
+   ]
+  },
+  {
+   "slug": "rabby",
+   "name": "Rabby Swap Hack",
+   "date": "2022-10-11",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x6eb211CAF6d304A76efE37D9AbDFAdDC2d4363d1"
+    },
+    {
+     "chainId": 56,
+     "address": "0xf756a77E74954C89351c12da24C84d3c206E5355"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xf401C6373A63c7A2ddF88D704650773232cea391"
+    }
+   ]
+  },
+  {
+   "slug": "radiant",
+   "name": "Radiant Capital Hack",
+   "date": "2024-10-16",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0xA950974f64aA33f27F6C5e017eEE93BF7588ED07"
+    },
+    {
+     "chainId": 56,
+     "address": "0xd50Cf00b6e600Dd036Ba8eF475677d816d6c4281"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x30798cFe2CCa822321ceed7e6085e633aAbC492F"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xF4B1486DD74D07706052A33d31d7c0AAFD0659E1"
+    }
+   ]
+  },
+  {
+   "slug": "revert",
+   "name": "Revert Finance Hack",
+   "date": "2023-02-18",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x531110418d8591C92e9cBBFC722Db8FFb604FAFD"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x95a8Cc9ab71b26BDaCbe6a7cCf519456eDc2a164"
+    }
+   ]
+  },
+  {
+   "slug": "rico",
+   "name": "Rico Credit System Hack",
+   "date": "2024-04-20",
+   "contracts": [
+    {
+     "chainId": 42161,
+     "address": "0x598C6c1cd9459F882530FC9D7dA438CB74C6CB3b"
+    }
+   ]
+  },
+  {
+   "slug": "rubic",
+   "name": "Rubic Hack",
+   "date": "2022-12-25",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x3335A88bb18fD3b6824b59Af62b50CE494143333"
+    },
+    {
+     "chainId": 1,
+     "address": "0x33388CF69e032C6f60A420b37E44b1F5443d3333"
+    }
+   ]
+  },
+  {
+   "slug": "seneca",
+   "name": "Seneca Hack",
+   "date": "2024-02-28",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x529eBB6D157dFE5AE2AA7199a6f9E0e9830E6Dc1"
+    },
+    {
+     "chainId": 1,
+     "address": "0xD837321Fc7fabA9af2f37EFFA08d4973A9BaCe34"
+    },
+    {
+     "chainId": 1,
+     "address": "0xBC83F2711D0749D7454e4A9D53d8594DF0377c05"
+    },
+    {
+     "chainId": 1,
+     "address": "0x65c210c59B43EB68112b7a4f75C8393C36491F06"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x11446bbb511e4ea8B0622CB7d1437C23C2f3489b"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x7C160FfE3741a28e754E018DCcBD25dB04B313AC"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x4D7b1A1900b74ea4b843a5747740F483152cbA5C"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x2d99E1116E73110B88C468189aa6AF8Bb4675ec9"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x2216E32006BB80d20f7906b88876964F9AF68aFb"
+    }
+   ]
+  },
+  {
+   "slug": "sorbet",
+   "name": "Sorbet Finance Hack",
+   "date": "2021-12-11",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x14E6D67F824C3a7b4329d3228807f8654294e4bd"
+    }
+   ]
+  },
+  {
+   "slug": "stablemagnet",
+   "name": "StableMagnet Rug Pull",
+   "date": "2021-06-23",
+   "contracts": [
+    {
+     "chainId": 56,
+     "address": "0xb89e9365cb5baCFCF4a4b0386dfAD45c3b4d3258"
+    }
+   ]
+  },
+  {
+   "slug": "sushiswap",
+   "name": "SushiSwap Hack",
+   "date": "2023-04-09",
+   "contracts": [
+    {
+     "chainId": 42161,
+     "address": "0xA7caC4207579A179c1069435d032ee0F9F150e5c"
+    },
+    {
+     "chainId": 56,
+     "address": "0xD75F5369724b513b497101fb15211160c1d96550"
+    },
+    {
+     "chainId": 1,
+     "address": "0x044b75f554b886A065b9567891e45c79542d7357"
+    }
+   ]
+  },
+  {
+   "slug": "swap0x",
+   "name": "Swap0x Hack",
+   "date": "2023-08-31",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x5724b5bc7F54A52F4014e5F496aE380f89C881a1"
+    }
+   ]
+  },
+  {
+   "slug": "swapnet",
+   "name": "SwapNet Hack",
+   "date": "2026-01-25",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x616000e384Ef1C2B52f5f3A88D57a3B64F23757e"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x616000e384Ef1C2B52f5f3A88D57a3B64F23757e"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x616000e384Ef1C2B52f5f3A88D57a3B64F23757e"
+    },
+    {
+     "chainId": 56,
+     "address": "0x616000e384Ef1C2B52f5f3A88D57a3B64F23757e"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x6160006C4AA63Ad1cb8CC075d99127F9D8948BB5"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x6160006C4AA63Ad1cb8CC075d99127F9D8948BB5"
+    }
+   ]
+  },
+  {
+   "slug": "thirdweb",
+   "name": "Thirdweb Bridge Hack",
+   "date": "2025-12-09",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x81d57DD01a15BC1C19563693902df621500D4d2A"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x81d57DD01a15BC1C19563693902df621500D4d2A"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x81d57DD01a15BC1C19563693902df621500D4d2A"
+    },
+    {
+     "chainId": 56,
+     "address": "0x81d57DD01a15BC1C19563693902df621500D4d2A"
+    },
+    {
+     "chainId": 1,
+     "address": "0xA36E052aB76076355b25909c23D5f61D43FE9631"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xA36E052aB76076355b25909c23D5f61D43FE9631"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xA36E052aB76076355b25909c23D5f61D43FE9631"
+    }
+   ]
+  },
+  {
+   "slug": "transit",
+   "name": "Transit Swap Hack",
+   "date": "2022-10-01",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x3E992b0dFB1aA0adD70543ed0D13262c136Fe6B3"
+    },
+    {
+     "chainId": 56,
+     "address": "0xeD1afC8C4604958C2F38a3408FA63B32E737c428"
+    }
+   ]
+  },
+  {
+   "slug": "unagii",
+   "name": "Unagii Hack",
+   "date": "2023-06-28",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x6f4C830f290193a90Badfd3BCa6104B255D72913"
+    }
+   ]
+  },
+  {
+   "slug": "unibot",
+   "name": "Unibot Hack",
+   "date": "2023-10-31",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x126c9FbaB3A2FCA24eDfd17322E71a5e36E91865"
+    }
+   ]
+  },
+  {
+   "slug": "unlock-protocol",
+   "name": "Unlock Protocol Governance Attack",
+   "date": "2026-11-29",
+   "contracts": [
+    {
+     "chainId": 8453,
+     "address": "0x00583DcbF4298b082ac796Ec7833F4ea83A5388C"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x01D8412eE898A74cE44187F4877Bf9303E3C16e5"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x030e678b63a61BDDd79DA698AB7F3083E2AbA0D5"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x0393152f881b127b64f3BB6110C337c7933565A7"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x096Bdf449C12Cb2E82f293c9Ebeeb5A2aCE34fb8"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x0c408Ccf2bf246B95Ea3080caedA4ba78758b4BF"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x145b8BAe2f9097f3026Bf6Fe5F0f43b17a91c593"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x19C210B0b4cA675b7e806c4dAAD351BEdaFB9C1E"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x1a88f6f1D3B3c32Bc80C10dB7DaE833140224127"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x1B2FBE2645262EA821b5c8Ac9a75BA3a8a945fb7"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x1f438448439f4710A0Af8C6D466c9EDD10D1e638"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x20Fc63D03A9560254bca5E741472337266f5Ea52"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x21275a7196A28CAeDC7A18290F7Ac51677b977eE"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x226B2016C4B8E2504d9532c419fEB53024A58128"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x227604d97aedF3aCDdfCC64aFC144A903c0086A9"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x22FEc94e3112433745D39F4F88C4A447b9fF1429"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x238b522Fa4d04bFe0B9B875e9CcEa6d3f98d51d2"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x2A25f22d8d38C8D0Bee79793Fdaa06Fb61D0930D"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x3285794Ef54A066B458ecd2588a6570b2788b26B"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x360B9426AB0F7EF20e60B4602A6045210DE7a0Da"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x39B1002D4F472fc716b44D96ed996080faDb725e"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x3D096Ea16924029efd4aFB8ef897936026928b09"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x3D91D43e95f9e322c1d53De6f55fDd97f0927bE0"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x404b34aE336BB80f5213f13B8f5819dfc6aDA804"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x425a7A80d8B2d2dc725F14CA9E09a1415446277E"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x456CC03543d41Eb1c9a7cA9FA86e9383B404f50d"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x4c3e485C608090F7Bf15dE7f6cb712CF0685fDC2"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x4F565987a94168F13236b4F0EA3EE129Ca99c531"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x5037EAC9b7e839306645c44027E1D13e19C82126"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x52CCF409e527Ef5191053027af8e80fAaC17AC86"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x56E2a130D5aF9D490cCb80DF8e7896Aea1778F26"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x570725A009628e5ab32Dd2DE3e6b00642A671c73"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x70A985Ec8eDea8Ff712479Af9518Fd1c6beA4177"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x726256beA15Baa4f54BF9694dDfF21f1602962B5"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x7838Cf5030FA3f512DFAffe25D61D2b8A76aC13d"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x7EfEC80C917148A764f7fb9cd26A300552Ed9436"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x880bc34902fcD22338F0cb39c5A301C2d88d97B9"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x9975921730412739914C6f31A2182b08ad3da95c"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xA1B1e5080f5221Aa7b6239Dc51C87dA2700c2c50"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xA9eC9e40200592fa3deBCAA91Fec23B181dbBE05"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xab6842300Dbb21D22e643948f0355acF39B1511c"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xabC1F0510A51F60879EED80DF659Cc597792f202"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xAF04C17BEe2fd2D3Ae4bf91b91bA7387b5fbd8Fb"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xB5d2E305C589b1D7a1873C73637aDf9A52724105"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xb7b197e21D4D86c431B47C659a3C7dB9Bd11e7b4"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xB9fE06a87a48609D15B68dC1ead011e049de3Ea3"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xbA6beB73cdAEc34957290CB7e3522187f8382B55"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xbaBb9f78B5649458b2A10507A66Ee6357E0C39E4"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xC5B4c4da2Bb45EEcb42642ad24745F80F59832Ff"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xc5e0c973491d28Aab52d8E5D307842163d50EaFD"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xC85339B7f16A373D142FF54A04fE618413301555"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xc9aB9fAAA4517A31f410acbC605d57728CE315e0"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xcB3D6d5De07EF8949aC723932cC51a6Fa6c675be"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xd0193D0595Be3388b7D3784168413Fc534e42fCc"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xd511021fA5F067BaD6a45F8162343E2E700A0589"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xd5cFD2E6250472f71222380eE5eE7Ff62cB2A10c"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xdA6A73C7Fe9f9FdA2A5738d73911aA5c3661300F"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xDC89cc5317C65fbc0a7FA8A1c83a64b1c575Bc60"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xDD7fFF4931409E2d1DA47Be9798Fd404cc44e9a9"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xe26ea47B0b2F3314e9C7fD69d731FF9abDD69388"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xEB6eAD07499a1CB36e6455a7Ef73Dc866ab50120"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xEB6f9580aF732b26A3886c130ADFF726a0dBda4e"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xEd16CD934780A48697c2fd89F1B13AD15F0B64e1"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xEF72eE930a8C114b76CCFd5DBb5f1ED1657Ef1AE"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xf028D8fc6261053f7B95B6Dc2473e066Bab1D504"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xf7c4cd399395D80f9d61FDe833849106775269c6"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xFacBfa9ABa54a4C6fbFB0B3a9D27EF8C97123318"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xfE5dE92b90Df19f210E32de87CA37Ff7fd127Dd6"
+    }
+   ]
+  },
+  {
+   "slug": "winr",
+   "name": "WINR Hack",
+   "date": "2024-05-31",
+   "contracts": [
+    {
+     "chainId": 42161,
+     "address": "0xE3E98241CB99AF7a452e94B9cf219aAa766e0869"
+    }
+   ]
+  },
+  {
+   "slug": "zapper",
+   "name": "Zapper Hack",
+   "date": "2021-06-13",
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x1f0d1927498FBD4f9E8558704Ce5B658929527Ec"
+    }
+   ]
+  }
+ ],
+ "skipped": [
+  "arcadia-finance"
+ ]
+}
