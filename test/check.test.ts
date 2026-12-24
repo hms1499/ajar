@@ -1,0 +1,91 @@
+import type { Address } from 'viem'
+import { expect, test } from 'vitest'
+import { type Call, checkWallet, type Read, type Reader } from '../src/check.ts'
+import { CHAIN_IDS, type ChainId } from '../src/chains.ts'
+import type { Dataset, Token } from '../src/data.ts'
+
+const address = (n: number): Address => `0x${String(n).padStart(40, '0')}`
+const W = address(1)
+const token = (chainId: ChainId, symbol: string, n: number): Token => ({ chainId, address: address(n), symbol, decimals: 6 })
+const incident = {
+  slug: 'x',
+  name: 'X Hack',
+  date: '2026-01-01',
+  contracts: CHAIN_IDS.map(chainId => ({ chainId, address: address(9) })),
+}
+const data: Dataset = { sourceCommit: 'c', incidents: [incident], skipped: [], tokens: CHAIN_IDS.map(id => token(id, 'USDC', 10)) }
+const twoTokens: Dataset = { ...data, tokens: [token(1, 'USDC', 10), token(1, 'DAI', 11)] }
+
+const ok = (result: bigint): Read => ({ status: 'success', result })
+const failed: Read = { status: 'failure' }
+const answer = (f: (call: Call) => Read): Reader => async (_id, calls) => calls.map(f)
+
+test('a nonzero allowance is an exposure with its balance', async () => {
+  const [eth] = await checkWallet(W, data, answer(c => ok(c.functionName === 'allowance' ? 5n : 3n)))
+  expect(eth).toMatchObject({ chainId: 1, state: 'exposed', checks: 1, failed: 0 })
+  expect(eth.exposures).toEqual([
+    { chainId: 1, incident, contract: address(9), token: data.tokens[0], allowance: 5n, balance: 3n },
+  ])
+})
+
+test('asks for the approval the wallet gave to the hacked contract', async () => {
+  const seen: Call[] = []
+  await checkWallet(W, twoTokens, async (id, calls) => {
+    if (id === 1) seen.push(...calls)
+    return calls.map(() => ok(0n))
+  })
+  expect(seen).toEqual([
+    { address: address(10), functionName: 'allowance', args: [W, address(9)] },
+    { address: address(11), functionName: 'allowance', args: [W, address(9)] },
+  ])
+})
+
+test('all zero allowances is clear on every chain, in chain order', async () => {
+  const results = await checkWallet(W, data, answer(() => ok(0n)))
+  expect(results.map(r => [r.chainId, r.state])).toEqual(CHAIN_IDS.map(id => [id, 'clear']))
+})
+
+test('one failed read makes the chain unknown, never clear', async () => {
+  const [eth] = await checkWallet(W, twoTokens, answer(c => (c.address === address(11) ? failed : ok(0n))))
+  expect(eth).toMatchObject({ state: 'unknown', checks: 2, failed: 1 })
+})
+
+test('a reader that throws affects only its own chain', async () => {
+  const results = await checkWallet(W, data, async (id, calls) => {
+    if (id === 1) throw new Error('rate limited')
+    return calls.map(() => ok(0n))
+  })
+  expect(results.map(r => r.state)).toEqual(['unknown', 'clear', 'clear', 'clear'])
+  expect(results[0].failed).toBe(1)
+})
+
+test('a reader that returns too few answers is unknown, not clear', async () => {
+  const [eth] = await checkWallet(W, twoTokens, async () => [ok(0n)])
+  expect(eth).toMatchObject({ state: 'unknown', failed: 1 })
+})
+
+test('a chain with nothing to check is unknown, not clear', async () => {
+  const results = await checkWallet(W, twoTokens, answer(() => ok(0n)))
+  expect(results.map(r => r.state)).toEqual(['clear', 'unknown', 'unknown', 'unknown'])
+})
+
+test('an exposure is still reported when other reads fail', async () => {
+  const reader = answer(c => (c.address === address(11) ? failed : ok(5n)))
+  const [eth] = await checkWallet(W, twoTokens, reader)
+  expect(eth).toMatchObject({ state: 'exposed', failed: 1 })
+  expect(eth.exposures).toHaveLength(1)
+})
+
+test('a failed balance read keeps the exposure with a null balance', async () => {
+  const [eth] = await checkWallet(W, data, answer(c => (c.functionName === 'allowance' ? ok(5n) : failed)))
+  expect(eth).toMatchObject({ state: 'exposed', failed: 0 })
+  expect(eth.exposures[0].balance).toBeNull()
+})
+
+test('a balance read that throws keeps the exposure with a null balance', async () => {
+  const [eth] = await checkWallet(W, data, async (_id, calls) => {
+    if (calls[0].functionName === 'balanceOf') throw new Error('rate limited')
+    return calls.map(() => ok(5n))
+  })
+  expect(eth.exposures[0].balance).toBeNull()
+})

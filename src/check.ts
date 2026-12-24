@@ -1,0 +1,71 @@
+import { type Address, createPublicClient, erc20Abi, http } from 'viem'
+import { CHAIN_IDS, CHAINS, type ChainId } from './chains.ts'
+import type { Dataset, Incident, Token } from './data.ts'
+
+export type Call = { address: Address; functionName: 'allowance' | 'balanceOf'; args: readonly Address[] }
+export type Read = { status: 'success'; result: bigint } | { status: 'failure' }
+export type Reader = (chainId: ChainId, calls: Call[]) => Promise<Read[]>
+
+export type Exposure = {
+  chainId: ChainId
+  incident: Incident
+  contract: Address
+  token: Token
+  allowance: bigint
+  balance: bigint | null
+}
+export type ChainResult = {
+  chainId: ChainId
+  state: 'exposed' | 'clear' | 'unknown'
+  exposures: Exposure[]
+  checks: number
+  failed: number
+}
+
+// A thrown error or a missing answer is a failure, so it can never look like a zero.
+async function readAll(read: Reader, chainId: ChainId, calls: Call[]): Promise<Read[]> {
+  const answers = await read(chainId, calls).catch((): Read[] => [])
+  return calls.map((_, i) => answers[i] ?? { status: 'failure' })
+}
+
+async function checkChain(wallet: Address, chainId: ChainId, data: Dataset, read: Reader): Promise<ChainResult> {
+  const tokens = data.tokens.filter(t => t.chainId === chainId)
+  const pairs = data.incidents.flatMap(incident =>
+    incident.contracts
+      .filter(c => c.chainId === chainId)
+      .flatMap(c => tokens.map(token => ({ incident, contract: c.address, token }))),
+  )
+  const allowances = await readAll(
+    read,
+    chainId,
+    pairs.map(p => ({ address: p.token.address, functionName: 'allowance', args: [wallet, p.contract] })),
+  )
+  const found = pairs.flatMap((p, i) => {
+    const r = allowances[i]
+    return r.status === 'success' && r.result > 0n ? [{ ...p, chainId, allowance: r.result }] : []
+  })
+  const balances = found.length
+    ? await readAll(read, chainId, found.map(e => ({ address: e.token.address, functionName: 'balanceOf', args: [wallet] })))
+    : []
+  const exposures = found.map((e, i): Exposure => {
+    const b = balances[i]
+    return { ...e, balance: b.status === 'success' ? b.result : null }
+  })
+  const failed = allowances.filter(r => r.status === 'failure').length
+  const state = exposures.length ? 'exposed' : failed || !pairs.length ? 'unknown' : 'clear'
+  return { chainId, state, exposures, checks: pairs.length, failed }
+}
+
+export const checkWallet = (wallet: Address, data: Dataset, read: Reader): Promise<ChainResult[]> =>
+  Promise.all(CHAIN_IDS.map(id => checkChain(wallet, id, data, read)))
+
+export const sn19Reader: Reader = async (chainId, calls) => {
+  const { chain, rpcUrl } = CHAINS[chainId]
+  const client = createPublicClient({ chain, transport: http(rpcUrl, { timeout: 20_000, retryCount: 1 }) })
+  const results = await client.multicall({
+    contracts: calls.map(c => ({ ...c, abi: erc20Abi })),
+    allowFailure: true,
+    batchSize: 136_000, // 2,000 allowance calls of 68 bytes; SN19 rejects requests over 2 MB
+  })
+  return results.map(r => (r.status === 'success' ? { status: 'success', result: r.result as bigint } : { status: 'failure' }))
+}
