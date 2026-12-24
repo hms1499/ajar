@@ -40,6 +40,21 @@ export function pickTokens(listed: Token[], approvals: Map<string, number>, limi
     .slice(0, limit)
 }
 
+type Read<T> = { status: 'success'; result: T } | { status: 'failure' }
+
+// A single broken token is dropped. Losing a core token, or all of them, means the read itself failed,
+// and writing that list would make later checks miss real exposures.
+export function workingTokens(chain: string, picked: Token[], decimals: Read<number>[], allowances: Read<unknown>[]): Token[] {
+  const kept = picked.flatMap((t, i) => {
+    const d = decimals[i]
+    return d.status === 'success' && allowances[i].status === 'success' ? [{ ...t, decimals: d.result }] : []
+  })
+  if (!kept.length) throw new Error(`${chain}: could not read any token. Nothing was changed. Try again in a minute.`)
+  const lost = picked.filter(t => CORE_SYMBOLS.includes(t.symbol) && !kept.some(k => k.address === t.address))
+  if (lost.length) throw new Error(`${chain}: could not read ${lost.map(t => t.symbol).join(', ')}. Nothing was changed. Try again in a minute.`)
+  return kept
+}
+
 async function getJson<T>(url: string): Promise<T> {
   const res = await fetch(url)
   if (!res.ok) throw new Error(`${res.status} for ${url}`)
@@ -77,19 +92,17 @@ async function verifiedTokens(id: ChainId, listed: Token[]): Promise<Token[]> {
   const probe: Address = '0x000000000000000000000000000000000000dEaD'
   const client = clientFor(id)
   const [decimals, allowances] = await Promise.all([
-    client.multicall({ contracts: picked.map(t => ({ address: t.address, abi: erc20Abi, functionName: 'decimals' as const })) }),
+    client.multicall({ contracts: picked.map(t => ({ address: t.address, abi: erc20Abi, functionName: 'decimals' as const })), batchSize: 136_000 }),
     client.multicall({
       contracts: picked.map(t => ({ address: t.address, abi: erc20Abi, functionName: 'allowance' as const, args: [probe, probe] as const })),
+      batchSize: 136_000,
     }),
   ])
-  return picked.flatMap((t, i) => {
-    const d = decimals[i]
-    return d.status === 'success' && allowances[i].status === 'success' ? [{ ...t, decimals: d.result }] : []
-  })
+  return workingTokens(CHAINS[id].name, picked, decimals, allowances)
 }
 
 async function main() {
-  const { sha } = await getJson<{ sha: string }>('https://api.github.com/repos/RevokeCash/approval-exploit-list/commits/main')
+  const { sha, commit } = await getJson<{ sha: string; commit: { committer: { date: string } } }>('https://api.github.com/repos/RevokeCash/approval-exploit-list/commits/main')
   const root = `https://raw.githubusercontent.com/RevokeCash/approval-exploit-list/${sha}`
   const slugs = await getJson<string[]>(`${root}/index.json`)
   const files = await Promise.all(
@@ -105,7 +118,7 @@ async function main() {
 
   const save = (file: string, value: unknown) =>
     writeFileSync(new URL(`../data/${file}`, import.meta.url), `${JSON.stringify(value, null, 1)}\n`)
-  save('incidents.json', { sourceCommit: sha, incidents, skipped })
+  save('incidents.json', { sourceCommit: sha, listDate: commit.committer.date.slice(0, 10), incidents, skipped })
   save('tokens.json', perChain.flat())
   console.log(`${incidents.length} incidents, skipped: ${skipped.join(', ') || 'none'}`)
   CHAIN_IDS.forEach((id, i) => console.log(`${CHAINS[id].name}: ${perChain[i].length} tokens, first: ${perChain[i].slice(0, 12).map(t => t.symbol).join(' ')}`))

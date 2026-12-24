@@ -198,7 +198,7 @@ The threshold of 3 wallets is a starting proposal and will be tuned with the rep
 - *Not serverless,* because the product needs loops that run all the time.
 - *No Redis or queue library,* because the load is small.
 
-**D7. No USD values, and no "unlimited" label.** One of our own test scripts reached a wrong conclusion because its "unlimited" threshold was too high. A simpler rule is correct: if the approval is at least the balance, say "can take all your USDC". Without USD values, no price source is needed.
+**D7. No USD values, and limited approvals are shown as limits.** Some approvals are effectively unlimited, and others are capped: one wallet in E3 had approved only 91.19 USDC. An approval of a quadrillion tokens or more reads "can take all your USDC". Anything smaller reads "can take up to 91.19 USDC". Without USD values, no price source is needed.
 
 ### Stack
 

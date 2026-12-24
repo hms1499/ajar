@@ -13,7 +13,7 @@ const incident = {
   date: '2026-01-01',
   contracts: CHAIN_IDS.map(chainId => ({ chainId, address: address(9) })),
 }
-const data: Dataset = { sourceCommit: 'c', incidents: [incident], skipped: [], tokens: CHAIN_IDS.map(id => token(id, 'USDC', 10)) }
+const data: Dataset = { sourceCommit: 'c', listDate: '2026-01-01', incidents: [incident], skipped: [], tokens: CHAIN_IDS.map(id => token(id, 'USDC', 10)) }
 const twoTokens: Dataset = { ...data, tokens: [token(1, 'USDC', 10), token(1, 'DAI', 11)] }
 
 const ok = (result: bigint): Read => ({ status: 'success', result })

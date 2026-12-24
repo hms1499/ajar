@@ -8,7 +8,7 @@
 
 DeFi users give smart contracts permission to move their tokens. These approvals do not expire. When a contract is hacked, the attacker can use old approvals to take tokens from wallets, sometimes years later.
 
-Public warnings do not reach everyone. In the PoolTogether hack on 15 December 2026, one transaction moved USDC from 55 addresses to a single receiver. When we checked 9 days later, **54 of them still had an approval to a hacked contract**. Any USDC they receive can be taken again.
+Public warnings do not reach everyone. In the PoolTogether hack on 15 December 2026, one transaction moved USDC from 55 addresses to a single receiver. When we checked 9 days later, **54 of them still had an approval to a hacked contract**. USDC they receive can be taken again, up to the amount they approved.
 
 You can reproduce that number from live chain data with `npm run demo`. It covers one transaction, so it shows that the problem exists, not how common it is.
 
@@ -22,7 +22,7 @@ npm run demo
 npm run check -- 0xYourWalletAddress
 ```
 
-The check is read-only. It never asks you to connect a wallet or sign anything.
+The check is read-only. It never asks you to connect a wallet or sign anything. The address you enter is sent to Subnet 19's public RPC endpoints to read its approvals. This tool does not store it.
 
 Output of `npm run demo` on 24 December 2026, shortened:
 
@@ -56,7 +56,9 @@ One wallet check is about 20,000 on-chain reads. SN19 answers them in 11 request
 - NFT approvals and Permit2 approvals
 - Tokens outside a list of up to 50 common ones per chain
 - One incident with more than 6,000 contracts (`arcadia-finance`)
-- Hacks that are not on the [public list](https://github.com/RevokeCash/approval-exploit-list) yet
+- Chains other than Ethereum, BNB Chain, Base and Arbitrum
+- Hacks added to the [public list](https://github.com/RevokeCash/approval-exploit-list) after the date shown in the report. Run `npm run sync` to get a newer copy
+- Incidents the public list marks as fixed
 
 If a chain cannot be read, the tool says so. It never treats a failed check as good news.
 

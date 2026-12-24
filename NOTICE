@@ -23,5 +23,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-data/tokens.json: token candidates come from https://tokens.uniswap.org. Decimals were read
-from the token contracts, and the selection is based on recent on-chain approvals.
+data/tokens.json: token addresses and symbols were looked up in the Uniswap Labs Default list
+(https://tokens.uniswap.org, published on npm as @uniswap/default-token-list, GPL-3.0-or-later).
+Only those two facts are used. Decimals were read from the token contracts, and the selection
+is based on recent on-chain approvals.

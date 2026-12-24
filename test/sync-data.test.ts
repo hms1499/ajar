@@ -1,6 +1,6 @@
 import type { Address } from 'viem'
 import { expect, test } from 'vitest'
-import { pickTokens, toIncidents } from '../scripts/sync-data.ts'
+import { pickTokens, toIncidents, workingTokens } from '../scripts/sync-data.ts'
 import type { Token } from '../src/data.ts'
 
 const A: Address = '0x6F5587E191C8b222F634C78111F97c4851663ba4'
@@ -36,3 +36,19 @@ test('leaves out tokens nobody approved recently unless they are core', () => {
   const [OLD, PEPE] = [token('OLD', 1), token('PEPE', 2)]
   expect(pickTokens([OLD, PEPE], new Map([[PEPE.address.toLowerCase(), 1]]), 50)).toEqual([PEPE])
 })
+
+const good = { status: 'success', result: 6 } as const
+const bad = { status: 'failure' } as const
+
+test('drops a token whose contract cannot be read and keeps the decimals from the chain', () => {
+  const [USDC, ODD] = [token('USDC', 1), token('ODD', 2)]
+  expect(workingTokens('Ethereum', [USDC, ODD], [good, good], [good, bad])).toEqual([{ ...USDC, decimals: 6 }])
+})
+
+test('refuses to continue when a core token cannot be read', () => {
+  const [USDC, ODD] = [token('USDC', 1), token('ODD', 2)]
+  expect(() => workingTokens('Ethereum', [USDC, ODD], [good, good], [bad, good])).toThrow('Ethereum: could not read USDC')
+})
+
+test('refuses to continue when nothing could be read', () =>
+  expect(() => workingTokens('Base', [token('ODD', 1)], [bad], [bad])).toThrow('Base: could not read any token'))

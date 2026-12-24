@@ -9,7 +9,7 @@ export type Incident = {
   contracts: { chainId: ChainId; address: Address }[]
 }
 export type Token = { chainId: ChainId; address: Address; symbol: string; decimals: number }
-export type Dataset = { sourceCommit: string; incidents: Incident[]; skipped: string[]; tokens: Token[] }
+export type Dataset = { sourceCommit: string; listDate: string; incidents: Incident[]; skipped: string[]; tokens: Token[] }
 
 const read = (file: string) => JSON.parse(readFileSync(new URL(`../data/${file}`, import.meta.url), 'utf8'))
 
