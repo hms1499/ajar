@@ -1,0 +1,81 @@
+# StillExposed
+
+**When a contract you once approved gets hacked, find out if your wallet is still exposed. Free, no wallet connection.**
+
+> **Early stage.** Started on 24 December 2026. This repository contains a working proof of concept of the wallet check. Alerts and early detection are designed but not built yet.
+
+## The problem
+
+DeFi users give smart contracts permission to move their tokens. These approvals do not expire. When a contract is hacked, the attacker can use old approvals to take tokens from wallets, sometimes years later.
+
+Public warnings do not reach everyone. In the PoolTogether hack on 15 December 2026, one transaction moved USDC from 55 addresses to a single receiver. When we checked 9 days later, **54 of them still had an approval to a hacked contract**. Any USDC they receive can be taken again.
+
+You can reproduce that number from live chain data with `npm run demo`. It covers one transaction, so it shows that the problem exists, not how common it is.
+
+## Try it
+
+You need Node.js 22.18 or newer. No API keys are needed.
+
+```bash
+npm install
+npm run demo
+npm run check -- 0xYourWalletAddress
+```
+
+The check is read-only. It never asks you to connect a wallet or sign anything.
+
+Output of `npm run demo` on 24 December 2026, shortened:
+
+```
+In the PoolTogether hack on 15 December 2026, one transaction moved USDC from 55 addresses to a single receiver.
+Right now, 54 of them still allow a hacked contract to take their USDC.
+
+Ethereum   EXPOSED
+  PoolTogether Pod Hack, 2026-12-15
+  Contract 0x6F5587E191C8b222F634C78111F97c4851663ba4 can take all your USDC (you hold 0 now).
+  Any USDC you receive later is at risk.
+BNB Chain  no exposure found
+Base       no exposure found
+Arbitrum   no exposure found
+```
+
+`npm run check` exits with 1 if an exposure is found, 2 if a chain could not be checked, and 0 otherwise.
+
+## How it uses Bittensor
+
+| Subnet | Role | Status |
+|---|---|---|
+| [blockmachine, SN19](https://blockmachine.io) | Reads approvals and balances on Ethereum, BNB Chain, Base and Arbitrum | **Working** |
+| Desearch, SN22 | Finds the first public reports of a new hack | Planned |
+| Chutes, SN64 | Works out which address in a report is the hacked contract | Planned |
+
+One wallet check is about 20,000 on-chain reads. SN19 answers them in 11 requests, in about 3 to 5 seconds in our tests.
+
+## What it does not check yet
+
+- NFT approvals and Permit2 approvals
+- Tokens outside a list of up to 50 common ones per chain
+- One incident with more than 6,000 contracts (`arcadia-finance`)
+- Hacks that are not on the [public list](https://github.com/RevokeCash/approval-exploit-list) yet
+
+If a chain cannot be read, the tool says so. It never treats a failed check as good news.
+
+## Design and roadmap
+
+The full design, with the measurements behind each decision, is in [docs/design.md](docs/design.md).
+
+1. Test Desearch and Chutes on past incidents
+2. Wallet page, Telegram alerts, and reminders until the approval is gone
+3. Early detection, measured against how long the public list takes today (median 16.5 hours after the first cited post, over 18 incidents)
+
+## Development
+
+```bash
+npm test            # unit tests, no network needed
+npm run typecheck
+npm run sync        # rebuild data/ from public sources
+```
+
+## Data and licence
+
+The code is under the [MIT licence](LICENSE). Incident data comes from Revoke.cash's approval-exploit-list, also MIT. See [NOTICE](NOTICE).
