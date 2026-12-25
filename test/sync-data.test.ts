@@ -5,7 +5,7 @@ import type { Token } from '../src/data.ts'
 
 const A: Address = '0x6F5587E191C8b222F634C78111F97c4851663ba4'
 const B: Address = '0x9F4C5D8d9BE360DF36E67F52aE55C1B137B4d0C4'
-const raw = (o = {}) => ({ name: 'X', date: '2026-01-01', addresses: [{ chainId: 1, address: A }], ...o })
+const raw = (o = {}) => ({ name: 'X', date: '2026-01-01', amount: 1.5, addresses: [{ chainId: 1, address: A }], ...o })
 const token = (symbol: string, n: number): Token => ({ chainId: 1, address: `0x${String(n).padStart(40, 'A')}`, symbol, decimals: 18 })
 
 test('drops incidents marked fixed', () =>
@@ -14,7 +14,7 @@ test('drops incidents marked fixed', () =>
 test('keeps only contracts on our four chains', () => {
   const addresses = [{ chainId: 1, address: A }, { chainId: 137, address: B }]
   expect(toIncidents([{ slug: 'x', raw: raw({ addresses }) }]).incidents).toEqual([
-    { slug: 'x', name: 'X', date: '2026-01-01', description: '', sources: [], contracts: [{ chainId: 1, address: A }] },
+    { slug: 'x', name: 'X', date: '2026-01-01', description: '', stolen: 1.5, sources: [], contracts: [{ chainId: 1, address: A }] },
   ])
 })
 

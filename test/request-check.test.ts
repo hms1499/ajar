@@ -3,7 +3,7 @@ import { requestCheck } from '../src/app/request-check.ts'
 
 const W = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045'
 const signal = new AbortController().signal
-const unknown = { chainId: 1, state: 'unknown', incomplete: true, exposures: [] }
+const unknown = { chainId: 1, state: 'unknown', incomplete: true, reads: 0, backup: 0, exposures: [] }
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -18,7 +18,7 @@ test.each([
 })
 
 test('the wallet goes in the body, never in the URL', async () => {
-  const clear = { chainId: 1, state: 'clear', incomplete: false, exposures: [] }
+  const clear = { chainId: 1, state: 'clear', incomplete: false, reads: 5, backup: 0, exposures: [] }
   const fetch = vi.fn<typeof globalThis.fetch>(async () => Response.json(clear))
   vi.stubGlobal('fetch', fetch)
   expect(await requestCheck(W, 1, signal)).toEqual(clear)

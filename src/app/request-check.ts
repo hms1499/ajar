@@ -4,7 +4,7 @@ import type { ChainView } from '../view.ts'
 
 // Anything but a good answer is unknown, so a broken connection can never look like good news.
 export async function requestCheck(wallet: Address, chainId: ChainId, signal: AbortSignal): Promise<ChainView> {
-  const unknown: ChainView = { chainId, state: 'unknown', incomplete: true, exposures: [] }
+  const unknown: ChainView = { chainId, state: 'unknown', incomplete: true, reads: 0, backup: 0, exposures: [] }
   try {
     const res = await fetch('/api/check', {
       method: 'POST',

@@ -1,29 +1,54 @@
 import type { Metadata } from 'next'
-import { Archivo, IBM_Plex_Mono } from 'next/font/google'
-import Link from 'next/link'
+import { Geist_Mono, Schibsted_Grotesk } from 'next/font/google'
 import type { ReactNode } from 'react'
 import { loadDataset } from '../data.ts'
 import { formatDate } from '../view.ts'
+import { Mark } from './icons.tsx'
+import { button } from './styles.ts'
+import { ThemeToggle, themeScript } from './theme-toggle.tsx'
 import './globals.css'
 
-const sans = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--archivo' })
-const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: '400', variable: '--plex-mono' })
+const sans = Schibsted_Grotesk({ subsets: ['latin'], variable: '--schibsted' })
+const mono = Geist_Mono({ subsets: ['latin'], variable: '--geist-mono' })
+const REPO = 'https://github.com/hms1499/stillexposed'
 
 export const metadata: Metadata = {
-  title: { default: 'StillExposed: are you still exposed to a past hack?', template: '%s | StillExposed' },
+  title: { default: 'StillExposed: can a hacked contract still take your tokens?', template: '%s | StillExposed' },
   description: 'Paste a wallet to see if a hacked contract can still take your tokens. Free, no wallet connection.',
 }
 
+const navLink = 'flex min-h-11 items-center text-quiet transition-colors duration-150 hover:text-ink'
+
 export default function Layout({ children }: { children: ReactNode }) {
-  const { incidents, listDate } = loadDataset()
+  const { listDate } = loadDataset()
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
-      <body className="flex min-h-screen flex-col bg-ground font-sans text-[17px] leading-normal text-ink">
-        <header className="border-b border-line px-gutter py-6"><Link href="/" className="wide text-xl font-bold">StillExposed</Link></header>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
+      <body className="flex min-h-screen flex-col bg-ground font-sans text-[15px] leading-relaxed text-ink antialiased">
+        <header className="border-b border-line">
+          <div className="mx-auto flex min-h-16 max-w-[1328px] items-center gap-x-6 px-5 sm:gap-x-7 sm:px-6">
+            {/* Plain links: a full load also clears a finished check, which lives only in the page. */}
+            <a href="/" className="flex min-h-11 items-center gap-2.5 text-[17px] font-semibold tracking-tight"><Mark />StillExposed</a>
+            <nav aria-label="Main" className="flex gap-x-6">
+              <a href="/" className={`${navLink} max-sm:hidden`}>Check a wallet</a>
+              <a href="/hacks" className={navLink}>Hacks</a>
+            </nav>
+            <div className="ml-auto flex items-center gap-1 sm:gap-2">
+              <ThemeToggle />
+              <a href={REPO} className={`${button.dense} max-sm:hidden`}>GitHub</a>
+            </div>
+          </div>
+        </header>
         {children}
-        <footer className="border-t border-line px-gutter py-5 text-[15px] text-quiet">
-          <p>Checks {incidents.length} known hacks on Ethereum, BNB Chain, Base and Arbitrum. List from Revoke.cash, dated {formatDate(listDate)}.</p>
-          <p>We do not store the wallet you paste. To read its approvals, we send it to Bittensor Subnet 19, or to PublicNode if Subnet 19 does not answer.</p>
+        <footer className="border-t border-line">
+          <div className="mx-auto flex max-w-[1328px] flex-wrap justify-between gap-x-16 gap-y-6 px-5 py-8 text-sm text-quiet sm:px-6">
+            <p className="max-w-[68ch]">We do not store the wallet you paste. To read its approvals, we send it to Bittensor Subnet 19, or to PublicNode if Subnet 19 does not answer. Hack list from Revoke.cash, dated {formatDate(listDate)}.</p>
+            <nav aria-label="Footer" className="flex flex-wrap gap-x-6">
+              <a href="/hacks" className={navLink}>All hacks</a>
+              <a href="https://github.com/RevokeCash/approval-exploit-list" className={navLink}>List source</a>
+              <a href={REPO} className={navLink}>Source code</a>
+            </nav>
+          </div>
         </footer>
       </body>
     </html>

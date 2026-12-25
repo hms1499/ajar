@@ -12,6 +12,7 @@ const incident = {
   name: 'X Hack',
   date: '2026-01-01',
   description: '',
+  stolen: 1,
   sources: [],
   contracts: CHAIN_IDS.map(chainId => ({ chainId, address: address(9) })),
 }
@@ -19,6 +20,7 @@ const data: Dataset = { sourceCommit: 'c', listDate: '2026-01-01', incidents: [i
 const twoTokens: Dataset = { ...data, tokens: [token(1, 'USDC', 10), token(1, 'DAI', 11)] }
 
 const ok = (result: bigint): Read => ({ status: 'success', result })
+const viaBackup = (result: bigint): Read => ({ status: 'success', result, backup: true })
 const failed: Read = { status: 'failure' }
 const answer = (f: (call: Call) => Read): Reader => async (_id, calls) => calls.map(f)
 
@@ -103,7 +105,7 @@ test('the backup is asked only for the reads that failed, and answers keep their
       return [ok(2n)]
     },
   )
-  expect(await read(1, calls)).toEqual([ok(1n), ok(2n), ok(3n)])
+  expect(await read(1, calls)).toEqual([ok(1n), viaBackup(2n), ok(3n)])
   expect(asked).toEqual([[calls[1]]])
 })
 
@@ -116,7 +118,7 @@ test('a primary that throws sends every read to the backup', async () => {
   const down: Reader = async () => {
     throw new Error('down')
   }
-  expect(await withFallback(down, answer(() => ok(7n)))(1, calls)).toEqual([ok(7n), ok(7n), ok(7n)])
+  expect(await withFallback(down, answer(() => ok(7n)))(1, calls)).toEqual([viaBackup(7n), viaBackup(7n), viaBackup(7n)])
 })
 
 test('when both fail the chain is unknown, not clear', async () => {
@@ -124,4 +126,9 @@ test('when both fail the chain is unknown, not clear', async () => {
     throw new Error('down')
   }
   expect(await checkChain(W, 1, data, withFallback(down, down))).toMatchObject({ state: 'unknown', failed: 1 })
+})
+
+test('counts how many approvals the backup answered, so the page can name its source', async () => {
+  const read = withFallback(answer(c => (c.address === address(11) ? failed : ok(0n))), answer(() => ok(0n)))
+  expect(await checkChain(W, 1, twoTokens, read)).toMatchObject({ state: 'clear', checks: 2, failed: 0, backup: 1 })
 })

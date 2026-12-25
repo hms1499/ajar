@@ -6,6 +6,8 @@ export type ExposureView = {
   slug: string
   name: string
   date: string
+  description: string
+  stolen: number
   contract: Address
   symbol: string
   amount: string
@@ -13,7 +15,7 @@ export type ExposureView = {
   later: string
   revokeUrl: string
 }
-export type ChainView = { chainId: ChainId; state: ChainResult['state']; incomplete: boolean; exposures: ExposureView[] }
+export type ChainView = { chainId: ChainId; state: ChainResult['state']; incomplete: boolean; reads: number; backup: number; exposures: ExposureView[] }
 
 // Digits are cut, never rounded up, and a small amount keeps four digits so it cannot read as zero.
 export function formatAmount(raw: bigint, decimals: number): string {
@@ -31,6 +33,8 @@ export function viewExposure(wallet: Address, { chainId, incident, contract, tok
     slug: incident.slug,
     name: incident.name,
     date: incident.date,
+    description: incident.description,
+    stolen: incident.stolen,
     contract,
     symbol,
     amount: unlimited ? `all your ${symbol}` : `up to ${formatAmount(allowance, decimals)} ${symbol}`,
@@ -44,6 +48,8 @@ export const toView = (wallet: Address, r: ChainResult): ChainView => ({
   chainId: r.chainId,
   state: r.state,
   incomplete: r.failed > 0,
+  reads: r.checks - r.failed,
+  backup: r.backup,
   exposures: r.exposures.map(e => viewExposure(wallet, e)),
 })
 
@@ -57,5 +63,22 @@ export function summarize(chains: ChainView[]): { tone: ChainView['state']; head
   return { tone: 'unknown', heading: `No exposure found so far, but ${names} could not be checked` }
 }
 
-export const formatDate = (date: string) =>
-  new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+export function formatDate(date: string): string {
+  const d = new Date(date)
+  return `${d.getUTCDate()} ${d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' })} ${d.getUTCFullYear()}`
+}
+
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumSignificantDigits: 3 })
+
+export const formatStolen = (millions: number) => usd.format(millions * 1e6).replace('K', 'k')
+
+const count = (n: number) => n.toLocaleString('en-US')
+
+export function readSummary(chains: ChainView[]): string {
+  const reads = chains.reduce((sum, c) => sum + c.reads, 0)
+  const backup = chains.reduce((sum, c) => sum + c.backup, 0)
+  if (!reads) return 'No approvals could be read.'
+  if (!backup) return `${count(reads)} approvals read live through Bittensor Subnet 19.`
+  if (backup === reads) return `${count(reads)} approvals read live through PublicNode, because Bittensor Subnet 19 did not answer.`
+  return `${count(reads)} approvals read live: ${count(reads - backup)} through Bittensor Subnet 19 and ${count(backup)} through PublicNode.`
+}

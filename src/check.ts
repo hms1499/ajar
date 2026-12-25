@@ -3,7 +3,7 @@ import { CHAIN_IDS, CHAINS, type ChainId } from './chains.ts'
 import type { Dataset, Incident, Token } from './data.ts'
 
 export type Call = { address: Address; functionName: 'allowance' | 'balanceOf'; args: readonly Address[] }
-export type Read = { status: 'success'; result: bigint } | { status: 'failure' }
+export type Read = { status: 'success'; result: bigint; backup?: true } | { status: 'failure' }
 export type Reader = (chainId: ChainId, calls: Call[]) => Promise<Read[]>
 
 export type Exposure = {
@@ -20,6 +20,7 @@ export type ChainResult = {
   exposures: Exposure[]
   checks: number
   failed: number
+  backup: number // approvals answered by the public RPC instead of Subnet 19
 }
 
 // A thrown error or a missing answer is a failure, so it can never look like a zero.
@@ -52,8 +53,9 @@ export async function checkChain(wallet: Address, chainId: ChainId, data: Datase
     return { ...e, balance: b.status === 'success' ? b.result : null }
   })
   const failed = allowances.filter(r => r.status === 'failure').length
+  const backup = allowances.filter(r => r.status === 'success' && r.backup).length
   const state = exposures.length ? 'exposed' : failed || !pairs.length ? 'unknown' : 'clear'
-  return { chainId, state, exposures, checks: pairs.length, failed }
+  return { chainId, state, exposures, checks: pairs.length, failed, backup }
 }
 
 export const checkWallet = (wallet: Address, data: Dataset, read: Reader): Promise<ChainResult[]> =>
@@ -65,7 +67,10 @@ export const withFallback = (primary: Reader, backup: Reader): Reader => async (
   const missing = calls.flatMap((_, i) => (answers[i].status === 'failure' ? [i] : []))
   if (!missing.length) return answers
   const retried = await readAll(backup, chainId, missing.map(i => calls[i]))
-  missing.forEach((i, n) => (answers[i] = retried[n]))
+  missing.forEach((i, n) => {
+    const r = retried[n]
+    answers[i] = r.status === 'success' ? { ...r, backup: true } : r
+  })
   return answers
 }
 

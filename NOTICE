@@ -27,3 +27,10 @@ data/tokens.json: token addresses and symbols were looked up in the Uniswap Labs
 (https://tokens.uniswap.org, published on npm as @uniswap/default-token-list, GPL-3.0-or-later).
 Only those two facts are used. Decimals were read from the token contracts, and the selection
 is based on recent on-chain approvals.
+
+public/chains and public/tokens: icons from web3icons (https://web3icons.io), under the same MIT
+licence text as above. Copyright (c) 2024 0xa3k5
+The logos themselves are trademarks of their owners and are used only to name the chain or token.
+
+Fonts: Schibsted Grotesk and Geist Mono, both under the SIL Open Font License 1.1, downloaded
+from Google Fonts when the site is built.

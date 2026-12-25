@@ -50,7 +50,7 @@ test.each([
 test('checks only the requested chain', async () => {
   const res = await post({ wallet: W, chainId: 8453 })
   expect(res.status).toBe(200)
-  expect(await res.json()).toEqual({ chainId: 8453, state: 'clear', incomplete: false, exposures: [] })
+  expect(await res.json()).toEqual({ chainId: 8453, state: 'clear', incomplete: false, reads: expect.any(Number), backup: 0, exposures: [] })
   expect(reader.mock.calls.map(([id]) => id)).toEqual([8453])
 })
 

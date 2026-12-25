@@ -1,57 +1,75 @@
 'use client'
-import Link from 'next/link'
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 import type { Address } from 'viem'
 import { CHAIN_IDS, CHAINS, type ChainId } from '../chains.ts'
-import { type ChainView, type ExposureView, formatDate, summarize } from '../view.ts'
+import { type ChainView, type ExposureView, formatDate, formatStolen, readSummary, summarize } from '../view.ts'
 import { INVALID_WALLET, parseWallet } from '../wallet.ts'
+import { Arrow, External } from './icons.tsx'
+import { ChainLogo, TokenLogo } from './logos.tsx'
+import { type HackMark, Matrix } from './matrix.tsx'
 import { requestCheck } from './request-check.ts'
-import { button, dangerButton, display, link, mono, page, title } from './styles.ts'
+import { button, label, link, mono, page } from './styles.ts'
 
-export function Checker({ notChecked, children }: { notChecked: string; children: ReactNode }) {
-  const [wallet, setWallet] = useState<Address | null>(null)
-  const [invalid, setInvalid] = useState(false)
+type Props = { hacks: HackMark[]; notChecked: string; figure: ReactNode; children: ReactNode }
 
-  if (wallet) return <Results wallet={wallet} notChecked={notChecked} onReset={() => setWallet(null)} />
+export function Checker({ hacks, notChecked, figure, children }: Props) {
+  const [run, setRun] = useState<{ wallet: Address; id: number } | null>(null)
+  const check = (wallet: Address) => setRun(previous => ({ wallet, id: (previous?.id ?? 0) + 1 }))
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const parsed = parseWallet((event.currentTarget.elements.namedItem('wallet') as HTMLInputElement).value)
-    setInvalid(!parsed)
-    setWallet(parsed)
-  }
+  // A new key starts from nothing, so answers for an earlier wallet can never appear under this one.
+  if (run) return <Results key={run.id} wallet={run.wallet} hacks={hacks} notChecked={notChecked} onCheck={check} />
 
   return (
-    <main className={`${page} flex flex-wrap items-start gap-x-18 gap-y-14`}>
-      <div className="flex min-w-0 flex-[999_1_min(560px,100%)] flex-col gap-7">
-        <h1 className={display}>Are you still exposed to a past hack?</h1>
-        <p className="max-w-[58ch] text-[19px] text-soft">If a contract you once approved gets hacked, it can still take your tokens. Paste a wallet to see if that applies to you.</p>
-        <form onSubmit={submit} noValidate className="flex flex-col gap-2.5">
-          <label htmlFor="wallet" className="font-semibold">Wallet address</label>
-          <div className="flex flex-wrap gap-2.5">
-            <input
-              id="wallet"
-              type="text"
-              placeholder="0x…"
-              autoComplete="off"
-              autoCapitalize="off"
-              spellCheck={false}
-              aria-invalid={invalid}
-              aria-describedby={invalid ? 'wallet-error' : 'wallet-note'}
-              className="h-14 min-w-0 flex-[1_1_240px] rounded-md border-2 border-ink bg-paper px-4 font-mono text-base placeholder:text-quiet"
-            />
-            <button type="submit" className={`${button} min-h-14 px-8 text-lg max-sm:w-full`}>Check</button>
-          </div>
-          {invalid && <p id="wallet-error" role="alert" className="font-semibold text-exposed-dark">{INVALID_WALLET}</p>}
-          <p id="wallet-note" className="text-quiet">Read-only. We never ask you to connect or sign.</p>
-        </form>
+    <main className={`${page} flex flex-col gap-11 pt-9 pb-16 sm:pt-14`}>
+      <div className="flex flex-wrap items-center gap-x-18 gap-y-11">
+        <div className="flex min-w-0 flex-[1_1_min(560px,100%)] flex-col gap-6">
+          <h1 className="text-display text-balance">Find out if a hacked contract can still take your tokens</h1>
+          <WalletForm onCheck={check} />
+        </div>
+        {figure}
       </div>
       {children}
     </main>
   )
 }
 
-function Results({ wallet, notChecked, onReset }: { wallet: Address; notChecked: string; onReset: () => void }) {
+function WalletForm({ wallet, onCheck }: { wallet?: Address; onCheck: (wallet: Address) => void }) {
+  const [invalid, setInvalid] = useState(false)
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const parsed = parseWallet((event.currentTarget.elements.namedItem('wallet') as HTMLInputElement).value)
+    setInvalid(!parsed)
+    if (parsed) onCheck(parsed)
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="flex flex-col gap-2.5">
+      <label htmlFor="wallet" className={wallet ? 'sr-only' : 'font-medium'}>Wallet address</label>
+      <div className="flex rounded-md border border-edge p-1 transition-colors duration-150 focus-within:border-brand hover:border-ink">
+        <input
+          id="wallet"
+          type="text"
+          placeholder="0x…"
+          defaultValue={wallet}
+          autoComplete="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          aria-invalid={invalid}
+          aria-describedby={invalid ? 'wallet-error' : undefined}
+          className="h-11 min-w-0 flex-1 bg-transparent px-3 font-mono text-[15px] text-ellipsis outline-none"
+        />
+        <button type="submit" className={button.primary}>{wallet ? 'Check again' : <>Check <Arrow /></>}</button>
+      </div>
+      {invalid && <p id="wallet-error" role="alert" className="font-medium text-hot">{INVALID_WALLET}</p>}
+      {!wallet && <p className="text-quiet">Free and read-only. We never ask you to connect or sign.</p>}
+    </form>
+  )
+}
+
+type Found = ExposureView & { chainId: ChainId }
+
+function Results({ wallet, hacks, notChecked, onCheck }: { wallet: Address; hacks: HackMark[]; notChecked: string; onCheck: (wallet: Address) => void }) {
   const [views, setViews] = useState<Partial<Record<ChainId, ChainView>>>({})
   const heading = useRef<HTMLHeadingElement>(null)
   const controller = useRef<AbortController>(null)
@@ -64,7 +82,6 @@ function Results({ wallet, notChecked, onReset }: { wallet: Address; notChecked:
   async function check(chainId: ChainId, signal: AbortSignal) {
     setViews(v => ({ ...v, [chainId]: undefined }))
     const view = await requestCheck(wallet, chainId, signal)
-    // An aborted request belongs to a wallet that is no longer shown.
     if (!signal.aborted) setViews(v => ({ ...v, [chainId]: view }))
   }
 
@@ -79,92 +96,122 @@ function Results({ wallet, notChecked, onReset }: { wallet: Address; notChecked:
   const done = CHAIN_IDS.flatMap(id => views[id] ?? [])
   const finished = done.length === CHAIN_IDS.length
   const { heading: summary } = summarize(done)
-  const exposures = done.flatMap(v => v.exposures.map(e => ({ ...e, chain: CHAINS[v.chainId].name })))
-  const hacks = [...new Set(exposures.map(e => e.slug))]
+  const found: Found[] = done.flatMap(v => v.exposures.map(e => ({ ...e, chainId: v.chainId })))
+  const slugs = [...new Set(found.map(e => e.slug))]
   const unknown = done.filter(v => v.state === 'unknown')
+  const rows = Object.fromEntries(
+    CHAIN_IDS.map(id => {
+      const view = views[id]
+      const state = !view ? 'loading' : view.state === 'unknown' ? 'unknown' : 'done'
+      return [id, { state, open: view?.exposures.map(e => e.slug) ?? [] }]
+    }),
+  ) as Record<ChainId, { state: 'loading' | 'done' | 'unknown'; open: string[] }>
 
   return (
-    <main className={`${page} flex flex-col gap-8`}>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0 max-w-215">
-          <p className={`${mono} mb-1.5 text-soft`}>Wallet {wallet}</p>
-          <h1 ref={heading} tabIndex={-1} aria-live="polite" className={`${title} outline-none`}>{finished ? summary : 'Checking four chains…'}</h1>
-        </div>
-        <button type="button" className={`${link} min-h-11 cursor-pointer font-semibold`} onClick={onReset}>Check another wallet</button>
-      </div>
-      <div className="flex flex-wrap items-start gap-x-12 gap-y-8">
-        <div className="flex min-w-0 flex-[999_1_min(560px,100%)] flex-col gap-6">
-          {hacks.map(slug => <Hack key={slug} slug={slug} exposures={exposures.filter(e => e.slug === slug)} />)}
-          {hacks.length > 0 && <p className="text-[15px] text-quiet">Revoking opens another site, where you connect your wallet and pay a small network fee.</p>}
-          {unknown.length > 0 && (
-            <section className="flex flex-col items-start gap-3.5 rounded-xl border-2 border-dashed border-ink bg-paper p-5 sm:p-7">
-              <h2 className="text-[26px] leading-tight font-bold">This is not an all-clear</h2>
-              <p className="max-w-[58ch] text-soft">{new Intl.ListFormat('en').format(unknown.map(v => CHAINS[v.chainId].name))} did not answer, so we do not know if this wallet is exposed there. If it fails again, wait a minute.</p>
-              <div className="flex flex-wrap gap-2.5">
-                {unknown.map(v => (
-                  <button key={v.chainId} type="button" className={button} onClick={() => retry(v.chainId)}>Check {CHAINS[v.chainId].name} again</button>
-                ))}
-              </div>
-            </section>
+    <main className={`${page} flex flex-col gap-8 py-6 sm:py-8`}>
+      <WalletForm wallet={wallet} onCheck={onCheck} />
+      <div className="order-1 flex flex-col gap-6 lg:order-2">
+        <div>
+          <h1 ref={heading} tabIndex={-1} aria-live="polite" className="text-title text-balance outline-none [word-spacing:0.06em]">
+            {finished ? summary : `Checking ${hacks.length} hacks on four chains`}
+          </h1>
+          {finished && !slugs.length && !unknown.length && (
+            <p className="mt-3 max-w-[62ch] animate-enter text-soft">None of the hacked contracts we know about can take the tokens we checked. Approvals do not expire, so a future hack could still affect this wallet.</p>
           )}
-          {finished && !hacks.length && !unknown.length && <p className="max-w-[58ch] text-[19px] text-soft">None of the hacked contracts we know about can take the tokens we checked. Approvals do not expire, so a future hack could still affect this wallet.</p>}
         </div>
-        <section className="flex min-w-0 flex-[1_1_320px] flex-col gap-2">
-          <h2 className="text-xl font-bold">Chains checked</h2>
-          <ul className="mb-5 border-t border-line">
-            {CHAIN_IDS.map(id => <ChainRow key={id} name={CHAINS[id].name} view={views[id]} />)}
-          </ul>
-          <h2 className="text-xl font-bold">Not checked</h2>
-          <p className="text-[15px] text-quiet">{notChecked}</p>
-        </section>
+        {slugs.map(slug => <HackPanel key={slug} found={found.filter(e => e.slug === slug)} />)}
+        {unknown.length > 0 && (
+          <section className="flex animate-enter flex-col items-start gap-3.5 rounded-lg border border-dashed border-ink bg-warn-tint p-5 sm:p-6">
+            <h2 className="text-heading">This is not an all-clear</h2>
+            <p className="max-w-[62ch] text-soft">{new Intl.ListFormat('en').format(unknown.map(v => CHAINS[v.chainId].name))} did not answer, so we do not know if this wallet is exposed there. If it fails again, wait a minute.</p>
+            <div className="flex flex-wrap gap-2.5">
+              {unknown.map(v => (
+                <button key={v.chainId} type="button" className={button.secondary} onClick={() => retry(v.chainId)}>Check {CHAINS[v.chainId].name} again</button>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
+      <ul aria-label="Chains checked" className="order-2 grid grid-cols-2 gap-3 lg:order-1 lg:grid-cols-4">
+        {CHAIN_IDS.map(id => <ChainCard key={id} id={id} view={views[id]} hacks={hacks.filter(h => h.chains.includes(id)).length} />)}
+      </ul>
+      <section className="order-3 flex flex-col gap-3.5">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <h2 className="text-heading">{finished && !unknown.length ? `Checked against all ${hacks.length} hacks` : `${hacks.length} hacks to check against`}</h2>
+          <p className="text-sm text-quiet">Each column is one hack, oldest on the left.{found.length > 0 && ' The highlighted marks are still open for this wallet.'}</p>
+        </div>
+        <Matrix hacks={hacks} rows={rows} label={finished ? summary : 'Checking'} />
+        <p className="max-w-[90ch] text-sm text-quiet">{finished && `${readSummary(done)} `}Not checked: {notChecked}</p>
+      </section>
     </main>
   )
 }
 
-const STATE = {
-  loading: 'text-quiet',
-  clear: 'text-clear',
-  exposed: 'font-bold text-exposed-dark',
-  unknown: 'rounded-md border border-dashed border-ink bg-unknown px-2.5 py-0.5 font-semibold',
-}
-
-function ChainRow({ name, view }: { name: string; view?: ChainView }) {
+function ChainCard({ id, view, hacks }: { id: ChainId; view?: ChainView; hacks: number }) {
+  const state = view?.state ?? 'loading'
   const count = view?.exposures.length ?? 0
-  const text = !view
-    ? 'Checking…'
-    : view.state === 'clear'
-      ? 'No exposure found'
-      : view.state === 'unknown'
-        ? 'Could not check'
-        : `${count} open approval${count === 1 ? '' : 's'}${view.incomplete ? ', maybe more' : ''}`
+  const text = {
+    loading: 'Reading…',
+    clear: 'Nothing found',
+    unknown: 'Could not check',
+    exposed: `${count} open approval${count === 1 ? '' : 's'}${view?.incomplete ? ', maybe more' : ''}`,
+  }[state]
+  const look = {
+    loading: ['border-line bg-surface', 'text-quiet', 'w-1/3 animate-slide bg-bar'],
+    clear: ['border-line bg-surface', 'text-quiet', 'w-full bg-bar'],
+    unknown: ['border-dashed border-ink bg-warn-tint', 'font-medium', 'w-0'],
+    exposed: ['border-hot bg-surface', 'font-medium text-hot', 'w-full bg-hot'],
+  }[state]
   return (
-    <li className="flex min-h-12 items-center justify-between gap-3 border-b border-line">
-      <span className="font-semibold">{name}</span>
-      <span className={STATE[view?.state ?? 'loading']}>{text}</span>
+    <li className={`flex flex-col gap-3 rounded-lg border p-3.5 transition-colors duration-300 sm:px-4 ${look[0]}`}>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <span className="flex items-center gap-2 font-medium"><ChainLogo id={id} />{CHAINS[id].name}</span>
+        <span className={`text-sm ${look[1]}`}>{text}</span>
+      </div>
+      <div className="mt-auto h-1 overflow-hidden rounded-full bg-cell-off"><div className={`h-full rounded-full ${look[2]}`} /></div>
+      <div className="flex flex-wrap justify-between gap-x-3 font-mono text-xs text-quiet">
+        <span>{view ? `${view.reads.toLocaleString('en-US')} reads` : ' '}</span>
+        <span>{hacks} hacks</span>
+      </div>
     </li>
   )
 }
 
-function Hack({ slug, exposures }: { slug: string; exposures: (ExposureView & { chain: string })[] }) {
+const columns = 'lg:grid lg:grid-cols-[100px_minmax(0,1fr)_minmax(0,1fr)_200px_104px] lg:items-center lg:gap-4'
+
+function HackPanel({ found }: { found: Found[] }) {
+  const { slug, name, date, stolen, description } = found[0]
   return (
-    <section className="overflow-hidden rounded-xl border-2 border-exposed bg-paper">
-      <header className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1 bg-exposed px-5 py-4.5 text-paper sm:px-7">
-        <h2 className="text-[22px] leading-tight font-bold">{exposures[0].name}</h2>
-        <p>Hacked {formatDate(exposures[0].date)}</p>
-      </header>
-      {exposures.map(e => (
-        <div key={`${e.chain}${e.contract}${e.symbol}`} className="flex flex-col items-start gap-3.5 border-b border-line px-5 py-6.5 sm:px-7">
-          <h3 className="text-[26px] leading-tight font-bold wrap-anywhere">A hacked contract can take {e.amount}</h3>
-          <p className="text-soft">{e.holding} {e.later}</p>
-          <dl>
-            <dt className="font-semibold">Contract you approved on {e.chain}</dt>
-            <dd className={mono}>{e.contract}</dd>
-          </dl>
-          <a className={`${dangerButton} max-sm:w-full`} href={e.revokeUrl} target="_blank" rel="noopener noreferrer">Revoke on Revoke.cash<span className="sr-only"> for {e.symbol} on {e.chain}, opens a new tab</span></a>
+    <section className="grid animate-enter items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6">
+      <div className="overflow-hidden rounded-lg border border-hot">
+        <div className="bg-hot-tint px-5 py-4 sm:px-6">
+          <h2 className="text-heading">{name}</h2>
+          <p className="text-soft">Hacked {formatDate(date)}, {formatStolen(stolen)} stolen</p>
         </div>
-      ))}
-      <Link className={`${link} inline-block px-5 py-3.5 font-semibold sm:px-7`} href={`/incidents/${slug}`} target="_blank" prefetch={false}>See evidence for this hack<span className="sr-only">, opens a new tab</span></Link>
+        <div aria-hidden="true" className={`hidden border-b border-line bg-surface px-6 py-2.5 ${columns} ${label}`}>
+          <span>Token</span><span>Can be taken</span><span>You hold now</span><span>Contract</span>
+        </div>
+        <ul>
+          {found.map(e => (
+            <li key={`${e.chainId}${e.contract}${e.symbol}`} className={`flex flex-col gap-3 border-b border-line px-5 py-4 sm:px-6 ${columns}`}>
+              <span className="flex items-center gap-2.5 font-medium"><TokenLogo symbol={e.symbol} />{e.symbol}</span>
+              <span className="text-lg font-medium text-hot first-letter:uppercase lg:text-base">{e.amount}</span>
+              <span className="text-sm text-soft">{e.holding} {e.later}</span>
+              <span className={`${mono} flex items-start gap-2 text-quiet`}>
+                <ChainLogo id={e.chainId} size={18} named />
+                <a className={`${link} break-all`} href={`${CHAINS[e.chainId].chain.blockExplorers?.default.url}/address/${e.contract}`} target="_blank" rel="noopener noreferrer">{e.contract}</a>
+              </span>
+              <a className={`${button.danger} sm:self-start lg:self-auto`} href={e.revokeUrl} target="_blank" rel="noopener noreferrer">Revoke<External /><span className="sr-only"> {e.symbol} on {CHAINS[e.chainId].name}. Opens Revoke.cash in a new tab</span></a>
+            </li>
+          ))}
+        </ul>
+        <p className="px-5 py-3.5 text-sm text-quiet sm:px-6">Revoke opens Revoke.cash. You connect your wallet there and pay a small network fee.</p>
+      </div>
+      <aside className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5">
+        <h3 className="font-medium">What happened</h3>
+        <p className="text-sm leading-relaxed text-soft">{description}</p>
+        <a className={`${link} mt-auto inline-flex min-h-11 items-center gap-2 font-medium`} href={`/incidents/${slug}`} target="_blank">Contracts and sources<Arrow /><span className="sr-only">, opens a new tab</span></a>
+      </aside>
     </section>
   )
 }

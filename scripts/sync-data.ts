@@ -9,6 +9,7 @@ export type RawExploit = {
   date: string
   fixed?: boolean
   description?: string
+  amount: number
   metaArticleUrls?: string[]
   addresses: { chainId: number; address: string }[]
 }
@@ -32,7 +33,7 @@ export function toIncidents(files: { slug: string; raw: RawExploit }[]) {
     if (contracts.length > MAX_CONTRACTS) skipped.push(slug)
     else if (contracts.length) {
       const sources = (raw.metaArticleUrls ?? []).filter(isHttps)
-      incidents.push({ slug, name: raw.name, date: raw.date, description: raw.description ?? '', sources, contracts })
+      incidents.push({ slug, name: raw.name, date: raw.date, description: raw.description ?? '', stolen: raw.amount, sources, contracts })
     }
   }
   return { incidents, skipped }

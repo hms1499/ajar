@@ -1,39 +1,123 @@
 @import 'tailwindcss';
 
-@theme inline {
-  --font-sans: var(--archivo), sans-serif;
-  --font-mono: var(--plex-mono), monospace;
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root {
+  color-scheme: light;
+  --ground: #fff;
+  --surface: #f5f7f7;
+  --ink: #14201f;
+  --soft: #3a4745;
+  --quiet: #51605e;
+  --line: #dde3e2;
+  --edge: #84928f;
+  --brand: #0f5c5a;
+  --brand-hover: #0a4543;
+  --on-brand: #fff;
+  --hot: #c8321b;
+  --hot-hover: #a62814;
+  --on-hot: #fff;
+  --hot-tint: #fbede9;
+  --warn-tint: #faf0cf;
+  --cell-off: #e6ebea;
+  --cell-on: #14201f;
+  --cell-done: #9fb0ae;
+  --bar: #5f7a77;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --ground: #0e1413;
+  --surface: #151c1b;
+  --ink: #e6ecea;
+  --soft: #cdd6d3;
+  --quiet: #9aa9a6;
+  --line: #27312f;
+  --edge: #647572;
+  --brand: #7cc4be;
+  --brand-hover: #9ad6d0;
+  --on-brand: #0b1a19;
+  --hot: #ff7d60;
+  --hot-hover: #ff9a83;
+  --on-hot: #1c0a05;
+  --hot-tint: #291814;
+  --warn-tint: #2b2512;
+  --cell-off: #1d2625;
+  --cell-on: #c9d4d1;
+  --cell-done: #4c5c59;
+  --bar: #8fa6a2;
 }
 
-/* Only our own colours exist, so a stray default such as bg-blue-500 does nothing. */
-@theme {
+/* Only these colours exist, so a stray default such as bg-blue-500 does nothing. */
+@theme inline {
   --color-*: initial;
-  --color-ground: #f4f6f6;
-  --color-paper: #fff;
-  --color-ink: #10191d;
-  --color-soft: #33424a;
-  --color-quiet: #4a585e;
-  --color-line: #c5ced1;
-  --color-exposed: #b93a0e;
-  --color-exposed-dark: #96300c;
-  --color-clear: #0a5a86;
-  --color-clear-dark: #073f5e;
-  --color-unknown: #f6e3a8;
-  --spacing-gutter: clamp(20px, 5vw, 64px);
-  --text-display: clamp(38px, 5vw, 64px);
-  --text-display--line-height: 1.04;
-  --text-title: clamp(32px, 4.2vw, 52px);
-  --text-title--line-height: 1.08;
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-quiet: var(--quiet);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-on-brand: var(--on-brand);
+  --color-hot: var(--hot);
+  --color-hot-hover: var(--hot-hover);
+  --color-on-hot: var(--on-hot);
+  --color-hot-tint: var(--hot-tint);
+  --color-warn-tint: var(--warn-tint);
+  --color-cell-off: var(--cell-off);
+  --color-cell-on: var(--cell-on);
+  --color-cell-done: var(--cell-done);
+  --color-bar: var(--bar);
+
+  --font-sans: var(--schibsted), sans-serif;
+  --font-mono: var(--geist-mono), monospace;
+
+  --text-display: clamp(36px, 4.4vw, 56px);
+  --text-display--line-height: 1.06;
+  --text-display--letter-spacing: -0.045em;
+  --text-display--font-weight: 500;
+  --text-title: clamp(28px, 3vw, 36px);
+  --text-title--line-height: 1.14;
+  --text-title--letter-spacing: -0.03em;
+  --text-title--font-weight: 500;
+  --text-heading: 22px;
+  --text-heading--line-height: 1.3;
+  --text-heading--letter-spacing: -0.025em;
+  --text-heading--font-weight: 500;
+  --text-label: 12px;
+  --text-label--line-height: 1.5;
+  --text-label--letter-spacing: 0.02em;
+
+  --animate-enter: enter 300ms ease-out backwards;
+  --animate-scan: scan 1.4s ease-in-out infinite;
+  --animate-slide: slide 1.2s ease-in-out infinite;
+  @keyframes enter {
+    from { opacity: 0; transform: translateY(10px); }
+  }
+  @keyframes scan {
+    50% { opacity: 0.25; }
+  }
+  @keyframes slide {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(300%); }
+  }
 }
 
 @layer base {
   :focus-visible {
-    outline: 3px solid var(--color-clear);
+    outline: 2px solid var(--brand);
     outline-offset: 2px;
+  }
+  ::placeholder {
+    color: var(--quiet);
+    opacity: 1;
   }
 }
 
-/* Archivo's width axis has no Tailwind utility. */
-@utility wide {
-  font-stretch: 112%;
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

@@ -68,7 +68,7 @@ If a chain cannot be read, the tool says so. It never treats a failed check as g
 
 ## Design and roadmap
 
-The full design, with the measurements behind each decision, is in [docs/design.md](docs/design.md).
+The full design, with the measurements behind each decision, is in [docs/design.md](docs/design.md). The rules for colour, type, buttons and motion are in [docs/design-system.md](docs/design-system.md).
 
 1. Test Desearch and Harnyx on past incidents
 2. Telegram alerts, and reminders until the approval is gone. The wallet page is done

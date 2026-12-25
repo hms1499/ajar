@@ -2,16 +2,16 @@ import type { Address } from 'viem'
 import { expect, test } from 'vitest'
 import type { ChainId } from '../src/chains.ts'
 import type { ChainResult, Exposure } from '../src/check.ts'
-import { type ChainView, formatAmount, formatDate, summarize, toView } from '../src/view.ts'
+import { type ChainView, formatAmount, formatDate, formatStolen, readSummary, summarize, toView } from '../src/view.ts'
 import { parseWallet } from '../src/wallet.ts'
 
 const W: Address = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045'
 const POD: Address = '0x6F5587E191C8b222F634C78111F97c4851663ba4'
-const incident = { slug: 'pooltogether', name: 'PoolTogether Pod Hack', date: '2026-12-15', description: '', sources: [], contracts: [] }
+const incident = { slug: 'pooltogether', name: 'PoolTogether Pod Hack', date: '2026-12-15', description: 'What happened.', stolen: 0.165, sources: [], contracts: [] }
 const token = { chainId: 1 as const, address: POD, symbol: 'USDC', decimals: 6 }
 const result = (allowance: bigint, balance: bigint | null, failed = 0): ChainResult => {
   const exposure: Exposure = { chainId: 1, incident, contract: POD, token, allowance, balance }
-  return { chainId: 1, state: 'exposed', exposures: [exposure], checks: 1, failed }
+  return { chainId: 1, state: 'exposed', exposures: [exposure], checks: 10, failed, backup: 4 }
 }
 
 test.each([
@@ -24,18 +24,25 @@ test.each([
   ['a whole number has no decimals', 500_000_000n, 6, '500'],
 ])('%s', (_label, raw, decimals, shown) => expect(formatAmount(raw, decimals)).toBe(shown))
 
-test('a date reads the same in every time zone', () => expect(formatDate('2026-12-01')).toBe('1 December 2026'))
+test('a date reads the same in every time zone', () => {
+  expect(formatDate('2026-12-01')).toBe('1 Dec 2026')
+  expect(formatDate('2026-09-24')).toBe('24 Sep 2026')
+})
 
 test('an unlimited approval covers everything, now and later', () =>
   expect(toView(W, result(2n ** 256n - 1n, 0n))).toEqual({
     chainId: 1,
     state: 'exposed',
     incomplete: false,
+    reads: 10,
+    backup: 4,
     exposures: [
       {
         slug: 'pooltogether',
         name: 'PoolTogether Pod Hack',
         date: '2026-12-15',
+        description: 'What happened.',
+        stolen: 0.165,
         contract: POD,
         symbol: 'USDC',
         amount: 'all your USDC',
@@ -67,6 +74,8 @@ const chain = (chainId: ChainId, state: ChainView['state'], slugs: string[] = []
   chainId,
   state,
   incomplete: false,
+  reads: 1000,
+  backup: 0,
   exposures: slugs.map(slug => ({ ...toView(W, result(5n, 5n)).exposures[0], slug })),
 })
 const rest = [chain(56, 'clear'), chain(8453, 'clear'), chain(42161, 'clear')]
@@ -87,3 +96,19 @@ test.each([['a wrong checksum', '0xd8dA6BF26964aF9D7eEd9e03E53415D73aA96045'], [
   'rejects %s',
   (_label, input) => expect(parseWallet(input)).toBeNull(),
 )
+
+test.each([[3.2, '$3.2M'], [1.42, '$1.42M'], [0.165, '$165k'], [0.007, '$7k'], [331.4, '$331M'], [13.43, '$13.4M'], [0.0004, '$400']])('%s million is shown as %s', (millions, shown) =>
+  expect(formatStolen(millions)).toBe(shown),
+)
+
+test('names Subnet 19 alone only when it answered everything', () => {
+  const [a, b] = [chain(1, 'clear'), chain(56, 'clear')]
+  expect(readSummary([a, b])).toBe('2,000 approvals read live through Bittensor Subnet 19.')
+  expect(readSummary([a, { ...b, backup: 400 }])).toBe('2,000 approvals read live: 1,600 through Bittensor Subnet 19 and 400 through PublicNode.')
+  expect(readSummary([{ ...a, backup: 1000 }])).toBe('1,000 approvals read live through PublicNode, because Bittensor Subnet 19 did not answer.')
+})
+
+test('reads that failed are not counted as read', () => {
+  expect(toView(W, result(5n, 5n, 3)).reads).toBe(7)
+  expect(readSummary([{ ...chain(1, 'unknown'), reads: 0 }])).toBe('No approvals could be read.')
+})

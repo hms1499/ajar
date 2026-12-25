@@ -8,6 +8,7 @@ export type Incident = {
   name: string
   date: string
   description: string
+  stolen: number // in millions of US dollars, as estimated by the public list
   sources: string[]
   contracts: { chainId: ChainId; address: Address }[]
 }
