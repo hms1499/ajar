@@ -27,8 +27,8 @@ Wallet ${W}
 
 Ethereum   EXPOSED
   PoolTogether Pod Hack, 2026-12-15
-  Contract ${POD} can take all your USDC (you hold 0 now).
-  Any USDC you receive later is at risk.
+  Contract ${POD} can take all your USDC.
+  You hold 0 USDC now. Any USDC you receive later is at risk.
   Revoke: https://revoke.cash/address/${W}?chainId=1&spenderSearch=${POD}
 BNB Chain  no exposure found
 Base       no exposure found
@@ -43,7 +43,8 @@ test.each([['an empty wallet', 0n, '0'], ['a smaller balance', 5_000_000n, '5'],
   'a limited approval is stated as its limit for %s',
   (_label, balance, shown) => {
     const text = report(exposed(91_186_476n, balance))
-    expect(text).toContain(`can take up to 91.186476 USDC (you hold ${shown} now).`)
+    expect(text).toContain('can take up to 91.18 USDC.')
+    expect(text).toContain(`You hold ${shown} USDC now.`)
     expect(text).toContain('This includes USDC you receive later.')
     expect(text).not.toContain('all your')
     expect(text).not.toContain('Any USDC')
@@ -51,10 +52,10 @@ test.each([['an empty wallet', 0n, '0'], ['a smaller balance', 5_000_000n, '5'],
 )
 
 test('a missing balance is stated, with the amount the contract may take', () =>
-  expect(report(exposed(2_000_000n, null))).toContain('can take up to 2 USDC (balance unknown).'))
+  expect(report(exposed(2_000_000n, null))).toContain('can take up to 2 USDC.\n  Your balance could not be read.'))
 
 test('a huge allowance with a missing balance does not print a meaningless number', () =>
-  expect(report(exposed(2n ** 256n - 1n, null))).toContain('can take all your USDC (balance unknown).'))
+  expect(report(exposed(2n ** 256n - 1n, null))).toContain('can take all your USDC.\n  Your balance could not be read.'))
 
 test('an exposed chain with failed reads warns that there may be more', () => {
   const warning = 'Some checks failed, so there may be more.'

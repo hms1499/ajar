@@ -1,7 +1,8 @@
-import { type Address, formatUnits } from 'viem'
+import type { Address } from 'viem'
 import { CHAINS } from './chains.ts'
 import type { ChainResult, Exposure } from './check.ts'
 import type { Dataset } from './data.ts'
+import { viewExposure } from './view.ts'
 
 export const shortAddress = (a: Address) => `${a.slice(0, 6)}…${a.slice(-4)}`
 
@@ -9,16 +10,12 @@ export const exitCode = (results: ChainResult[]): 0 | 1 | 2 =>
   results.some(r => r.state === 'exposed') ? 1 : results.some(r => r.state === 'unknown') ? 2 : 0
 
 function describe(e: Exposure, wallet: Address, masked: boolean): string[] {
-  const { symbol, decimals } = e.token
-  // An allowance of a quadrillion tokens or more is unlimited in practice. A smaller one is a real cap.
-  const unlimited = e.allowance >= 10n ** BigInt(decimals + 15)
-  const amount = unlimited ? `all your ${symbol}` : `up to ${formatUnits(e.allowance, decimals)} ${symbol}`
-  const holding = e.balance === null ? 'balance unknown' : `you hold ${formatUnits(e.balance, decimals)} now`
+  const v = viewExposure(wallet, e)
   return [
-    `  ${e.incident.name}, ${e.incident.date}`,
-    `  Contract ${e.contract} can take ${amount} (${holding}).`,
-    unlimited ? `  Any ${symbol} you receive later is at risk.` : `  This includes ${symbol} you receive later.`,
-    ...(masked ? [] : [`  Revoke: https://revoke.cash/address/${wallet}?chainId=${e.chainId}&spenderSearch=${e.contract}`]),
+    `  ${v.name}, ${v.date}`,
+    `  Contract ${v.contract} can take ${v.amount}.`,
+    `  ${v.holding} ${v.later}`,
+    ...(masked ? [] : [`  Revoke: ${v.revokeUrl}`]),
   ]
 }
 

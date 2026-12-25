@@ -1,13 +1,11 @@
-import { getAddress, isAddress } from 'viem'
 import { checkWallet, liveReader } from './check.ts'
 import { loadDataset } from './data.ts'
 import { exitCode, formatReport } from './report.ts'
+import { parseWallet } from './wallet.ts'
 
-const input = process.argv[2]?.trim() ?? ''
+const wallet = parseWallet(process.argv[2] ?? '')
 
-// The strict check rejects a mixed-case address whose checksum is wrong, so a typo cannot check someone else's wallet.
-if (isAddress(input)) {
-  const wallet = getAddress(input)
+if (wallet) {
   const data = loadDataset()
   const results = await checkWallet(wallet, data, liveReader)
   console.log(formatReport(wallet, results, data))
