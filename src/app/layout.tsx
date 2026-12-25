@@ -10,7 +10,7 @@ import './globals.css'
 
 const sans = Schibsted_Grotesk({ subsets: ['latin'], variable: '--schibsted' })
 const mono = Geist_Mono({ subsets: ['latin'], variable: '--geist-mono' })
-const REPO = 'https://github.com/hms1499/stillexposed'
+const REPO = 'https://github.com/hms1499/ajar'
 
 export const metadata: Metadata = {
   title: { default: 'Ajar: can a hacked contract still take your tokens?', template: '%s | Ajar' },
