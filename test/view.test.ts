@@ -44,6 +44,7 @@ test('an unlimited approval covers everything, now and later', () =>
         description: 'What happened.',
         stolen: 0.165,
         contract: POD,
+        asset: POD,
         symbol: 'USDC',
         amount: 'all your USDC',
         holding: 'You hold 0 USDC now.',
@@ -64,6 +65,33 @@ test('a balance that could not be read is stated, never shown as zero', () =>
   expect(toView(W, result(5n, null)).exposures[0].holding).toBe('Your balance could not be read.'))
 
 test('an exposed chain with failed reads is marked incomplete', () => expect(toView(W, result(5n, 5n, 3)).incomplete).toBe(true))
+
+const apes = (n: number, balance: bigint | null): Exposure => ({
+  chainId: 1,
+  incident,
+  contract: POD,
+  token: { chainId: 1, address: `0x${String(n).padStart(40, '0')}`, symbol: 'Apes', decimals: 0, nft: true },
+  allowance: 1n,
+  balance,
+})
+const nftView = (...exposures: Exposure[]) => toView(W, { ...result(1n, 0n), exposures }).exposures
+
+test('an NFT approval covers the whole collection, now and later', () =>
+  expect(nftView(apes(1, 2n))[0]).toMatchObject({
+    symbol: 'Apes',
+    amount: 'every Apes NFT you own',
+    holding: 'You hold 2 now.',
+    later: 'Any you receive later are at risk.',
+  }))
+
+test('an NFT count that could not be read is stated, never shown as zero', () =>
+  expect(nftView(apes(1, null))[0].holding).toBe('We could not count what you hold.'))
+
+test('what the wallet holds now, or may hold, comes before what it does not', () =>
+  expect(nftView(apes(1, 0n), apes(2, 5n), apes(3, null)).map(e => e.asset.at(-1))).toEqual(['2', '3', '1']))
+
+test('two collections with the same name stay two exposures', () =>
+  expect(new Set(nftView(apes(1, 0n), apes(2, 0n)).map(e => e.asset)).size).toBe(2))
 
 test('the view can be sent as JSON', () => {
   const view = toView(W, result(5n, 5n))

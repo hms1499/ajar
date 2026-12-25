@@ -9,6 +9,7 @@ export type ExposureView = {
   description: string
   stolen: number
   contract: Address
+  asset: Address // the token, or the NFT collection
   symbol: string
   amount: string
   holding: string
@@ -29,6 +30,17 @@ export function viewExposure(wallet: Address, { chainId, incident, contract, tok
   const { symbol, decimals } = token
   // An allowance of a quadrillion tokens or more is unlimited in practice. A smaller one is a real cap.
   const unlimited = allowance >= 10n ** BigInt(decimals + 15)
+  const wording = token.nft
+    ? {
+        amount: `every ${symbol} NFT you own`,
+        holding: balance === null ? 'We could not count what you hold.' : `You hold ${formatAmount(balance, 0)} now.`,
+        later: 'Any you receive later are at risk.',
+      }
+    : {
+        amount: unlimited ? `all your ${symbol}` : `up to ${formatAmount(allowance, decimals)} ${symbol}`,
+        holding: balance === null ? 'Your balance could not be read.' : `You hold ${formatAmount(balance, decimals)} ${symbol} now.`,
+        later: unlimited ? `Any ${symbol} you receive later is at risk.` : `This includes ${symbol} you receive later.`,
+      }
   return {
     slug: incident.slug,
     name: incident.name,
@@ -36,10 +48,9 @@ export function viewExposure(wallet: Address, { chainId, incident, contract, tok
     description: incident.description,
     stolen: incident.stolen,
     contract,
+    asset: token.address,
     symbol,
-    amount: unlimited ? `all your ${symbol}` : `up to ${formatAmount(allowance, decimals)} ${symbol}`,
-    holding: balance === null ? 'Your balance could not be read.' : `You hold ${formatAmount(balance, decimals)} ${symbol} now.`,
-    later: unlimited ? `Any ${symbol} you receive later is at risk.` : `This includes ${symbol} you receive later.`,
+    ...wording,
     revokeUrl: `https://revoke.cash/address/${wallet}?chainId=${chainId}&spenderSearch=${contract}`,
   }
 }
@@ -50,7 +61,8 @@ export const toView = (wallet: Address, r: ChainResult): ChainView => ({
   incomplete: r.failed > 0,
   reads: r.checks - r.failed,
   backup: r.backup,
-  exposures: r.exposures.map(e => viewExposure(wallet, e)),
+  // What can be taken today comes first. A balance that could not be read may be more than zero.
+  exposures: r.exposures.toSorted((a, b) => Number(a.balance === 0n) - Number(b.balance === 0n)).map(e => viewExposure(wallet, e)),
 })
 
 export function summarize(chains: ChainView[]): { tone: ChainView['state']; heading: string } {

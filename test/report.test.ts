@@ -36,7 +36,7 @@ Arbitrum   COULD NOT CHECK. This is NOT an all-clear.
 
 Incident list: 1 incident, as of 2026-12-18.
 Tokens: up to 50 common ones per chain, read through Bittensor Subnet 19, with a public RPC as backup.
-Not checked: NFT approvals, Permit2, other tokens, and arcadia-finance (too many contracts).`)
+Not checked: NFT approvals on other chains than Ethereum, approvals of a single NFT, Permit2, other tokens, and arcadia-finance (too many contracts).`)
 })
 
 test.each([['an empty wallet', 0n, '0'], ['a smaller balance', 5_000_000n, '5'], ['a larger balance', 100_000_000n, '100']])(
