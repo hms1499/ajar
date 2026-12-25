@@ -2,7 +2,7 @@
 
 **When a contract you once approved gets hacked, find out if your wallet is still exposed. Free, no wallet connection.**
 
-> **Early stage.** Started on 24 December 2026. This repository contains a working proof of concept of the wallet check. Alerts and early detection are designed but not built yet.
+> **Early stage.** Started on 24 December 2026. The wallet check works, on a web page and in the terminal. Alerts and early detection are designed but not built yet.
 
 ## The problem
 
@@ -18,11 +18,12 @@ You need Node.js 22.18 or newer. No API keys are needed.
 
 ```bash
 npm install
-npm run demo
+npm run dev      # the web page, on http://localhost:3000
+npm run demo     # reproduces the finding above
 npm run check -- 0xYourWalletAddress
 ```
 
-The check is read-only. It never asks you to connect a wallet or sign anything. The address you enter is sent to Subnet 19's public RPC endpoints to read its approvals. This tool does not store it.
+The check is read-only. It never asks you to connect a wallet or sign anything. The address you enter is sent to Subnet 19's public RPC endpoints to read its approvals. Reads that Subnet 19 does not answer are sent to PublicNode, a public RPC. This tool does not store the address.
 
 Output of `npm run demo` on 24 December 2026, shortened:
 
@@ -32,8 +33,8 @@ Right now, 54 of them still allow a hacked contract to take their USDC.
 
 Ethereum   EXPOSED
   PoolTogether Pod Hack, 2026-12-15
-  Contract 0x6F5587E191C8b222F634C78111F97c4851663ba4 can take all your USDC (you hold 0 now).
-  Any USDC you receive later is at risk.
+  Contract 0x6F5587E191C8b222F634C78111F97c4851663ba4 can take all your USDC.
+  You hold 0 USDC now. Any USDC you receive later is at risk.
 BNB Chain  no exposure found
 Base       no exposure found
 Arbitrum   no exposure found
@@ -50,7 +51,9 @@ Arbitrum   no exposure found
 | Harnyx, SN67 | Researches a report and names the hacked contract, with sources | Planned |
 | Hippius, SN75 | Stores the evidence behind each alert | Planned |
 
-One wallet check is about 20,000 on-chain reads. SN19 answers them in 11 requests, in about 3 to 5 seconds in our tests.
+One wallet check is about 20,000 on-chain reads, in about 13 requests. On 25 December 2026, 20 checks in a row through the page's API took a median of 2.3 seconds, and 2.8 seconds at the 95th percentile.
+
+Without a key, SN19 allows 60 requests a minute, which is about 4 wallets. Beyond that it refuses, and PublicNode answers instead. In that run of 20 checks, PublicNode answered most of the requests. A free SN19 key raises the limit and is the next step before launch.
 
 ## What it does not check yet
 
@@ -68,7 +71,7 @@ If a chain cannot be read, the tool says so. It never treats a failed check as g
 The full design, with the measurements behind each decision, is in [docs/design.md](docs/design.md).
 
 1. Test Desearch and Harnyx on past incidents
-2. Wallet page, Telegram alerts, and reminders until the approval is gone
+2. Telegram alerts, and reminders until the approval is gone. The wallet page is done
 3. Early detection, run silently first and measured against how long the public list takes today (median 16.5 hours after the first cited post, over 18 incidents)
 
 ## Development
@@ -76,6 +79,7 @@ The full design, with the measurements behind each decision, is in [docs/design.
 ```bash
 npm test            # unit tests, no network needed
 npm run typecheck
+npm run build && npm start   # production build
 npm run sync        # rebuild data/ from public sources
 ```
 

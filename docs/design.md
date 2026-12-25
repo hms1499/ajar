@@ -1,6 +1,6 @@
 # StillExposed: product and technical design
 
-- **Status:** design approved on 24 December 2026. A proof of concept of the wallet check exists; everything else is planned.
+- **Status:** design approved on 24 December 2026. The wallet check and its web page are built; everything else is planned.
 - **"StillExposed" is a working name.**
 
 ---
@@ -211,7 +211,7 @@ The threshold of 3 wallets is a starting proposal and will be tuned with the rep
 
 | Part | Choice | Notes (npm versions on 24 December 2026) |
 |---|---|---|
-| App | Next.js 16.5 | Wallet page, incident pages, `/status`, Telegram webhook, job endpoint |
+| App | Next.js 16.5, Tailwind CSS 4.3 | Wallet page, incident pages, `/status`, Telegram webhook, job endpoint |
 | Chain access | viem 2.58 | Multicall3 support included |
 | Database | PostgreSQL + Drizzle 0.45 | |
 | Telegram | grammY 1.48 | |
@@ -254,7 +254,7 @@ A wallet pasted on the website is **not stored** unless the user subscribes to a
 | A common contract is flagged by mistake | A list of sensitive contracts (Permit2, major routers) always goes to REVIEW |
 | The server is tricked into fetching a URL | The server never opens URLs found in posts. Harnyx reads public pages for us |
 | The link between a wallet and a person leaks | We store only the chat id and wallet. `/delete` erases both. We state that SN19 sees wallet addresses, and the other subnets do not |
-| The wallet page is abused | Rate limit per IP and a short cache |
+| The wallet page is abused | Rate limit per IP address. No cache, because a user who has just revoked must see the new state |
 | API keys leak | Keys stay on the server. `.env` is never committed; `.env.example` is provided |
 | A process dies midway | Each step saves its state in PostgreSQL and can be run again |
 
