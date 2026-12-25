@@ -43,8 +43,10 @@ export function cleanName(name: string, address: Address): string {
 
 // `probes` asks each collection about a wallet that never approved anything. A yes means it says yes to everyone.
 export function workingCollections(picked: Collection[], probes: Read[], names: ({ status: 'success'; result: string } | { status: 'failure' })[]): NftApproval[] {
-  const silent = probes.filter(p => p.status === 'failure').length
-  if (silent > picked.length / 2) throw new Error(`${silent} of ${picked.length} collections did not answer. Nothing was changed. Try again in a minute.`)
+  for (const [what, answers] of [['answers', probes], ['names', names]] as const) {
+    const missing = answers.filter(a => a.status === 'failure').length
+    if (missing > picked.length / 2) throw new Error(`${missing} of ${picked.length} ${what} could not be read. Nothing was changed. Try again in a minute.`)
+  }
   return picked.flatMap(({ contract, address }, i) => {
     const probe = probes[i]
     if (probe.status === 'failure' || probe.result !== 0n) return []
@@ -117,9 +119,10 @@ async function main() {
   const picked = pickCollections(grants, PER_CONTRACT)
   const client = createPublicClient({ chain: CHAINS[1].chain, transport: http(CHAINS[1].rpcUrl, { timeout: 20_000 }) })
   const abi = parseAbi(['function name() view returns (string)'])
+  // A name call is 4 bytes, so this is 500 names per request. All of them in one request is refused.
   const [probes, names] = await Promise.all([
     liveReader(1, picked.map(p => ({ address: p.address, functionName: 'isApprovedForAll' as const, args: [STRANGER, p.contract] }))),
-    client.multicall({ contracts: picked.map(p => ({ address: p.address, abi, functionName: 'name' as const })), batchSize: 68_000 }),
+    client.multicall({ contracts: picked.map(p => ({ address: p.address, abi, functionName: 'name' as const })), batchSize: 2_000 }),
   ])
   const nfts = workingCollections(picked, probes, names)
   writeFileSync(new URL('../data/nfts.json', import.meta.url), `[\n${nfts.map(n => JSON.stringify(n)).join(',\n')}\n]\n`)
@@ -127,7 +130,7 @@ async function main() {
   const pair = (contract: string, collection: string) => `${contract} ${collection}`
   const kept = new Set(nfts.map(n => pair(n.contract, n.address)))
   const yesToAll = probes.filter(p => p.status === 'success' && p.result !== 0n).length
-  console.log(`${nfts.length} kept, ${yesToAll} say yes to everyone, ${probes.filter(p => p.status === 'failure').length} did not answer`)
+  console.log(`${nfts.length} kept, ${yesToAll} say yes to everyone, ${probes.filter(p => p.status === 'failure').length} did not answer, ${names.filter(n => n.status === 'failure').length} have no name`)
   for (const { slug, contracts } of incidents) {
     const own = new Set(contracts.map(c => getAddress(c.address)))
     const given = new Set(grants.filter(g => own.has(g.contract)).map(g => `${pair(g.contract, g.collection)} ${g.wallet}`))

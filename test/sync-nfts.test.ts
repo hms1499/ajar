@@ -33,8 +33,13 @@ test('a run where most collections do not answer throws, because that is an outa
 test('a run where nothing answers throws, so it can never write an empty list', () =>
   expect(() => workingCollections(picked, [failed, failed, failed], [failed, failed, failed])).toThrow('Nothing was changed'))
 
-test('a collection without a name shows its short address', () =>
-  expect(workingCollections([{ contract: address(9), address: POD }], [ok(0n)], [failed])[0].name).toBe('0x6F55…3ba4'))
+test('a collection without a name shows its short address', () => {
+  const some = [{ contract: address(9), address: POD }, ...picked]
+  expect(workingCollections(some, some.map(() => ok(0n)), [failed, ok('A'), ok('B'), ok('C')]).map(n => n.name)).toEqual(['0x6F55…3ba4', 'A', 'B', 'C'])
+})
+
+test('a run where most names could not be read throws, because nearly every collection has one', () =>
+  expect(() => workingCollections(picked, picked.map(() => ok(0n)), [ok('Apes'), failed, failed])).toThrow('Nothing was changed'))
 
 test.each([
   ['a normal name is unchanged', 'Bored Ape Yacht Club', 'Bored Ape Yacht Club'],
