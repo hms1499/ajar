@@ -14,6 +14,8 @@ Public warnings do not reach everyone. In the PoolTogether hack on 15 December 2
 
 You can reproduce that number from live chain data with `npm run demo`. It covers one transaction, so it shows that the problem exists, not how common it is.
 
+NFT approvals show how common it is. On 25 December 2026 we read every collection-wide NFT approval given on Ethereum since 2018 to the hacked contracts on our list, and checked the 121,469 that fall in the collections we cover. **86,537 of them are still open, from 55,004 wallets.** 2,938 of those wallets hold an NFT in such a collection right now. "Open" means the approval was never removed. It does not mean that every one can still be used: at least one of these contracts was paused after the hack.
+
 ## Try it
 
 **On the web:** https://ajar-five.vercel.app
@@ -54,12 +56,12 @@ Arbitrum   no exposure found
 |---|---|---|
 | [blockmachine, SN19](https://blockmachine.io) | Reads approvals and balances on Ethereum, BNB Chain, Base and Arbitrum | **Working** |
 | Desearch, SN22 | Finds the first public reports of a new hack | Planned |
-| Harnyx, SN67 | Researches a report and names the hacked contract, with sources | Planned |
+| Harnyx, SN67 | Researches a report and proposes the hacked contract, with sources. An on-chain check or a person confirms it | Tested, not in the app yet |
 | Hippius, SN75 | Stores the evidence behind each alert | Planned |
 
-One wallet check is about 20,000 on-chain reads, in about 13 requests. On 25 December 2026, 20 checks in a row through the page's API took a median of 2.3 seconds, and 2.8 seconds at the 95th percentile.
+One wallet check is about 25,000 on-chain reads, in about 14 requests. On 25 December 2026, 20 checks in a row through the page's API took a median of 3.2 seconds, and 4.8 seconds at the 95th percentile.
 
-Without a key, SN19 allows 60 requests a minute, which is about 4 wallets. Beyond that it refuses, and PublicNode answers instead. In that run of 20 checks, PublicNode answered most of the requests. A free SN19 key raises the limit and is the next step before launch.
+Without a key, SN19 allows 60 requests a minute, which is about 4 wallets. Beyond that it refuses, and PublicNode answers instead for the next 30 seconds. In that run of 20 checks, PublicNode answered most of the requests. A free SN19 key raises the limit and is the next step before launch.
 
 ## What it does not check yet
 
@@ -78,7 +80,7 @@ If a chain cannot be read, the tool says so. It never treats a failed check as g
 
 The full design, with the measurements behind each decision, is in [docs/design.md](docs/design.md). The rules for colour, type, buttons and motion are in [docs/design-system.md](docs/design-system.md).
 
-1. Test Desearch and Harnyx on past incidents
+1. Test Desearch on past incidents. Harnyx is tested: it named a correct contract in all 14 past hacks where its research completed, but its sources did not always hold up, so it proposes and never confirms
 2. Telegram alerts, and reminders until the approval is gone. The wallet page is done
 3. Early detection, run silently first and measured against how long the public list takes today (median 16.5 hours after the first cited post, over 18 incidents)
 
@@ -88,7 +90,8 @@ The full design, with the measurements behind each decision, is in [docs/design.
 npm test            # unit tests, no network needed
 npm run typecheck
 npm run build && npm start   # production build
-npm run sync        # rebuild data/ from public sources
+npm run sync        # rebuild the incident and token lists from public sources
+npm run sync:nfts   # rebuild the NFT list from Ethereum's history, about 20 minutes
 ```
 
 ## Data and licence
