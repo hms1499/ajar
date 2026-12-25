@@ -16,6 +16,10 @@ You can reproduce that number from live chain data with `npm run demo`. It cover
 
 ## Try it
 
+**On the web:** https://ajar-five.vercel.app
+
+Or run it yourself.
+
 You need Node.js 22.18 or newer. No API keys are needed.
 
 ```bash
