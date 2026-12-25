@@ -44,7 +44,7 @@ export function formatReport(wallet: Address, results: ChainResult[], data: Data
     ...results.flatMap(r => describeChain(r, wallet, masked)),
     '',
     `Incident list: ${incidents}, as of ${data.listDate}.`,
-    'Tokens: up to 50 common ones per chain, read through Bittensor Subnet 19.',
+    'Tokens: up to 50 common ones per chain, read through Bittensor Subnet 19, with a public RPC as backup.',
     `Not checked: NFT approvals, Permit2${skipped}.`,
   ].join('\n')
 }

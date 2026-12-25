@@ -1,6 +1,6 @@
 import type { Address } from 'viem'
 import { expect, test } from 'vitest'
-import { type Call, checkWallet, type Read, type Reader } from '../src/check.ts'
+import { type Call, checkChain, checkWallet, type Read, type Reader, withFallback } from '../src/check.ts'
 import { CHAIN_IDS, type ChainId } from '../src/chains.ts'
 import type { Dataset, Token } from '../src/data.ts'
 
@@ -11,6 +11,8 @@ const incident = {
   slug: 'x',
   name: 'X Hack',
   date: '2026-01-01',
+  description: '',
+  sources: [],
   contracts: CHAIN_IDS.map(chainId => ({ chainId, address: address(9) })),
 }
 const data: Dataset = { sourceCommit: 'c', listDate: '2026-01-01', incidents: [incident], skipped: [], tokens: CHAIN_IDS.map(id => token(id, 'USDC', 10)) }
@@ -88,4 +90,38 @@ test('a balance read that throws keeps the exposure with a null balance', async 
     return calls.map(() => ok(5n))
   })
   expect(eth.exposures[0].balance).toBeNull()
+})
+
+const calls = [10, 11, 12].map((n): Call => ({ address: address(n), functionName: 'allowance', args: [W, address(9)] }))
+
+test('the backup is asked only for the reads that failed, and answers keep their place', async () => {
+  const asked: Call[][] = []
+  const read = withFallback(
+    async () => [ok(1n), failed, ok(3n)],
+    async (_id, c) => {
+      asked.push(c)
+      return [ok(2n)]
+    },
+  )
+  expect(await read(1, calls)).toEqual([ok(1n), ok(2n), ok(3n)])
+  expect(asked).toEqual([[calls[1]]])
+})
+
+test('the backup is not called when the primary answers everything', async () => {
+  const read = withFallback(answer(() => ok(0n)), async () => expect.unreachable('backup was called'))
+  expect(await read(1, calls)).toEqual([ok(0n), ok(0n), ok(0n)])
+})
+
+test('a primary that throws sends every read to the backup', async () => {
+  const down: Reader = async () => {
+    throw new Error('down')
+  }
+  expect(await withFallback(down, answer(() => ok(7n)))(1, calls)).toEqual([ok(7n), ok(7n), ok(7n)])
+})
+
+test('when both fail the chain is unknown, not clear', async () => {
+  const down: Reader = async () => {
+    throw new Error('down')
+  }
+  expect(await checkChain(W, 1, data, withFallback(down, down))).toMatchObject({ state: 'unknown', failed: 1 })
 })

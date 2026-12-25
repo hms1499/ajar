@@ -9,6 +9,9 @@
     "node": ">=22.18"
   },
   "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
     "check": "node src/cli.ts",
     "demo": "node scripts/demo.ts",
     "sync": "node scripts/sync-data.ts",
@@ -16,10 +19,15 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "viem": "2.58.15"
   },
   "devDependencies": {
     "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "typescript": "7.1.2",
     "vitest": "5.1.2"
   }

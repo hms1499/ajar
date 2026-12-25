@@ -1,5 +1,5 @@
 import { getAddress, isAddress } from 'viem'
-import { checkWallet, sn19Reader } from './check.ts'
+import { checkWallet, liveReader } from './check.ts'
 import { loadDataset } from './data.ts'
 import { exitCode, formatReport } from './report.ts'
 
@@ -9,7 +9,7 @@ const input = process.argv[2]?.trim() ?? ''
 if (isAddress(input)) {
   const wallet = getAddress(input)
   const data = loadDataset()
-  const results = await checkWallet(wallet, data, sn19Reader)
+  const results = await checkWallet(wallet, data, liveReader)
   console.log(formatReport(wallet, results, data))
   process.exitCode = exitCode(results)
 } else {

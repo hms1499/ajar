@@ -14,7 +14,7 @@ test('drops incidents marked fixed', () =>
 test('keeps only contracts on our four chains', () => {
   const addresses = [{ chainId: 1, address: A }, { chainId: 137, address: B }]
   expect(toIncidents([{ slug: 'x', raw: raw({ addresses }) }]).incidents).toEqual([
-    { slug: 'x', name: 'X', date: '2026-01-01', contracts: [{ chainId: 1, address: A }] },
+    { slug: 'x', name: 'X', date: '2026-01-01', description: '', sources: [], contracts: [{ chainId: 1, address: A }] },
   ])
 })
 
@@ -24,6 +24,12 @@ test('drops incidents that are only on other chains', () =>
 test('lists incidents with over 500 contracts as skipped, not silently dropped', () => {
   const addresses = Array(501).fill({ chainId: 8453, address: A })
   expect(toIncidents([{ slug: 'big', raw: raw({ addresses }) }])).toEqual({ incidents: [], skipped: ['big'] })
+})
+
+test('keeps the description and https sources only', () => {
+  const metaArticleUrls = ['https://x.com/a/status/1', 'http://plain.example', 'javascript:alert(1)', 'not a url']
+  const [incident] = toIncidents([{ slug: 'x', raw: raw({ description: 'What happened.', metaArticleUrls }) }]).incidents
+  expect(incident).toMatchObject({ description: 'What happened.', sources: ['https://x.com/a/status/1'] })
 })
 
 test('ranks tokens by approvals and always keeps the core symbols', () => {

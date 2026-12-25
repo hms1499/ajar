@@ -1,11 +1,17 @@
 {
- "sourceCommit": "8a3beea92a93cbff7347f8446220cb5bc1fac05f",
- "listDate": "2026-12-18",
+ "sourceCommit": "fb56840afb8aeb8de985020a9b0c5924ebcd0368",
+ "listDate": "2026-12-24",
  "incidents": [
   {
    "slug": "402bridge",
    "name": "402bridge Hack / Rug Pull",
    "date": "2025-10-27",
+   "description": "Around $21k in USDC was stolen from users of 402bridge, a payment protocol on Base. Shortly after launch in October 2025, an admin private key leaked, letting an attacker take over the contract and drain approved USDC from user wallets. Anyone who approved 402bridge should revoke.",
+   "sources": [
+    "https://x.com/muststopye/status/1983051129064714399",
+    "https://crypto.news/402bridge-hack-leads-to-over-200-users-drained-of-usdc/",
+    "https://protos.com/402bridge-private-key-leaks-227-wallets-drained-in-minutes/"
+   ],
    "contracts": [
     {
      "chainId": 8453,
@@ -17,6 +23,12 @@
    "slug": "aperture-finance",
    "name": "Aperture Finance Hack",
    "date": "2026-01-25",
+   "description": "Attackers stole about $3.7M from users of Aperture Finance on 25 January 2026. A bug in its instant liquidity contracts let anyone drain approved tokens and liquidity position NFTs from user wallets across several chains. Anyone who used Aperture's instant liquidity features should revoke.",
+   "sources": [
+    "https://x.com/ApertureFinance/status/2015938720453820752",
+    "https://x.com/blockaid_/status/2015489177689694276",
+    "https://blocksec.com/blog/17m-closed-source-smart-contract-exploit-arbitrary-call-swapnet-aperture"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -84,6 +96,13 @@
    "slug": "atlantis-loans",
    "name": "Atlantis Loans Hack",
    "date": "2023-06-10",
+   "description": "Over $2.5M was stolen from former users of Atlantis Loans after the team abandoned the lending protocol in April 2023. An attacker hijacked its governance on BNB Chain in June 2023 and on Polygon in July 2023, adding backdoors to drain leftover wallet approvals. Anyone who used Atlantis Loans should revoke.",
+   "sources": [
+    "https://halborn.com/blog/post/explained-the-atlantis-loans-hack-june-2023",
+    "https://x.com/BeosinAlert/status/1667790289946435584",
+    "https://x.com/BeosinAlert/status/1679743521383931904",
+    "https://rekt.news/atlantis-loans-rekt"
+   ],
    "contracts": [
     {
      "chainId": 56,
@@ -195,6 +214,12 @@
    "slug": "auctus",
    "name": "Auctus Hack",
    "date": "2022-03-26",
+   "description": "Over $750k was stolen from users of Auctus, an Ethereum options protocol, in March 2022. A bug in its older ACOWriter beta contract let attackers drain tokens from any wallet that had approved it. The contract cannot be fixed, so anyone who approved it should revoke.",
+   "sources": [
+    "https://medium.com/@viniciusfbm/action-required-critical-vulnerability-3d448d4d0dcb",
+    "https://x.com/AuctusOptions/status/1508647849663291398",
+    "https://x.com/Beosin_com/status/1508828433605804033"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -206,6 +231,13 @@
    "slug": "badger",
    "name": "BadgerDAO Frontend Hack",
    "date": "2021-12-02",
+   "description": "Over $120M was stolen from BadgerDAO users on 2 December 2021 after hackers injected malicious code into its official website. The code tricked visitors into giving unlimited token approvals to an attacker-controlled wallet. About $9M was recovered, leaving around $111M lost. Anyone who used Badger in late 2021 should revoke.",
+   "sources": [
+    "https://rekt.news/badger-rekt/",
+    "https://theblock.co/post/126072/defi-protocol-badgerdao-exploited-for-120-million-in-front-end-attack",
+    "https://halborn.com/blog/post/explained-the-badgerdao-hack-december-2021",
+    "https://web.archive.org/web/20221214005715/https://badger.com/technical-post-mortem"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -217,6 +249,11 @@
    "slug": "bancor",
    "name": "Bancor Hack",
    "date": "2020-06-18",
+   "description": "About $135k was taken from Bancor users in June 2020 due to a bug in a newly deployed Ethereum trading contract. Bancor used the flaw itself to rescue over $400k of at-risk tokens, but automated bots copied the rescue and took $135k. Anyone with approvals to these old contracts should revoke.",
+   "sources": [
+    "https://1inch.com/blog/post/bancor-network-hack-2020",
+    "https://blog.bancor.network/bancors-response-to-today-s-smart-contract-vulnerability-dc888c589fe4"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -236,6 +273,11 @@
    "slug": "bankroll-network",
    "name": "Bankroll Network Hack",
    "date": "2025-06-19",
+   "description": "About $65k was stolen on 19 June 2025 from wallets with leftover approvals to abandoned Bankroll Network contracts on Ethereum and BNB Chain. A math bug in the contracts' payout tracking let an attacker pull approved tokens directly from user wallets. Anyone who ever used Bankroll Network should revoke.",
+   "sources": [
+    "https://x.com/blockaid_/status/1935609709307764965",
+    "https://blog.solidityscan.com/bankroll-network-hack-analysis-5d7cdec35075"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -271,6 +313,11 @@
    "slug": "barnbridge",
    "name": "BarnBridge Governance Attack",
    "date": "2026-07-15",
+   "description": "About $777k in USDC was stolen from former users of BarnBridge, an Ethereum DeFi protocol that shut down in 2023. On 15 July 2026, an attacker cheaply took over the abandoned DAO, passed a malicious upgrade for its SMART Yield contracts, and drained leftover USDC approvals. Anyone who used BarnBridge should revoke.",
+   "sources": [
+    "https://x.com/MartinMarchev/status/2077377000109486564",
+    "https://x.com/blockaid_/status/2077197943195439588"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -322,6 +369,10 @@
    "slug": "basketdao-2021",
    "name": "BasketDAO Peripheral Exploit",
    "date": "2021-10-22",
+   "description": "About $343k was stolen from BasketDAO users on 22 October 2021 through a flaw in its DelayedBDIBurner contract. The bug let an attacker pull BDI tokens from any wallet that had approved it. The contract was never fixed, so anyone with an active approval to it should revoke.",
+   "sources": [
+    "https://basketdao.medium.com/basketdao-peripheral-exploit-incident-6f404c5c1a9a"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -333,6 +384,11 @@
    "slug": "basketdao",
    "name": "BasketDAO Hack",
    "date": "2022-03-27",
+   "description": "About $1.2M was stolen from former BasketDAO users in late March 2022 through bugs in two index helper contracts. The flaws let attackers pull tokens from any wallet that had approved them, and drains continued into 2024. Anyone with remaining approvals should revoke.",
+   "sources": [
+    "https://x.com/BasketDAOOrg/status/1509009439315034115",
+    "https://x.com/BasketDAOOrg/status/1509419477212880897"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -348,6 +404,13 @@
    "slug": "biswap-migrator",
    "name": "Biswap v3 Migrator Hack",
    "date": "2023-06-30",
+   "description": "About $865k was stolen from Biswap liquidity providers on BNB Chain on 30 June 2023. A flaw in Biswap's v2-to-v3 migrator contracts let attackers use liquidity token approvals to steal users' funds. Biswap fully reimbursed victims in July 2023, but anyone who approved the migrators should still revoke.",
+   "sources": [
+    "https://blog.biswap.org/article/migrator-contract-report",
+    "https://x.com/BeosinAlert/status/1674763287949606914",
+    "https://x.com/Biswap_Dex/status/1674815400012292097",
+    "https://www.certik.com/resources/blog/post-mortem-biswap"
+   ],
    "contracts": [
     {
      "chainId": 56,
@@ -363,6 +426,12 @@
    "slug": "bitkeep",
    "name": "BitKeep Swap Hack",
    "date": "2022-10-17",
+   "description": "About $1.1M was stolen from users of BitKeep Wallet (now Bitget Wallet) on BNB Chain and Polygon in October 2022. A flaw in its BitKeep Swap contracts let an attacker drain tokens from wallets with active approvals. BitKeep suspended swaps and reimbursed victims, but leftover approvals should still be revoked.",
+   "sources": [
+    "https://web3.bitget.com/en/blog/articles/swap-hack-redemption-website-up-claim-your-loss-now",
+    "https://x.com/BitKeepOS/status/1582157619032395776",
+    "https://halborn.com/blog/post/explained-the-bitkeep-hack-october-2022"
+   ],
    "contracts": [
     {
      "chainId": 56,
@@ -374,6 +443,10 @@
    "slug": "bitmor",
    "name": "Bitmor Hack",
    "date": "2026-05-25",
+   "description": "About $7k in USDC was stolen from users of Bitmor, a Bitcoin DeFi platform on Base, on 25 May 2026. Attackers took over an admin wallet for Bitmor's automated Bitcoin buying (DCA) contract and swapped its Uniswap router for a malicious contract that drained approved USDC. Anyone who approved Bitmor's DCA contract should revoke.",
+   "sources": [
+    "https://x.com/bitmor_btc/status/2059008082731212839"
+   ],
    "contracts": [
     {
      "chainId": 8453,
@@ -385,6 +458,11 @@
    "slug": "brahma",
    "name": "Brahma Hack",
    "date": "2022-11-09",
+   "description": "About $90k in USDC was stolen from Brahma users on Ethereum on 9 November 2022. A flaw in the Zapper helper contract for Brahma's TopGear vault let an attacker pull USDC from any wallet that had approved it. Anyone who approved the TopGear Zapper should revoke.",
+   "sources": [
+    "https://medium.com/neptune-mutual/decoding-brahma-brahtopg-smart-contract-vulnerability-7b7c364b79d8",
+    "https://x.com/SlowMist_Team/status/1590685173477101570"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -396,6 +474,15 @@
    "slug": "bscex",
    "name": "BSCex Hack",
    "date": "2023-02-27",
+   "description": "Over $7.8M has been stolen from users of BSCex SwapX (later rebranded to LaunchZone) on BNB Chain. A flaw in four old SwapX contracts lets anyone drain approved tokens from user wallets. Attacks began on 27 February 2023 and smaller drains have continued for years, so anyone who approved them should revoke.",
+   "sources": [
+    "https://x.com/realScamSniffer/status/1640182283461337088",
+    "https://web.archive.org/web/20250215102415/https://drops.scamsniffer.io/vulnerability-in-the-early-bscex-swapx-contract-of-launchzone/",
+    "https://cryptoslate.com/launch-zone-bscex-suffer-contract-vulnerability-over-7m-drained",
+    "https://web.archive.org/web/20230323012000/https://neptunemutual.com/blog/dungeon-swap-and-launch-zone-exploit/",
+    "https://quillaudits.medium.com/decoding-swapx-1-million-exploit-quillaudits-502c5e7a542c",
+    "https://coincu.com/176706-bscex-swapx-contract-scandal-7-8m-stolen/"
+   ],
    "contracts": [
     {
      "chainId": 56,
@@ -416,9 +503,64 @@
    ]
   },
   {
+   "slug": "butter-network",
+   "name": "Butter Network Hack",
+   "date": "2026-12-24",
+   "description": "About $3.2M was stolen on 24 December 2026 from wallets that approved Butter Network's Router V3 contracts on Ethereum, BNB Chain, Base, Arbitrum, and other chains. A flaw let anyone pull approved tokens straight out of user wallets. Butter Network disabled the routers, which can be re-enabled, so anyone who approved them should revoke.",
+   "sources": [
+    "https://x.com/blockaid_/status/2136048626380034170",
+    "https://x.com/ButterNetworkio/status/2136063113070047456",
+    "https://x.com/blockaid_/status/2136067813064208615",
+    "https://etherscan.io/tx/0xd5789097c579ffde5f2140068b0fe7da0529a8d26b03d0a2e9dafa317a71ab06",
+    "https://etherscan.io/tx/0xc5aea0acf1f16de583d6d91db6ca14b9acc1e16cb1c5c3e91a03d3f88c81b54a"
+   ],
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0xEE030ec6F4307411607E55aCD08e628Ae6655B86"
+    },
+    {
+     "chainId": 56,
+     "address": "0xEE030ec6F4307411607E55aCD08e628Ae6655B86"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xEE030ec6F4307411607E55aCD08e628Ae6655B86"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xEE030ec6F4307411607E55aCD08e628Ae6655B86"
+    },
+    {
+     "chainId": 1,
+     "address": "0xEE0319cF0BCa5d09333f9F6277743E8De31bD69A"
+    },
+    {
+     "chainId": 56,
+     "address": "0xEE0319cF0BCa5d09333f9F6277743E8De31bD69A"
+    },
+    {
+     "chainId": 8453,
+     "address": "0xEE0319cF0BCa5d09333f9F6277743E8De31bD69A"
+    },
+    {
+     "chainId": 42161,
+     "address": "0xEE0319cF0BCa5d09333f9F6277743E8De31bD69A"
+    }
+   ]
+  },
+  {
    "slug": "bzx",
    "name": "bZx Hack",
    "date": "2021-11-05",
+   "description": "Over $55M was stolen from DeFi lending platform bZx and its users on 5 November 2021. Attackers phished a developer to steal admin keys for its BNB Chain and Polygon deployments, then modified the contracts to drain both protocol funds and user approvals. Anyone who approved bZx on those chains should revoke.",
+   "sources": [
+    "https://rekt.news/bzx-rekt/",
+    "https://web.archive.org/web/20211216141312/https://bzx.network/blog/prelminary-post-mortem",
+    "https://coindesk.com/business/2021/11/05/defi-lender-bzx-suffers-hack-for-reported-55m/",
+    "https://businessinsider.com/hacker-steals-55-million-in-crypto-after-bzx-phishing-attack-2021-11",
+    "https://halborn.com/blog/post/explained-the-bzx-hack-november-2021"
+   ],
    "contracts": [
     {
      "chainId": 56,
@@ -474,6 +616,13 @@
    "slug": "celer",
    "name": "Celer Frontend Hack",
    "date": "2022-08-17",
+   "description": "About $240k was stolen from Celer cBridge users on 17 August 2022 after hackers hijacked internet routing for a server behind its website. Visitors were tricked into granting unlimited approvals to attacker-controlled contracts across several chains. Celer reimbursed affected users who revoked, but any remaining approvals to those contracts are still dangerous.",
+   "sources": [
+    "https://x.com/CelerNetwork/status/1560123830844411904",
+    "https://cointelegraph.com/news/celer-network-shuts-down-bridge-over-potential-dns-hijacking",
+    "https://medium.com/the-coinbase-blog/celer-bridge-incident-analysis-895a9fc77e57",
+    "https://medium.com/coinmonks/truth-behind-the-celer-network-cbridge-cross-chain-bridge-incident-bgp-hijacking-52556227e940"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -493,6 +642,12 @@
    "slug": "civtrade",
    "name": "CivTrade Hack",
    "date": "2023-07-08",
+   "description": "Over $270k was stolen from CivTrade users on Ethereum on 8 July 2023. A flaw in its Uniswap V3 limit-order contracts let attackers pull approved tokens from users' wallets in two waves that day. CivFund paused and retired CivTrade, and anyone with approvals to it on Ethereum or Polygon should revoke.",
+   "sources": [
+    "https://x.com/CivFund/status/1677605592297242624",
+    "https://x.com/BeosinAlert/status/1677548773269213184",
+    "https://medium.com/civfund/civtrade-hack-analysis-9a2398a6bc2e"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -508,6 +663,14 @@
    "slug": "concentric",
    "name": "Concentric Hack",
    "date": "2024-01-22",
+   "description": "Over $1.7M was stolen from Concentric users on Arbitrum on 22 January 2024. Attackers tricked a team member into installing malware to steal the admin key, replaced Concentric's vault contracts with malicious code, and drained both deposits and wallet approvals. Anyone who approved Concentric vaults should revoke.",
+   "sources": [
+    "https://cointelegraph.com/news/concentric-liquidity-manager-exploited-private-key-hack",
+    "https://mirror.xyz/concentrictreasury.eth/duXXwBErblGw4CjbsA2JPoRAJqVNsDtiUsK4R6_vhD0",
+    "https://x.com/PeckShieldAlert/status/1749416043297337363",
+    "https://x.com/ConcentricFi/status/1749428275582022081",
+    "https://www.certik.com/resources/blog/6ZxRxjsoFhsmRQwCZzLUK1-concentric-fi-incident-analysis"
+   ],
    "contracts": [
     {
      "chainId": 42161,
@@ -563,6 +726,12 @@
    "slug": "cowswap",
    "name": "CoW Swap DNS Hijack",
    "date": "2026-04-14",
+   "description": "On 14 April 2026, attackers hijacked CoW Swap's cow.fi domain by fooling its registrar and the .fi registry. For several hours, visitors saw a fake site that stole about $1.2M through malicious approvals, signatures, and seed-phrase phishing. CoW DAO reimbursed eligible users, but anyone who approved contracts on that day should still check and revoke.",
+   "sources": [
+    "https://x.com/CoWSwap/status/2044089359058501893",
+    "https://x.com/CoWSwap/article/2044924940886163780",
+    "https://forum.cow.fi/t/cip-86-discretionary-grants-program-for-victims-of-the-cow-fi-domain-hijacking/3431"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -666,6 +835,13 @@
    "slug": "curve",
    "name": "Curve Frontend Hack",
    "date": "2022-08-09",
+   "description": "About $610k was stolen from Curve users on 9 August 2022 after hackers hijacked the DNS settings for curve.fi and showed a fake site asking for approvals to an attacker's contract. FixedFloat and Binance later froze most of the stolen funds. Curve's own contracts were unaffected, and anyone who approved the attacker's contract should revoke.",
+   "sources": [
+    "https://rekt.news/curve-finance-rekt/",
+    "https://coindesk.com/business/2022/08/09/defi-protocol-curvefinance-hacked-570k-stolen/",
+    "https://www.certik.com/resources/blog/49wUGTmcApcgIxkF3PFwbE-curve-finance-hack-incident-analysis",
+    "https://www.binance.com/en/blog/community/a-note-on-curve-finance-and-preventing-dns-attacks-584383509573613582"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -677,6 +853,11 @@
    "slug": "dexible",
    "name": "Dexible Hack",
    "date": "2023-02-17",
+   "description": "Over $2M was stolen from users of Dexible, a multi-chain DEX aggregator, on 17 February 2023. A bug in its unaudited swap contracts let an attacker redirect trades to token contracts and drain wallets with active approvals. Dexible paused the contracts, and anyone who approved them on any of its six chains should revoke.",
+   "sources": [
+    "https://rekt.news/dexible-rekt/",
+    "https://cointelegraph.com/news/dexibleapp-aggregator-hacked-for-2m-via-selfswap-function"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -696,6 +877,12 @@
    "slug": "dolomite",
    "name": "Dolomite Hack",
    "date": "2024-03-20",
+   "description": "Over $1.8M was stolen on 20 March 2024 from wallets with old approvals to a retired 2019 Dolomite contract on Ethereum. Dolomite suspended the contract within an hour, negotiated the return of 90% of the funds, and covered the remaining $180k from its treasury. Anyone who used Dolomite on Ethereum in 2019-2020 should still revoke.",
+   "sources": [
+    "https://x.com/Dolomite_io/status/1770499040741859645",
+    "https://x.com/Dolomite_io/status/1771930305416364384",
+    "https://medium.com/dolomite-official/legacy-smart-contract-vulnerability-post-mortem-analysis-931d7b555269"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -707,6 +894,10 @@
    "slug": "dydx",
    "name": "dYdX Hack",
    "date": "2021-11-27",
+   "description": "Just over $200k was stolen from dYdX users on 27 November 2021 through a flaw in a newly launched Ethereum deposit contract. dYdX quickly rescued about $2.5M of at-risk funds into a user-claimable escrow and reimbursed the stolen funds in full. Anyone with an active approval to this contract should revoke.",
+   "sources": [
+    "https://dydx.exchange/blog/deposit-proxy-post-mortem"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -718,6 +909,12 @@
    "slug": "ekubo",
    "name": "Ekubo Hack",
    "date": "2026-05-05",
+   "description": "About $1.42M was stolen from Ekubo users on 5 May 2026 through a bug in its gas-saving swap routers on Ethereum and Arbitrum. The flaw let attackers drain approved tokens from user wallets, while liquidity providers and Starknet were unaffected. The routers cannot be patched, so anyone who approved them should revoke.",
+   "sources": [
+    "https://x.com/EkuboProtocol/status/2051754481465856038",
+    "https://x.com/EkuboProtocol/status/2051760043146567684",
+    "https://github.com/EkuboProtocol/huff-router/blob/main/incident-report/README.md"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -741,6 +938,12 @@
    "slug": "furucombo",
    "name": "Furucombo Hack",
    "date": "2021-02-27",
+   "description": "Over $14M was stolen from Furucombo users on Ethereum on 27 February 2021. The attacker took over an unused Aave helper contract that Furucombo trusted, pointing it to malicious code that drained tokens from wallets with active approvals. Anyone who still has approvals to Furucombo's main contract should revoke.",
+   "sources": [
+    "https://rekt.news/furucombo-rekt/",
+    "https://cmichel.io/replaying-ethereum-hacks-furucombo/",
+    "https://halborn.com/blog/post/explained-the-furucombo-evil-contract-hack-feb-2021"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -752,6 +955,10 @@
    "slug": "galxe",
    "name": "Galxe Frontend Hack",
    "date": "2023-10-06",
+   "description": "About $360k was stolen from Galxe users on 6 October 2023 after hackers social-engineered its domain registrar and hijacked galxe.com. Visitors were shown a fake site that asked for token approvals to attacker addresses. Galxe refunded victims 110% of their losses, but anyone who approved contracts on the site that day should revoke.",
+   "sources": [
+    "https://help.galxe.com/en/articles/8452958-oct-6th-dns-security-incident-statement-guide"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -791,6 +998,11 @@
    "slug": "gondi",
    "name": "GONDI Hack",
    "date": "2026-03-09",
+   "description": "Roughly $230k in NFTs was stolen from GONDI users on 9 March 2026 through a bug in a recently updated Purchase Bundler contract. The flaw let an attacker take approved NFTs sitting in user wallets, while NFTs locked in active loans were safe. Anyone who approved GONDI's Purchase Bundler contracts on Ethereum or HyperEVM should revoke.",
+   "sources": [
+    "https://x.com/gondixyz/status/2030985607292305914",
+    "https://x.com/GoPlusSecurity/status/2030962754769826188"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -818,6 +1030,13 @@
    "slug": "harvest-keeper",
    "name": "Harvest Keeper Rug Pull",
    "date": "2023-03-17",
+   "description": "Over $930k was stolen when Harvest Keeper, a fake AI trading platform, rug pulled in March 2023. The scammers ran off with about $710k in deposits and used token approvals to drain another $219k from wallets on BNB Chain, Ethereum, and Polygon. Anyone who approved the listed address should revoke.",
+   "sources": [
+    "https://cointelegraph.com/news/project-claiming-to-be-ai-powered-drains-1m-from-users",
+    "https://cryptoslate.com/ai-dapp-harvester-keeper-gets-hacked-for-almost-1m/",
+    "https://x.com/CertiKAlert/status/1637470383950422018",
+    "https://crypto.news/ai-defi-platform-harvest-keeper-orchestrates-rug-pull/"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -833,6 +1052,12 @@
    "slug": "hashflow",
    "name": "Hashflow Hack",
    "date": "2023-06-14",
+   "description": "About $40k was stolen from Hashflow users on 14 June 2023 through a flaw in retired exchange contracts across five chains. A whitehat hacker first rescued over $600k into a recovery contract for owners to claim, before malicious attackers took roughly $40k from remaining approvals. Anyone who approved these old contracts should revoke before claiming.",
+   "sources": [
+    "https://x.com/hashflow/status/1669066811562766338",
+    "https://medium.com/neptune-mutual/how-was-hashflow-exploited-514b47b32785",
+    "https://smartcontractshacking.com/hacks/hashflow-hack-2023"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -852,6 +1077,12 @@
    "slug": "kreatorhood",
    "name": "Kreatorhood Hack",
    "date": "2026-12-05",
+   "description": "About $80k worth of NFTs and a small amount of WETH were stolen in December 2026 from wallets with leftover approvals to the defunct Kreatorhood NFT marketplace on Ethereum. A flaw lets anyone take approved NFTs or WETH without the owner's signature. Anyone who ever approved Kreatorhood should revoke.",
+   "sources": [
+    "https://x.com/0xQuit/status/2132612296245457133",
+    "https://etherscan.io/tx/0xc3e57472f136c1511f4baf4d58c26550d416ae40a2cedb508476090a8680ac39",
+    "https://etherscan.io/tx/0x064a0bee2e04978fe873dc398ba41a02a6e804c3c2c270310f55e0c69bda64d7"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -863,6 +1094,13 @@
    "slug": "ledger-connect-kit",
    "name": "Ledger Connect Kit Hack",
    "date": "2023-12-14",
+   "description": "Around $610k was stolen on 14 December 2023 after hackers slipped wallet-draining code into Ledger Connect Kit, a library used by many crypto sites including SushiSwap and Revoke.cash. Ledger reimbursed eligible victims. Because some listed addresses are shared phishing drainers, a match does not always mean you were hit by this specific hack.",
+   "sources": [
+    "https://www.coindesk.com/business/2023/12/14/ledger-exploit-drained-484k-upended-defi-former-staffer-linked-to-malicious-code",
+    "https://www.ledger.com/blog/security-incident-report",
+    "https://www.ledger.com/blog/a-letter-from-ledger-chairman-ceo-pascal-gauthier-regarding-ledger-connect-kit-exploit",
+    "https://revoke.cash/blog/2023/ledger-connect-kit-hack-retrospective"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -1198,6 +1436,12 @@
    "slug": "lien-finance",
    "name": "Lien Finance Hack",
    "date": "2026-07-24",
+   "description": "Around $542k in USDC was stolen on 24 July 2026 from liquidity providers of Lien Finance, an abandoned 2020 Ethereum protocol. An attacker created worthless fake bond tokens that Lien's pools overvalued, then swapped them for USDC approved by liquidity providers. Anyone who approved Lien Finance should revoke.",
+   "sources": [
+    "https://x.com/exvulsec/status/2080533373186109705",
+    "https://crypto.news/lien-finance-hit-by-542k-exploit-tied-to-bond-token-logic-bug/",
+    "https://www.cryptotimes.io/2026/07/24/ethereum-defi-protocol-lien-finance-hacked-for-542k-in-usdc-exploit/"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -1217,6 +1461,10 @@
    "slug": "liquid-crypto",
    "name": "Liquid Crypto Hack",
    "date": "2024-01-10",
+   "description": "About $2k was stolen from Liquid Crypto users on 10 January 2024 through a flaw in its zap contracts. The bug let anyone pull approved tokens out of user wallets into pools without consent. Liquid Crypto deployed new contracts but left the old ones live, so anyone who approved them should revoke.",
+   "sources": [
+    "https://twitter.com/SlowMist_Team/status/1744972012865671452"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -1232,6 +1480,13 @@
    "slug": "magic-eden",
    "name": "Magic Eden / Limit Break Hack",
    "date": "2026-09-24",
+   "description": "Over $4M in NFTs and tokens was stolen starting on 24 September 2026 from wallets with old approvals to Limit Break's Payment Processor, which Magic Eden used in 2024. Whitehats rescued over 200,000 NFTs and roughly $0.9M was returned or made claimable, leaving about $3.4M lost. Anyone who approved Payment Processor V2 or V3 should revoke.",
+   "sources": [
+    "https://x.com/0xQuit/status/2103410682368512505",
+    "https://x.com/MagicEden/status/2103435423389241569",
+    "https://panews.io/articles/01a0d7e5-a691-715a-ae1c-5303203c7c4e",
+    "https://etherscan.io/tx/0x9050e28ed880a960ddaa248373c104e41fa847cde7a3774d003a71c2f74193d3"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -1263,6 +1518,12 @@
    "slug": "magpie",
    "name": "Magpie Hack",
    "date": "2024-04-23",
+   "description": "About $130k was stolen from users of Magpie (now rebranded to Fly) on 23 April 2024 through a flaw in its cross-chain swap routers. An attacker bypassed a safety check to drain tokens from wallets with active approvals. Magpie shut down the routers and reimbursed victims in full, but old approvals should still be revoked.",
+   "sources": [
+    "https://medium.com/@Magpieprotocol/magpie-protocol-smart-contract-vulnerability-post-mortem-f6400db0a25e",
+    "https://x.com/magpieprotocol/status/1782708631126819137",
+    "https://web.archive.org/web/20250427092212/https://medium.com/@Magpieprotocol/magpie-protocol-smart-contract-vulnerability-post-mortem-f6400db0a25e"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -1286,6 +1547,11 @@
    "slug": "merkle",
    "name": "Merkle Trade Hack",
    "date": "2024-04-18",
+   "description": "About $20k was stolen from Merkle Trade users after it launched a Swap & Deposit feature for EVM chains on 18 April 2024. A flaw let anyone pull approved tokens out of user wallets. Merkle Trade reverted to its older contract and pledged full reimbursement, but the flawed contract cannot be paused, so affected users should revoke.",
+   "sources": [
+    "https://x.com/Merkle_Trade/status/1781734932232233274",
+    "https://hackmd.io/@merkle-trade/incident-report-04202024"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -1305,6 +1571,13 @@
    "slug": "moby",
    "name": "Moby Trade Hack",
    "date": "2025-01-08",
+   "description": "About $1.9M was lost on 8 January 2025 after an attacker stole an admin key for Moby Trade, an options platform on Arbitrum. The attacker upgraded Moby's contracts to malicious code, draining liquidity pools and approved wallet tokens. A whitehat rescued $1.47M USDC, but the attacker still controls the contracts, so users should revoke.",
+   "sources": [
+    "https://x.com/Moby_trade/status/1877157836230373823",
+    "https://medium.com/moby-trade/moby-post-mortem-report-growth-plan-504ad5b0dd35",
+    "https://web.archive.org/web/20250114215306/https://medium.com/moby-trade/moby-post-mortem-report-growth-plan-504ad5b0dd35",
+    "https://x.com/tonykebot/status/1877240684266295373"
+   ],
    "contracts": [
     {
      "chainId": 42161,
@@ -1348,6 +1621,12 @@
    "slug": "multichain",
    "name": "2022 Multichain Hack",
    "date": "2022-01-17",
+   "description": "Around $3M was kept by attackers who exploited a bug in Multichain's (formerly Anyswap) cross-chain routers starting in January 2022. Roughly $5.5M was drained in total before whitehats and negotiated returns recovered nearly half. The routers cannot be fixed and Multichain shut down in 2023, so leftover approvals should be revoked.",
+   "sources": [
+    "https://medium.com/multichainorg/multichain-contract-vulnerability-post-mortem-d37bfab237c8",
+    "https://cointelegraph.com/news/multichain-under-fire-from-users-as-hacking-losses-grow-to-3m",
+    "https://blocksecteam.medium.com/the-race-against-time-and-strategy-about-the-anyswap-rescue-and-things-we-have-learnt-4fe086b21ac2"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -1391,6 +1670,11 @@
    "slug": "namecheap",
    "name": "Namecheap DNS Hijack",
    "date": "2022-06-23",
+   "description": "Over $550k was stolen in June 2022 after hackers hijacked DNS records at domain registrar Namecheap for several DeFi sites, including Convex, Ribbon, DeFi Saver, and Allbridge. Visitors saw fake sites asking for unlimited approvals to lookalike attacker contracts. Anyone who approved one of those contracts should revoke.",
+   "sources": [
+    "https://thedefiant.io/convex-exploit",
+    "https://trustnodes.com/2022/06/25/defi-dapps-dns-attacked"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -1570,6 +1854,11 @@
    "slug": "nfttrader",
    "name": "NFT Trader Hack",
    "date": "2023-12-16",
+   "description": "Nearly $3M in NFTs, mostly Bored Apes and Mutant Apes, was stolen on 16 December 2023 through a bug in old NFT Trader contracts on Ethereum. Most of the apes were returned after Yuga Labs and Boring Security DAO paid a 120 ETH bounty, leaving roughly $600k kept by attackers. Anyone who approved these old contracts should revoke.",
+   "sources": [
+    "https://x.com/NftTrader/status/1736015091563438475",
+    "https://x.com/dingalingts/status/1735994403422928972"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -1589,6 +1878,12 @@
    "slug": "niftyconnect",
    "name": "NiftyConnect Hack",
    "date": "2026-12-14",
+   "description": "About $13k worth of NFTs was stolen on 14 December 2026 from wallets with old approvals to the defunct NiftyConnect marketplace on Ethereum. A flaw lets anyone take approved NFTs without the owner's signature, and seven addresses swept over 600 NFTs in a single day. Anyone who ever approved NiftyConnect should revoke.",
+   "sources": [
+    "https://x.com/0xQuit/status/2132489862569738746",
+    "https://x.com/chainalysis/status/2132525802398900440",
+    "https://etherscan.io/tx/0x41a054a75ed693b9fd96bf2f37ffe9060f30cd1ff13ddfc1e20e6f76d0ad1263"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -1608,6 +1903,11 @@
    "slug": "orange-finance",
    "name": "Orange Finance Hack",
    "date": "2025-01-07",
+   "description": "About $840k was stolen from Orange Finance users on Arbitrum in January 2025. Its admin multisig was misconfigured to require only one signature, so a single leaked key let an attacker take over the vaults and drain both deposits and wallet approvals. Anyone who approved Orange Finance vaults should revoke.",
+   "sources": [
+    "https://arweave.net/C9EIhSvz_33oq1POFI5r2CBXB37Mh_PN8KP4qbP0t-8",
+    "https://rekt.news/orange-finance-rekt"
+   ],
    "contracts": [
     {
      "chainId": 42161,
@@ -1667,6 +1967,12 @@
    "slug": "paraswap",
    "name": "ParaSwap Hack",
    "date": "2024-03-20",
+   "description": "About $324k was permanently lost after a flaw hit ParaSwap's (now Velora) new Augustus V6 router on 20 March 2024. Whitehats rescued $3.4M and attackers returned $800k of $1.1M taken in follow-up drains, while a DAO grant refunded affected users. Because the flawed router still exists on several chains, anyone who approved Augustus V6 should revoke.",
+   "sources": [
+    "https://x.com/paraswap/status/1770313086072742263",
+    "https://veloradex.medium.com/post-mortem-augustus-v6-vulnerability-of-march-20th-2024-5df663a4bf01",
+    "https://snapshot.org/#/paraswap-dao.eth/proposal/0x7a3ab522217a04935e2fea3ccc5919f32a2082f938bd3ad3e0c013c768ca1714"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -1690,6 +1996,13 @@
    "slug": "pooltogether",
    "name": "PoolTogether Pod Hack",
    "date": "2026-12-15",
+   "description": "About $165k in USDC and DAI was stolen on 15 December 2026 from PoolTogether's old 2020 Pod contracts and 478 user wallets on Ethereum. A compromised old deployer key let attackers upgrade the Pods and drain leftover approvals. An unknown address now controls all eight legacy contracts, so anyone who approved them should revoke.",
+   "sources": [
+    "https://x.com/ZknprGh/status/2132863851024588902",
+    "https://x.com/DefimonAlerts/status/2132868677800231117",
+    "https://etherscan.io/tx/0x01c089b5a5f4927e39f47ed2da586a2a9538d2d7435e6cf62b84b902cbcebf35",
+    "https://etherscan.io/tx/0x93373cfa8ae9908176cb2509ccd481abd9601a6eb50a478ef332c3eda5778688"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -1729,6 +2042,12 @@
    "slug": "premint",
    "name": "PREMINT Frontend Hack",
    "date": "2022-07-17",
+   "description": "Over $400k worth of NFTs was stolen from PREMINT users on 17 July 2022 after hackers injected malicious code into its official website. A fake wallet verification popup tricked visitors into approving their NFTs to attacker wallets. PREMINT reimbursed affected users, but any leftover approvals to those wallets should still be revoked.",
+   "sources": [
+    "https://cryptoslate.com/nft-platform-premint-users-lose-over-400k-nfts-to-hack/",
+    "https://decrypt.co/105585/premint-return-500k-ethereum-nft-hack-victims",
+    "https://www.bitdefender.com/blog/hotforsecurity/popular-nft-platform-premint-hacked-for-314-nfts/"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -1816,6 +2135,14 @@
    "slug": "rabby",
    "name": "Rabby Swap Hack",
    "date": "2022-10-11",
+   "description": "About $200k was stolen from Rabby Wallet users on 11 October 2022 through a bug in its new Swap feature. The swap contract ran any instructions passed to it without checking them, letting an attacker drain approved wallets. Rabby reimbursed victims, but the contract exists unpatched on 19 chains, so past Rabby Swap users should revoke.",
+   "sources": [
+    "https://x.com/Rabby_io/status/1579819525494960128",
+    "https://x.com/Rabby_io/status/1579833969566449666",
+    "https://theblock.co/post/176284/rabby-wallet-exploit-prompts-users-to-revoke-access",
+    "https://binance.com/en/news/flash/7233152",
+    "https://medium.com/neptune-mutual/decoding-rabbys-smart-contract-vulnerability-873120014c22"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -1835,6 +2162,13 @@
    "slug": "radiant",
    "name": "Radiant Capital Hack",
    "date": "2024-10-16",
+   "description": "Over $50M in pool deposits and up to $10M in user wallet approvals were stolen from Radiant Capital in October 2024. North Korea-linked hackers used malware to trick developers into signing away control of its Arbitrum and BNB Chain lending pools. Those compromised pools still drain wallets, so anyone who approved Radiant should revoke.",
+   "sources": [
+    "https://medium.com/@RadiantCapital/radiant-post-mortem-fecd6cd38081",
+    "https://web.archive.org/web/20241016173521/https://twitter.com/AnciliaInc/status/1846605867753591002",
+    "https://community.radiant.capital/t/feedback-104-survey-remediation-of-unlimited-allowance-exploit-losses/2222",
+    "https://rekt.news/radiant-capital-rekt2"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -1858,6 +2192,12 @@
    "slug": "revert",
    "name": "Revert Finance Hack",
    "date": "2023-02-18",
+   "description": "About $30k was stolen from Revert Finance users on 18 February 2023 through a flaw in its V3Utils contract for Uniswap V3 liquidity. The contract did not verify swap destinations, letting an attacker drain approved tokens. Revert refunded victims in full, but V3Utils cannot be paused or fixed, so anyone who approved it should revoke.",
+   "sources": [
+    "https://x.com/revertfinance/status/1626939407126376448",
+    "https://x.com/revertfinance/status/1626939693643489282",
+    "https://paragraph.com/@revertfinance/an-attack-on-v3utils"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -1873,6 +2213,11 @@
    "slug": "rico",
    "name": "Rico Credit System Hack",
    "date": "2024-04-20",
+   "description": "About $45k was stolen from Rico Credit System and its users on Arbitrum on 20 April 2024. A flaw in its main contract let an attacker run unchecked commands, draining both protocol funds and approved user wallets. The team shut down the website, but the contract stays live, so anyone who approved it should revoke.",
+   "sources": [
+    "https://twitter.com/ricocreditsys/status/1781803698940781009",
+    "https://twitter.com/0xlouistsai/status/1781845191047164016"
+   ],
    "contracts": [
     {
      "chainId": 42161,
@@ -1884,6 +2229,13 @@
    "slug": "rubic",
    "name": "Rubic Hack",
    "date": "2022-12-25",
+   "description": "About $1.5M in USDC was stolen from Rubic users on Ethereum on 25 December 2022. Rubic mistakenly added the USDC token contract to its trusted router list, letting an attacker drain wallets with USDC approvals. Rubic paused the contracts and compensated victims, but the contracts were never fixed, so users should revoke.",
+   "sources": [
+    "https://x.com/CryptoRubic/status/1606951013449097218",
+    "https://x.com/CryptoRubic/status/1607075139207708672",
+    "https://medium.com/neptune-mutual/how-was-rubic-protocol-hacked-a39f4e9d8e00",
+    "https://quillaudits.medium.com/decoding-rubic-exchange-exploit-quillaudits-44828e71c417"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -1899,6 +2251,13 @@
    "slug": "seneca",
    "name": "Seneca Hack",
    "date": "2024-02-28",
+   "description": "About $6.4M was drained from wallets that had approved Seneca, a stablecoin protocol on Ethereum and Arbitrum, on 28 February 2024. The attacker returned roughly 80% for a 20% bounty, keeping around $1.3M. Seneca's Chamber contracts cannot be paused or upgraded, so anyone who approved them should revoke.",
+   "sources": [
+    "https://rekt.news/seneca-protocol-rekt/",
+    "https://x.com/SenecaUSD/status/1762886130561630227",
+    "https://x.com/SenecaUSD/status/1763181438113865960",
+    "https://crypto.news/seneca-protocol-hacker-returns-5-3m-from-the-6-4m-breach/"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -1942,6 +2301,11 @@
    "slug": "sorbet",
    "name": "Sorbet Finance Hack",
    "date": "2021-12-11",
+   "description": "About $744k was stolen from Sorbet Finance users on Ethereum in December 2021 through a flaw in Gelato's G-UNI router contract. Gelato rescued about $26M of at-risk funds into escrow and GEL holders funded refunds for early victims, but the old router cannot be patched, so remaining approvals should be revoked.",
+   "sources": [
+    "https://x.com/gelatonetwork/status/1469813838916866050",
+    "https://web.archive.org/web/20211220201726/https://medium.com/gelato-network/sorbet-finance-vulnerability-post-mortem-6f8fba78f109"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -1953,6 +2317,13 @@
    "slug": "stablemagnet",
    "name": "StableMagnet Rug Pull",
    "date": "2021-06-23",
+   "description": "About $27M was stolen when the developers of StableMagnet, a BNB Chain stablecoin exchange, rug pulled on 23 June 2021. They hid a backdoor in unverified linked code to drain pools and approved wallets. UK police seized about $22M and returned over $5.4M, leaving around $21.6M unconfirmed or unrecovered. Anyone with approvals should revoke.",
+   "sources": [
+    "https://rekt.news/stablemagnet-rekt",
+    "https://x.com/peckshield/status/1407845381312892931",
+    "https://x.com/peckshield/status/1407846339573010435",
+    "https://www.halborn.com/blog/post/explained-the-stablemagnet-rug-pull-june-2021"
+   ],
    "contracts": [
     {
      "chainId": 56,
@@ -1964,6 +2335,13 @@
    "slug": "sushiswap",
    "name": "SushiSwap Hack",
    "date": "2023-04-09",
+   "description": "Over $3.3M was drained from SushiSwap users in April 2023 through a bug in its new RouteProcessor2 contract across 14 chains. Whitehat rescues and returned funds recovered roughly half, leaving about $1.7M unrecovered. The router cannot be paused or fixed, so anyone with leftover approvals should revoke.",
+   "sources": [
+    "https://www.sushi.com/blog/routeprocessor2-post-mortem",
+    "https://rekt.news/sushi-yoink-rekt",
+    "https://github.com/sushi-labs/sushiswap/commit/bb343a0c",
+    "https://cointelegraph.com/news/sushiswap-approval-bug-leads-to-3-3-million-exploit"
+   ],
    "contracts": [
     {
      "chainId": 42161,
@@ -1983,6 +2361,11 @@
    "slug": "swap0x",
    "name": "Swap0x Hack",
    "date": "2023-08-31",
+   "description": "Over $100k in USDC and DAI has been drained from wallets that approved Swap0x, an anonymous swap contract on Ethereum. A flaw lets anyone use its approvals to steal tokens, and bots still sweep new deposits automatically. The contract cannot be paused or fixed, so anyone who approved it should revoke.",
+   "sources": [
+    "https://etherscan.io/tx/0x84c1c57bb651957861f0ffe4a20106e582c55cb9c6f44f05291694e3abe88ab6",
+    "https://etherscan.io/tx/0x4832cdc71c5caac8533031266730745702f3fd8bfed1735709737f264b1769c7"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -1994,6 +2377,10 @@
    "slug": "swapnet",
    "name": "SwapNet Hack",
    "date": "2026-01-25",
+   "description": "About $13.4M was stolen on 25 January 2026 through a bug in SwapNet, a DEX aggregator integrated into Matcha Meta. Only users who turned off Matcha's default one-time approval and approved SwapNet directly were exposed. SwapNet paused its contracts, which can be unpaused, so anyone who approved them should revoke.",
+   "sources": [
+    "https://meta.matcha.xyz/SwapNet-Incident-Post-Mortem"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -2025,6 +2412,11 @@
    "slug": "thirdweb",
    "name": "Thirdweb Bridge Hack",
    "date": "2025-12-09",
+   "description": "About $34k in USDC was stolen on 9 December 2025 through a forgotten legacy deployment of thirdweb's Bridge contract on Ethereum. thirdweb had patched its main Bridge contract in April 2025, but left the older deployment live until the theft prompted it to permanently disable it. Anyone who approved either Bridge contract should revoke.",
+   "sources": [
+    "https://blog.thirdweb.com/smart-contract-incident-report-legacy-bridge-vulnerability/",
+    "https://status.thirdweb.com/incident/543194"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -2060,6 +2452,12 @@
    "slug": "transit",
    "name": "Transit Swap Hack",
    "date": "2022-10-01",
+   "description": "Over $21M was drained from Transit Swap users on Ethereum and BNB Chain in early October 2022 through a bug that let anyone spend approved tokens. Security teams helped track down the main attacker, who returned roughly 70% of the funds, leaving over $5M unrecovered. The contracts were disabled rather than fixed, so users should revoke.",
+   "sources": [
+    "https://rekt.news/transit-swap-rekt/",
+    "https://cointelegraph.com/news/transit-swap-loses-over-21m-due-to-internal-bug-hack-issues-apology",
+    "https://halborn.com/blog/post/explained-the-transit-swap-hack-october-2022"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -2075,6 +2473,10 @@
    "slug": "unagii",
    "name": "Unagii Hack",
    "date": "2023-06-28",
+   "description": "About $58k was stolen from Unagii WETH vault users on Ethereum on 28 June 2023 through a missing ownership check in a deposit helper contract. The team used the same bug to rescue $94k of at-risk funds and reimbursed victims the same day, but the old contract was never fixed, so anyone who approved it should revoke.",
+   "sources": [
+    "https://x.com/unagiidotcom/status/1674029456388947969"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -2086,6 +2488,11 @@
    "slug": "unibot",
    "name": "Unibot Hack",
    "date": "2023-10-31",
+   "description": "About $640k in tokens was stolen on 31 October 2023 from wallets that had approved a newly launched router for the Unibot Telegram trading bot on Ethereum. Unibot halted trading, revoked approvals for custodial users, and refunded losses in full, but the old router was abandoned unpatched, so any leftover approvals should be revoked.",
+   "sources": [
+    "https://x.com/TeamUnibot/status/1720156911147045219",
+    "https://x.com/realScamSniffer/status/1719229935469097322"
+   ],
    "contracts": [
     {
      "chainId": 1,
@@ -2097,6 +2504,13 @@
    "slug": "unlock-protocol",
    "name": "Unlock Protocol Governance Attack",
    "date": "2026-11-29",
+   "description": "An attacker hijacked the Unlock DAO on Base through a disguised governance proposal executed on 1 December 2026, gaining upgrade control over every Unlock membership contract (lock) on Base. They drained about $18k plus UP tokens from the treasury and upgraded 7 locks to steal $1.2k in USDC from members. Anyone who approved an Unlock lock on Base should revoke.",
+   "sources": [
+    "https://x.com/UnlockProtocol/status/2127171810395574642",
+    "https://basescan.org/tx/0xb6544f35cc4bfe448006a474a1ef5d6dc1d20426287cf86bcd00c90cefb0da41",
+    "https://basescan.org/tx/0x06d95cde0d5e1e232f3b09d7ae6f91bd497f4c935b3cc3c05810cdfeb47cdf7c",
+    "https://basescan.org/tx/0x337adcefa522f9dfd8a4c9e558dbd35e2d5162521ddc4096716f7daaba6d966c"
+   ],
    "contracts": [
     {
      "chainId": 8453,
@@ -2376,6 +2790,10 @@
    "slug": "winr",
    "name": "WINR Hack",
    "date": "2024-05-31",
+   "description": "Around $11k in WINR tokens was stolen on 31 May 2024 from users of WINR Protocol (JustBet) on Arbitrum. A flaw in its MixedSwapRouter let an attacker use a fake trading pool to pull approved tokens from user wallets. The router was never patched, so anyone who approved it should revoke.",
+   "sources": [
+    "https://x.com/ChainAegis/status/1796484286738227579"
+   ],
    "contracts": [
     {
      "chainId": 42161,
@@ -2387,6 +2805,12 @@
    "slug": "zapper",
    "name": "Zapper Hack",
    "date": "2021-06-13",
+   "description": "Around $367k was stolen through Zapper's retired Polygon Bridge contract on Ethereum, which let anyone spend leftover token approvals. Zapper rescued at-risk funds on 13 June 2021 and recovered $465k from one bot, but another bot quietly drained $367k over the next 19 months. Anyone who approved this old contract should revoke.",
+   "sources": [
+    "https://x.com/Zapper_fi/status/1404429179794362369",
+    "https://thedefiant.io/zapper-zaps-its-own-vulnerability-before-hackers-do",
+    "https://blog.zapper.xyz/post-mortem-polygon-bridge-vulnerability-cb8029275622"
+   ],
    "contracts": [
     {
      "chainId": 1,

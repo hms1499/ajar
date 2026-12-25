@@ -1,7 +1,7 @@
 // Reproduces the finding behind this project from live chain data.
 import { type Address, createPublicClient, erc20Abi, http, parseEventLogs } from 'viem'
 import { CHAINS } from '../src/chains.ts'
-import { type Call, checkWallet, sn19Reader } from '../src/check.ts'
+import { type Call, checkWallet, liveReader } from '../src/check.ts'
 import { loadDataset } from '../src/data.ts'
 import { formatReport } from '../src/report.ts'
 
@@ -36,7 +36,7 @@ async function main() {
   const calls = senders.flatMap(wallet =>
     contracts.map((contract): Call => ({ address: token, functionName: 'allowance', args: [wallet, contract] })),
   )
-  const reads = await sn19Reader(1, calls).catch(() => [])
+  const reads = await liveReader(1, calls).catch(() => [])
   if (reads.length !== calls.length || reads.some(r => r.status === 'failure')) {
     console.error('Some approvals could not be read from Subnet 19. Try again in a minute.')
     process.exitCode = 2
@@ -50,7 +50,7 @@ async function main() {
   if (!exposed.length) return
 
   console.log('One of those wallets, checked against every incident on the list:\n')
-  console.log(formatReport(exposed[0], await checkWallet(exposed[0], data, sn19Reader), data, { maskWallet: true }))
+  console.log(formatReport(exposed[0], await checkWallet(exposed[0], data, liveReader), data, { maskWallet: true }))
 }
 
 if (process.argv[1] === import.meta.filename) await main()

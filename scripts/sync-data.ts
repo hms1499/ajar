@@ -8,6 +8,8 @@ export type RawExploit = {
   name: string
   date: string
   fixed?: boolean
+  description?: string
+  metaArticleUrls?: string[]
   addresses: { chainId: number; address: string }[]
 }
 
@@ -16,6 +18,8 @@ const TOKENS_PER_CHAIN = 50
 const CORE_SYMBOLS = ['USDC', 'USDT', 'DAI', 'WETH', 'WBTC']
 // Block ranges sized to stay under SN19's 20,000-log cap and viem's 10 MB response cap.
 const APPROVAL_BLOCKS: Record<ChainId, number> = { 1: 200, 56: 120, 8453: 2_000, 42161: 5_000 }
+
+const isHttps = (url: string) => URL.parse(url)?.protocol === 'https:'
 
 export function toIncidents(files: { slug: string; raw: RawExploit }[]) {
   const incidents: Incident[] = []
@@ -26,7 +30,10 @@ export function toIncidents(files: { slug: string; raw: RawExploit }[]) {
       isChainId(chainId) ? [{ chainId, address: getAddress(address) }] : [],
     )
     if (contracts.length > MAX_CONTRACTS) skipped.push(slug)
-    else if (contracts.length) incidents.push({ slug, name: raw.name, date: raw.date, contracts })
+    else if (contracts.length) {
+      const sources = (raw.metaArticleUrls ?? []).filter(isHttps)
+      incidents.push({ slug, name: raw.name, date: raw.date, description: raw.description ?? '', sources, contracts })
+    }
   }
   return { incidents, skipped }
 }

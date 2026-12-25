@@ -28,7 +28,7 @@ async function readAll(read: Reader, chainId: ChainId, calls: Call[]): Promise<R
   return calls.map((_, i) => answers[i] ?? { status: 'failure' })
 }
 
-async function checkChain(wallet: Address, chainId: ChainId, data: Dataset, read: Reader): Promise<ChainResult> {
+export async function checkChain(wallet: Address, chainId: ChainId, data: Dataset, read: Reader): Promise<ChainResult> {
   const tokens = data.tokens.filter(t => t.chainId === chainId)
   const pairs = data.incidents.flatMap(incident =>
     incident.contracts
@@ -59,13 +59,22 @@ async function checkChain(wallet: Address, chainId: ChainId, data: Dataset, read
 export const checkWallet = (wallet: Address, data: Dataset, read: Reader): Promise<ChainResult[]> =>
   Promise.all(CHAIN_IDS.map(id => checkChain(wallet, id, data, read)))
 
-export const sn19Reader: Reader = async (chainId, calls) => {
-  const { chain, rpcUrl } = CHAINS[chainId]
-  const client = createPublicClient({ chain, transport: http(rpcUrl, { timeout: 20_000, retryCount: 1 }) })
-  const results = await client.multicall({
-    contracts: calls.map(c => ({ ...c, abi: erc20Abi })),
-    allowFailure: true,
-    batchSize: 136_000, // 2,000 allowance calls of 68 bytes; SN19 rejects requests over 2 MB
-  })
+// Asks the backup only for the reads the primary could not answer.
+export const withFallback = (primary: Reader, backup: Reader): Reader => async (chainId, calls) => {
+  const answers = await readAll(primary, chainId, calls)
+  const missing = calls.flatMap((_, i) => (answers[i].status === 'failure' ? [i] : []))
+  if (!missing.length) return answers
+  const retried = await readAll(backup, chainId, missing.map(i => calls[i]))
+  missing.forEach((i, n) => (answers[i] = retried[n]))
+  return answers
+}
+
+const rpcReader = (url: 'rpcUrl' | 'fallbackUrl', batchSize: number): Reader => async (chainId, calls) => {
+  const { chain, [url]: endpoint } = CHAINS[chainId]
+  const client = createPublicClient({ chain, transport: http(endpoint, { timeout: 8_000, retryCount: 0 }) })
+  const results = await client.multicall({ contracts: calls.map(c => ({ ...c, abi: erc20Abi })), allowFailure: true, batchSize })
   return results.map(r => (r.status === 'success' ? { status: 'success', result: r.result as bigint } : { status: 'failure' }))
 }
+
+// One allowance call is 68 bytes, so these are 2,000 and 1,000 calls per request. SN19 rejects requests over 2 MB.
+export const liveReader = withFallback(rpcReader('rpcUrl', 136_000), rpcReader('fallbackUrl', 68_000))
