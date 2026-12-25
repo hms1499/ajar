@@ -14,7 +14,7 @@ Public warnings do not reach everyone. In the PoolTogether hack on 15 December 2
 
 You can reproduce that number from live chain data with `npm run demo`. It covers one transaction, so it shows that the problem exists, not how common it is.
 
-NFT approvals show how common it is. On 25 December 2026 we read every collection-wide NFT approval given on Ethereum since 2018 to the hacked contracts on our list, and checked the 121,469 that fall in the collections we cover. **86,537 of them are still open, from 55,004 wallets.** 2,938 of those wallets hold an NFT in such a collection right now. "Open" means the approval was never removed. It does not mean that every one can still be used: at least one of these contracts was paused after the hack.
+NFT approvals show how common it is. On 25 December 2026 we read every collection-wide NFT approval given on Ethereum since 2018 to the hacked contracts on our list, and checked the 121,469 that fall in the collections we cover. **86,537 of them are still open, from 55,004 wallets.** At least 2,938 of those wallets hold an NFT in such a collection right now; 5% of the balances could not be read. "Open" means the approval was never removed. We did not test whether each one can still be used. One listed contract, with 28 open approvals, was paused after its hack. The one with the most, 71,507, could not be paused, according to [the researcher who reported it](https://x.com/0xQuit/status/2103410682368512505).
 
 ## Try it
 
@@ -59,9 +59,9 @@ Arbitrum   no exposure found
 | Harnyx, SN67 | Researches a report and proposes the hacked contract, with sources. An on-chain check or a person confirms it | Tested, not in the app yet |
 | Hippius, SN75 | Stores the evidence behind each alert | Planned |
 
-One wallet check is about 25,000 on-chain reads, in about 14 requests. On 25 December 2026, 20 checks in a row through the page's API took a median of 3.2 seconds, and 4.8 seconds at the 95th percentile.
+One wallet check is about 25,000 on-chain reads, in about 14 requests. On 25 December 2026 we ran 20 checks in a row through the page's API, twice. The median was 3.2 and 2.5 seconds, and the 95th percentile 4.8 and 3.4 seconds.
 
-Without a key, SN19 allows 60 requests a minute, which is about 4 wallets. Beyond that it refuses, and PublicNode answers instead for the next 30 seconds. In that run of 20 checks, PublicNode answered most of the requests. A free SN19 key raises the limit and is the next step before launch.
+Without a key, SN19 allows 60 requests a minute, which is about 4 wallets. Beyond that it refuses, and PublicNode answers instead for the next 30 seconds. In those runs, PublicNode answered most of the requests. A free SN19 key raises the limit and is the next step before launch.
 
 ## What it does not check yet
 
@@ -71,7 +71,7 @@ Without a key, SN19 allows 60 requests a minute, which is about 4 wallets. Beyon
 - Tokens outside a list of up to 50 common ones per chain
 - One incident with more than 6,000 contracts (`arcadia-finance`)
 - Chains other than Ethereum, BNB Chain, Base and Arbitrum
-- Hacks added to the [public list](https://github.com/RevokeCash/approval-exploit-list) after the date shown in the report. Run `npm run sync` to get a newer copy
+- Hacks added to the [public list](https://github.com/RevokeCash/approval-exploit-list) after the date shown in the report. Run `npm run sync`, then `npm run sync:nfts`, to get a newer copy
 - Incidents the public list marks as fixed
 
 If a chain cannot be read, the tool says so. It never treats a failed check as good news.

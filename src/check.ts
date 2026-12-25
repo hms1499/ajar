@@ -1,4 +1,4 @@
-import { type Address, createPublicClient, http, parseAbi } from 'viem'
+import { type Address, bytesToHex, createPublicClient, http, parseAbi } from 'viem'
 import { CHAIN_IDS, CHAINS, type ChainId } from './chains.ts'
 import type { Dataset, Incident, Token } from './data.ts'
 
@@ -29,6 +29,8 @@ async function readAll(read: Reader, chainId: ChainId, calls: Call[]): Promise<R
   return calls.map((_, i) => answers[i] ?? { status: 'failure' })
 }
 
+export const randomWallet = (): Address => bytesToHex(crypto.getRandomValues(new Uint8Array(20)))
+
 export async function checkChain(wallet: Address, chainId: ChainId, data: Dataset, read: Reader): Promise<ChainResult> {
   const tokens = data.tokens.filter(t => t.chainId === chainId)
   const collections = Map.groupBy(data.nfts.filter(n => n.chainId === chainId), n => n.contract.toLowerCase())
@@ -44,16 +46,26 @@ export async function checkChain(wallet: Address, chainId: ChainId, data: Datase
     chainId,
     pairs.map(p => ({ address: p.token.address, functionName: p.token.nft ? 'isApprovedForAll' : 'allowance', args: [wallet, p.contract] })),
   )
-  const found = pairs.flatMap((p, i) => {
+  const open = pairs.flatMap((p, i) => {
     const r = allowances[i]
     return r.status === 'success' && r.result > 0n ? [{ ...p, chainId, allowance: r.result }] : []
   })
-  const balances = found.length
-    ? await readAll(read, chainId, found.map(e => ({ address: e.token.address, functionName: 'balanceOf', args: [wallet] })))
+  // Anyone can deploy a collection that says every wallet approved a hacked contract. A real one says no for a wallet that never existed.
+  const nfts = open.filter(e => e.token.nft)
+  const stranger = randomWallet()
+  const details = open.length
+    ? await readAll(read, chainId, [
+        ...open.map(e => ({ address: e.token.address, functionName: 'balanceOf' as const, args: [wallet] })),
+        ...nfts.map(e => ({ address: e.token.address, functionName: 'isApprovedForAll' as const, args: [stranger, e.contract] })),
+      ])
     : []
-  const exposures = found.map((e, i): Exposure => {
-    const b = balances[i]
-    return { ...e, balance: b.status === 'success' ? b.result : null }
+  const fake = new Set(nfts.filter((_, i) => {
+    const r = details[open.length + i]
+    return r.status === 'success' && r.result > 0n
+  }))
+  const exposures = open.flatMap((e, i): Exposure[] => {
+    const b = details[i]
+    return fake.has(e) ? [] : [{ ...e, balance: b.status === 'success' ? b.result : null }]
   })
   const failed = allowances.filter(r => r.status === 'failure').length
   const backup = allowances.filter(r => r.status === 'success' && r.backup).length

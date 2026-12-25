@@ -191,7 +191,7 @@ The threshold of 3 wallets is a starting proposal and will be tuned with the rep
 
 **D1. Check by incident instead of indexing wallet history.** SN19 allows 10,000 blocks per log query, and without a key only the most recent 10,000 blocks. Reading one wallet's full history on four chains would take about 78,000 calls. Asking the reverse question, "does this wallet still approve a contract known to be hacked?", takes 14.
 - *Trade-off for tokens:* we only see tokens on the checklist. It holds about 50 common tokens per chain, plus every token seen in the attack transactions.
-- *Trade-off for NFTs:* we must know which collections to ask about. An NFT approval leaves an `ApprovalForAll` event that names the approved contract, so we read Ethereum's history once and list the collections that were really approved to each hacked contract. On 25 December 2026 the scan found 130,205 different approvals. We keep up to 3,000 collections per hacked contract, which covers 93% of them. Of those, 86,537 are still open, from 55,004 wallets, and 2,938 wallets hold an NFT in such a collection now. The first version covers Ethereum only. A keyword search of the dataset finds 7 NFT hacks: all are on Ethereum, and two are also on other chains. The interface says that NFT approvals on other chains are not checked.
+- *Trade-off for NFTs:* we must know which collections to ask about. An NFT approval leaves an `ApprovalForAll` event that names the approved contract, so we read Ethereum's history once and list the collections that were really approved to each hacked contract. On 25 December 2026 the scan found 130,205 different approvals. We keep up to 3,000 collections per hacked contract, which covers 93% of them. Of those, 86,537 are still open, from 55,004 wallets, and at least 2,938 wallets hold an NFT in such a collection now (5% of the balances could not be read). The first version covers Ethereum only. A keyword search of the dataset finds 7 NFT hacks: all are on Ethereum, and two are also on other chains. The interface says that NFT approvals on other chains are not checked.
 
 **D2. Every result has three states: `exposed`, `clear`, `unknown`.** A failed call is `unknown`, never `clear`. This is the most important safety rule in the product.
 
@@ -260,13 +260,13 @@ A wallet pasted on the website is **not stored** unless the user subscribes to a
 | API keys leak | Keys stay on the server. `.env` is never committed; `.env.example` is provided |
 | A process dies midway | Each step saves its state in PostgreSQL and can be run again |
 
-**SN19 capacity:** one wallet check costs 11 request units.
+**SN19 capacity:** one wallet check costs about 14 request units.
 
 | Access | Limit | Wallet checks |
 |---|---|---|
-| No key | 60 units per minute per IP address | About 5 per minute |
-| Free key | 10,000 units per month, 100 per minute | About 900 per month |
-| $9 per month | 5 million units, 1,000 per minute | About 90 per minute |
+| No key | 60 units per minute per IP address | About 4 per minute |
+| Free key | 10,000 units per month, 100 per minute | About 700 per month |
+| $9 per month | 5 million units, 1,000 per minute | About 70 per minute |
 
 We start on the free tiers. Keyless limits are counted per IP address, and serverless hosts share addresses, so production uses the free key first and the public RPC fallback after that. The paid plan is the first thing to buy if usage grows. Keyless access also serves only the latest 10,000 blocks, although older transaction receipts were still returned in our tests.
 
@@ -314,9 +314,9 @@ These figures come from price lists, not from measured spend. Starter credits co
 
 ## 11. Roadmap
 
-1. **Now:** check a wallet from the command line against the public incident list.
-2. **Next:** NFT approvals in the wallet check, and a test of Desearch on past incidents. Harnyx is tested (section 5.4).
-3. **Alongside:** the wallet page, Telegram alerts and reminders, running on the public list.
+1. **Done:** the wallet check, on a web page and in the terminal, for tokens and for NFT collections on Ethereum. Harnyx is tested (section 5.4).
+2. **Next:** test Desearch on past incidents.
+3. **Alongside:** Telegram alerts and reminders, running on the public list.
 4. **After that:** early detection, first run silently and compared with the public list.
 
 **Not tested yet:** Desearch, Hippius, the hosting setup, Permit2 approvals, the Telegram flow, and whether users want this.

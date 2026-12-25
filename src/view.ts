@@ -15,6 +15,7 @@ export type ExposureView = {
   holding: string
   later: string
   revokeUrl: string
+  empty: boolean // the wallet holds none of it now
 }
 export type ChainView = { chainId: ChainId; state: ChainResult['state']; incomplete: boolean; reads: number; backup: number; exposures: ExposureView[] }
 
@@ -52,6 +53,7 @@ export function viewExposure(wallet: Address, { chainId, incident, contract, tok
     symbol,
     ...wording,
     revokeUrl: `https://revoke.cash/address/${wallet}?chainId=${chainId}&spenderSearch=${contract}`,
+    empty: balance === 0n,
   }
 }
 
@@ -61,9 +63,11 @@ export const toView = (wallet: Address, r: ChainResult): ChainView => ({
   incomplete: r.failed > 0,
   reads: r.checks - r.failed,
   backup: r.backup,
-  // What can be taken today comes first. A balance that could not be read may be more than zero.
-  exposures: r.exposures.toSorted((a, b) => Number(a.balance === 0n) - Number(b.balance === 0n)).map(e => viewExposure(wallet, e)),
+  exposures: r.exposures.map(e => viewExposure(wallet, e)),
 })
+
+// What can be taken today comes first. A balance that could not be read may be more than zero.
+export const heldFirst = <T extends { empty: boolean }>(exposures: T[]): T[] => exposures.toSorted((a, b) => Number(a.empty) - Number(b.empty))
 
 export function summarize(chains: ChainView[]): { tone: ChainView['state']; heading: string } {
   const hacks = new Set(chains.flatMap(c => c.exposures.map(e => e.slug))).size

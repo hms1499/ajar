@@ -2,7 +2,7 @@ import type { Address } from 'viem'
 import { expect, test } from 'vitest'
 import type { ChainId } from '../src/chains.ts'
 import type { ChainResult, Exposure } from '../src/check.ts'
-import { type ChainView, formatAmount, formatDate, formatStolen, readSummary, summarize, toView } from '../src/view.ts'
+import { type ChainView, formatAmount, formatDate, formatStolen, heldFirst, readSummary, summarize, toView } from '../src/view.ts'
 import { parseWallet } from '../src/wallet.ts'
 
 const W: Address = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045'
@@ -50,6 +50,7 @@ test('an unlimited approval covers everything, now and later', () =>
         holding: 'You hold 0 USDC now.',
         later: 'Any USDC you receive later is at risk.',
         revokeUrl: `https://revoke.cash/address/${W}?chainId=1&spenderSearch=${POD}`,
+        empty: true,
       },
     ],
   }))
@@ -88,7 +89,13 @@ test('an NFT count that could not be read is stated, never shown as zero', () =>
   expect(nftView(apes(1, null))[0].holding).toBe('We could not count what you hold.'))
 
 test('what the wallet holds now, or may hold, comes before what it does not', () =>
-  expect(nftView(apes(1, 0n), apes(2, 5n), apes(3, null)).map(e => e.asset.at(-1))).toEqual(['2', '3', '1']))
+  expect(heldFirst(nftView(apes(1, 0n), apes(2, 5n), apes(3, null))).map(e => e.asset.at(-1))).toEqual(['2', '3', '1']))
+
+test('a token held on another chain is not hidden behind empty NFT approvals', () => {
+  const usdc = toView(W, result(5n, 5n)).exposures[0]
+  const all = [...nftView(...Array.from({ length: 12 }, (_, i) => apes(i, 0n))), usdc]
+  expect(heldFirst(all)[0]).toBe(usdc)
+})
 
 test('two collections with the same name stay two exposures', () =>
   expect(new Set(nftView(apes(1, 0n), apes(2, 0n)).map(e => e.asset)).size).toBe(2))

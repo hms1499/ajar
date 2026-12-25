@@ -135,8 +135,10 @@ test('counts how many approvals the backup answered, so the page can name its so
   expect(await checkChain(W, 1, twoTokens, read)).toMatchObject({ state: 'clear', checks: 2, failed: 0, backup: 1 })
 })
 
+const approvedBy = (wallet: Address) => (c: Call) => (c.args[0] === wallet ? 1n : 0n)
+
 test('an open NFT approval is an exposure with the number held', async () => {
-  const result = await checkChain(W, 1, nfts, answer(c => ok(c.functionName === 'isApprovedForAll' ? 1n : 2n)))
+  const result = await checkChain(W, 1, nfts, answer(c => ok(c.functionName === 'balanceOf' ? 2n : approvedBy(W)(c))))
   expect(result).toMatchObject({ state: 'exposed', checks: 1, failed: 0 })
   expect(result.exposures).toEqual([
     {
@@ -160,7 +162,7 @@ test('asks the collection about the wallet and the hacked contract', async () =>
 })
 
 test('an NFT approval whose balance cannot be read is still an exposure', async () => {
-  const result = await checkChain(W, 1, nfts, answer(c => (c.functionName === 'balanceOf' ? failed : ok(1n))))
+  const result = await checkChain(W, 1, nfts, answer(c => (c.functionName === 'balanceOf' ? failed : ok(approvedBy(W)(c)))))
   expect(result.state).toBe('exposed')
   expect(result.exposures[0].balance).toBeNull()
 })
@@ -210,4 +212,24 @@ test('a read that no source can answer does not make the primary rest', async ()
   await read(1, calls)
   await read(1, calls)
   expect(asked).toBe(2)
+})
+
+// Anyone can deploy a collection that claims every wallet approved a hacked contract.
+test('a collection that says yes to a stranger too is not an exposure', async () =>
+  expect(await checkChain(W, 1, nfts, answer(() => ok(1n)))).toMatchObject({ state: 'clear', exposures: [], failed: 0 }))
+
+test('the stranger is a different address each time, so a collection cannot prepare for it', async () => {
+  const strangers = new Set<Address>()
+  const read = answer(c => {
+    if (c.functionName === 'isApprovedForAll' && c.args[0] !== W) strangers.add(c.args[0])
+    return ok(approvedBy(W)(c))
+  })
+  await checkChain(W, 1, nfts, read)
+  await checkChain(W, 1, nfts, read)
+  expect(strangers.size).toBe(2)
+})
+
+test('an NFT exposure is kept when the question about a stranger fails', async () => {
+  const read = answer(c => (c.args[0] === W ? ok(1n) : failed))
+  expect(await checkChain(W, 1, nfts, read)).toMatchObject({ state: 'exposed', failed: 0 })
 })

@@ -2,7 +2,7 @@
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 import type { Address } from 'viem'
 import { CHAIN_IDS, CHAINS, type ChainId } from '../chains.ts'
-import { type ChainView, type ExposureView, formatDate, formatStolen, readSummary, summarize } from '../view.ts'
+import { type ChainView, type ExposureView, formatDate, formatStolen, heldFirst, readSummary, summarize } from '../view.ts'
 import { INVALID_WALLET, parseWallet } from '../wallet.ts'
 import { Arrow, External } from './icons.tsx'
 import { ChainLogo, TokenLogo } from './logos.tsx'
@@ -96,7 +96,7 @@ function Results({ wallet, hacks, notChecked, onCheck }: { wallet: Address; hack
   const done = CHAIN_IDS.flatMap(id => views[id] ?? [])
   const finished = done.length === CHAIN_IDS.length
   const { heading: summary } = summarize(done)
-  const found: Found[] = done.flatMap(v => v.exposures.map(e => ({ ...e, chainId: v.chainId })))
+  const found: Found[] = heldFirst(done.flatMap(v => v.exposures.map(e => ({ ...e, chainId: v.chainId }))))
   const slugs = [...new Set(found.map(e => e.slug))]
   const unknown = done.filter(v => v.state === 'unknown')
   const rows = Object.fromEntries(

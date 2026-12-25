@@ -129,6 +129,7 @@ async function main() {
   save('incidents.json', { sourceCommit: sha, listDate: commit.committer.date.slice(0, 10), incidents, skipped })
   save('tokens.json', perChain.flat())
   console.log(`${incidents.length} incidents, skipped: ${skipped.join(', ') || 'none'}`)
+  console.log('If there are new hacks, run `npm run sync:nfts` too. Until then their NFT approvals are not checked.')
   CHAIN_IDS.forEach((id, i) => console.log(`${CHAINS[id].name}: ${perChain[i].length} tokens, first: ${perChain[i].slice(0, 12).map(t => t.symbol).join(' ')}`))
 }
 
