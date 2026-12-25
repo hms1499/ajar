@@ -56,3 +56,6 @@ export function summarize(chains: ChainView[]): { tone: ChainView['state']; head
   const names = new Intl.ListFormat('en').format(unknown)
   return { tone: 'unknown', heading: `No exposure found so far, but ${names} could not be checked` }
 }
+
+export const formatDate = (date: string) =>
+  new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })

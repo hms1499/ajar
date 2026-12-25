@@ -2,7 +2,7 @@ import type { Address } from 'viem'
 import { expect, test } from 'vitest'
 import type { ChainId } from '../src/chains.ts'
 import type { ChainResult, Exposure } from '../src/check.ts'
-import { type ChainView, formatAmount, summarize, toView } from '../src/view.ts'
+import { type ChainView, formatAmount, formatDate, summarize, toView } from '../src/view.ts'
 import { parseWallet } from '../src/wallet.ts'
 
 const W: Address = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045'
@@ -23,6 +23,8 @@ test.each([
   ['a long small amount keeps four digits, cut not rounded', 123_456n, 8, '0.001234'],
   ['a whole number has no decimals', 500_000_000n, 6, '500'],
 ])('%s', (_label, raw, decimals, shown) => expect(formatAmount(raw, decimals)).toBe(shown))
+
+test('a date reads the same in every time zone', () => expect(formatDate('2026-12-01')).toBe('1 December 2026'))
 
 test('an unlimited approval covers everything, now and later', () =>
   expect(toView(W, result(2n ** 256n - 1n, 0n))).toEqual({

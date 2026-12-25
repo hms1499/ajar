@@ -1,0 +1,39 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --font-sans: var(--archivo), sans-serif;
+  --font-mono: var(--plex-mono), monospace;
+}
+
+/* Only our own colours exist, so a stray default such as bg-blue-500 does nothing. */
+@theme {
+  --color-*: initial;
+  --color-ground: #f4f6f6;
+  --color-paper: #fff;
+  --color-ink: #10191d;
+  --color-soft: #33424a;
+  --color-quiet: #4a585e;
+  --color-line: #c5ced1;
+  --color-exposed: #b93a0e;
+  --color-exposed-dark: #96300c;
+  --color-clear: #0a5a86;
+  --color-clear-dark: #073f5e;
+  --color-unknown: #f6e3a8;
+  --spacing-gutter: clamp(20px, 5vw, 64px);
+  --text-display: clamp(38px, 5vw, 64px);
+  --text-display--line-height: 1.04;
+  --text-title: clamp(32px, 4.2vw, 52px);
+  --text-title--line-height: 1.08;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-clear);
+    outline-offset: 2px;
+  }
+}
+
+/* Archivo's width axis has no Tailwind utility. */
+@utility wide {
+  font-stretch: 112%;
+}
