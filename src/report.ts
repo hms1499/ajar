@@ -35,7 +35,7 @@ export function formatReport(wallet: Address, results: ChainResult[], data: Data
   const incidents = `${data.incidents.length} incident${data.incidents.length === 1 ? '' : 's'}`
   const skipped = data.skipped.length ? `, other tokens, and ${data.skipped.join(', ')} (too many contracts)` : ' and other tokens'
   return [
-    'StillExposed (proof of concept)',
+    'Ajar (proof of concept)',
     `Wallet ${masked ? shortAddress(wallet) : wallet}`,
     '',
     ...results.flatMap(r => describeChain(r, wallet, masked)),

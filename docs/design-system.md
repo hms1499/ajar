@@ -1,4 +1,4 @@
-# StillExposed design system
+# Ajar design system
 
 The tokens live in `src/app/globals.css`, the button styles in `src/app/styles.ts`, and the components next to the pages that use them. This page explains the rules behind them.
 
@@ -10,6 +10,12 @@ A public record, not a poster. A visitor should see real hacks, real amounts and
 2. **Red means one thing.** The hot colour appears only when a wallet is exposed. It is never decoration, and never used for "new" or "popular".
 3. **Unknown is loud.** A chain that could not be read gets a dashed border and its own tint. It must never look like good news.
 4. **Motion reports work.** Something moves because the system is reading or has just answered.
+
+## Name and mark
+
+**Ajar** is a door left slightly open, which is what an old approval is. Write it with a capital A in text, never in all capitals.
+
+The mark is that door: an `ink` frame with a solid door standing open. The gap stays empty. It never uses the hot colour. Keep it at least 20px wide, so the gap stays visible. The browser icon is the same door in white on `brand`.
 
 ## Colour
 

@@ -22,7 +22,7 @@ const report = (r: ChainResult[], opts?: { maskWallet?: boolean }) => formatRepo
 test('prints the full report for one exposed and one failed chain', () => {
   const results = exposed(10n ** 25n, 0n)
   results[3] = { ...results[3], state: 'unknown', failed: 1 }
-  expect(report(results)).toBe(`StillExposed (proof of concept)
+  expect(report(results)).toBe(`Ajar (proof of concept)
 Wallet ${W}
 
 Ethereum   EXPOSED

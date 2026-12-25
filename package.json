@@ -1,5 +1,5 @@
 {
-  "name": "stillexposed",
+  "name": "ajar",
   "version": "0.0.1",
   "private": true,
   "description": "Checks whether a wallet still has token approvals to contracts that were hacked.",

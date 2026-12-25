@@ -1,6 +1,8 @@
-# StillExposed
+# Ajar
 
 **When a contract you once approved gets hacked, find out if your wallet is still exposed. Free, no wallet connection.**
+
+*Ajar* means a door left slightly open. An old token approval is one: you let a contract in, and never closed the door. (This project was called StillExposed until 25 December 2026.)
 
 > **Early stage.** Started on 24 December 2026. The wallet check works, on a web page and in the terminal. Alerts and early detection are designed but not built yet.
 

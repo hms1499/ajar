@@ -1,7 +1,7 @@
-# StillExposed: product and technical design
+# Ajar: product and technical design
 
 - **Status:** design approved on 24 December 2026. The wallet check and its web page are built; everything else is planned.
-- **"StillExposed" is a working name.**
+- **Name:** Ajar, chosen on 25 December 2026. Earlier documents and Checkpoint #2 call it StillExposed. No trademark search has been done.
 
 ---
 
@@ -9,7 +9,7 @@
 
 DeFi users give smart contracts permission (an *approval*) to move their tokens. These approvals do not expire. If the contract is hacked later, an attacker can use the old approval to take the tokens.
 
-StillExposed watches for this kind of hack, checks each wallet on chain, and messages only the people who are still exposed. It then reminds them until the approval is revoked.
+Ajar watches for this kind of hack, checks each wallet on chain, and messages only the people who are still exposed. It then reminds them until the approval is revoked.
 
 > **Promise to users:** *When a contract you once approved gets hacked, we tell you if your wallet is still exposed. Free, no wallet connection.*
 
