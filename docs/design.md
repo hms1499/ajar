@@ -163,7 +163,7 @@ Combining A and C gives the product a **floor**. Even if AI detection fails comp
 | Subnet | Job | If removed | On failure |
 |---|---|---|---|
 | **Desearch (22)** | Finds new X posts about approval hacks | No early signal | Fall back to the public list |
-| **Harnyx (67)** | Researches one lead: which contract, on which chain, according to which sources | A lead stays a rumour with no confirmed address (E6) | The lead is retried once, then goes to REVIEW |
+| **Harnyx (67)** | Researches one lead and proposes which contract, on which chain, according to which sources. It never confirms one | A lead stays a rumour with no address to check (E6) | Harnyx's own hosted copy takes over, then the lead goes to REVIEW |
 | **blockmachine (19)** | Verifies the hack, checks wallets, confirms revocation | The product stops working | Public RPC fallback in batches of 200 (tested on all 4 chains) |
 | **Hippius (75)** | Stores evidence snapshots and hashes, because posts can be deleted | No proof of what was known, and when | Keep in PostgreSQL and upload later |
 
@@ -174,10 +174,12 @@ Combining A and C gives the product a **floor**. Even if AI detection fails comp
 | Level | Condition | Action |
 |---|---|---|
 | **PROVEN** | In a drain transaction, at least 3 different source wallets had an approval to the suspect contract, read at the block just before the transaction or now | Message exposed wallets |
-| **REPORTED** | The project's official account names the address, **or** at least 2 independent sources name it, counting both trusted X accounts and pages cited by Harnyx, **or** it is on the Revoke.cash list | Message exposed wallets, labelled "reported, not yet proven on-chain" |
-| **REVIEW** | Everything else | Message the operator only, with approve and reject buttons |
+| **REPORTED** | The project's official account names the address, **or** at least 2 trusted X accounts name it independently, **or** it is on the Revoke.cash list | Message exposed wallets, labelled "reported, not yet proven on-chain" |
+| **REVIEW** | Everything else, including an address that only Harnyx names | Message the operator only, with approve and reject buttons |
 
 REPORTED is acceptable because the action we recommend is revoking one approval. A false alert costs the user a small gas fee. A missed alert can cost them their tokens.
+
+**Why Harnyx cannot confirm:** on 25 December 2026 we gave it 16 past hacks and 9 traps, through SN67 miners. All 14 research tasks on real hacks that completed named at least one correct contract, but only 11 of the 16 hacks passed our source check, and one trap got through before we tightened the rules. It finds candidates well and ties them to sources poorly. So the on-chain check or a person confirms.
 
 The threshold of 3 wallets is a starting proposal and will be tuned with the replay results (section 9).
 
@@ -187,15 +189,15 @@ The threshold of 3 wallets is a starting proposal and will be tuned with the rep
 
 ## 6. Key technical decisions
 
-**D1. Check by incident instead of indexing wallet history.** SN19 allows 10,000 blocks per log query. Reading one wallet's full history on four chains would take about 78,000 calls. Asking the reverse question, "does this wallet still approve a contract known to be hacked?", takes 14.
+**D1. Check by incident instead of indexing wallet history.** SN19 allows 10,000 blocks per log query, and without a key only the most recent 10,000 blocks. Reading one wallet's full history on four chains would take about 78,000 calls. Asking the reverse question, "does this wallet still approve a contract known to be hacked?", takes 14.
 - *Trade-off for tokens:* we only see tokens on the checklist. It holds about 50 common tokens per chain, plus every token seen in the attack transactions.
-- *Trade-off for NFTs:* we must know which collections to ask about. We take them from attack transactions, but only 4 of the 10 NFT-related incidents in the dataset link to one. The rest use a list of popular collections, and the interface says "NFT approvals only partly checked" instead of "clear".
+- *Trade-off for NFTs:* we must know which collections to ask about. An NFT approval leaves an `ApprovalForAll` event that names the approved contract, so we read Ethereum's history once and list the collections that were really approved to each hacked contract. In a sample of 76 windows of 10,000 blocks, 500 collections covered 87% of these events. The first version covers Ethereum only. A keyword search of the dataset finds 7 NFT hacks: all are on Ethereum, and two are also on other chains. The interface says that NFT approvals on other chains are not checked.
 
 **D2. Every result has three states: `exposed`, `clear`, `unknown`.** A failed call is `unknown`, never `clear`. This is the most important safety rule in the product.
 
 **D3. Poll X ourselves every hour.** Desearch Monitors also run hourly, but they add a paid AI screening step and decide relevance for us. Hourly polling costs little speed, because public reports arrive hours after an attack (E4). It also keeps the running cost low. We use two queries: one for trusted accounts, and one by keyword to catch the affected project's own account (E7). X limits a query to 512 characters.
 
-**D4. The AI researches, and code decides.** Harnyx returns JSON with citations. An address is accepted only if it appears word for word in a cited excerpt or in the original post. Harnyx sees public posts only. It never sees user wallets, and it does not write messages.
+**D4. The AI researches, and code decides.** Harnyx returns JSON with citations. An address is kept only if it appears word for word in a cited excerpt or in the original post, and only if Harnyx says the report is an approval hack. This filters; it does not confirm (section 5.4). Harnyx sees public posts only. It never sees user wallets, and it does not write messages.
 
 **D5. Never ask for a wallet connection.** The revoke button opens `revoke.cash/address/{wallet}?chainId={id}&spenderSearch={contract}`. Their source code reads both parameters. Each message also prints the contract address, so users can open the site themselves and check.
 - *Trade-off:* this sends users to a partly competing product. In return, we never become a template for phishing pages that ask for a signature.
@@ -283,14 +285,14 @@ This tells us whether the product is any good.
 | Metric | Measured baseline | Target |
 |---|---|---|
 | Held-out incidents where Desearch finds a relevant post | None yet | At least 13 of 18 |
-| Known incidents where Harnyx names a correct contract | 11 of 17, by scanning the cited posts for addresses | At least 9 of 10 |
+| Known incidents where Harnyx names a correct contract that passes our source check | 11 of 17, by scanning the cited posts for addresses | At least 9 of 10. **Missed:** 8 of 10, then 3 of 6 on harder cases |
 | Wrong addresses accepted by our rules | 4 of 26 posts contain one | 0 |
 | Live delay compared with the public list | The list takes a median of 16.5 h after the first cited post | Reported for every live incident |
 | Wallet check time | 3.3–4.1 s | ≤ 5 s at p95 |
 
 About one incident a month reaches the list, so the live test may see only one to three. We will report them individually and draw no statistics from them.
 
-**Against centralised services:** compare RPC limits and the cost per researched incident. First results: keyless SN19 allows 10,000-block log queries and batches of 2,000 checks. Of the three public Ethereum RPCs tried for logs, one required a token for old data, and two capped queries at 100 and 50 blocks.
+**Against centralised services:** compare RPC limits and the cost per researched incident. First results: keyless SN19 allows batches of 2,000 checks, and log queries within the most recent 10,000 blocks. Of the three public Ethereum RPCs tried for logs, one required a token for old data, and two capped queries at 100 and 50 blocks.
 
 The targets are proposals. **If we miss one, we will report the real number.**
 
@@ -313,8 +315,8 @@ These figures come from price lists, not from measured spend. Starter credits co
 ## 11. Roadmap
 
 1. **Now:** check a wallet from the command line against the public incident list.
-2. **Next:** test Desearch and Harnyx on past incidents, before building on them.
+2. **Next:** NFT approvals in the wallet check, and a test of Desearch on past incidents. Harnyx is tested (section 5.4).
 3. **Alongside:** the wallet page, Telegram alerts and reminders, running on the public list.
 4. **After that:** early detection, first run silently and compared with the public list.
 
-**Not tested yet:** Desearch, Harnyx, Hippius, the hosting setup, Permit2 approvals, the Telegram flow, and whether users want this.
+**Not tested yet:** Desearch, Hippius, the hosting setup, Permit2 approvals, the Telegram flow, and whether users want this.
