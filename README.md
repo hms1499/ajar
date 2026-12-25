@@ -64,7 +64,7 @@ Without a key, SN19 allows 60 requests a minute, which is about 4 wallets. Beyon
 ## What it does not check yet
 
 - NFT approvals on BNB Chain, Base and Arbitrum
-- Less common NFT collections, beyond the 500 most approved to each hacked contract
+- Less common NFT collections, beyond the 3,000 most approved to each hacked contract
 - Approvals of one single NFT, and Permit2 approvals
 - Tokens outside a list of up to 50 common ones per chain
 - One incident with more than 6,000 contracts (`arcadia-finance`)
