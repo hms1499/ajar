@@ -23,7 +23,7 @@ export function Checker({ hacks, notChecked, figure, children }: Props) {
     <main className={`${page} flex flex-col gap-11 pt-9 pb-16 sm:pt-14`}>
       <div className="flex flex-wrap items-center gap-x-18 gap-y-11">
         <div className="flex min-w-0 flex-[1_1_min(560px,100%)] flex-col gap-6">
-          <h1 className="text-display text-balance">Find out if a hacked contract can still take your tokens</h1>
+          <h1 className="text-display text-balance">Find out if a hacked contract can still take your tokens or NFTs</h1>
           <WalletForm onCheck={check} />
         </div>
         {figure}
@@ -116,7 +116,7 @@ function Results({ wallet, hacks, notChecked, onCheck }: { wallet: Address; hack
             {finished ? summary : `Checking ${hacks.length} hacks on four chains`}
           </h1>
           {finished && !slugs.length && !unknown.length && (
-            <p className="mt-3 max-w-[62ch] animate-enter text-soft">None of the hacked contracts we know about can take the tokens we checked. Approvals do not expire, so a future hack could still affect this wallet.</p>
+            <p className="mt-3 max-w-[62ch] animate-enter text-soft">None of the hacked contracts we know about can take the tokens or NFTs we checked. Approvals do not expire, so a future hack could still affect this wallet.</p>
           )}
         </div>
         {slugs.map(slug => <HackPanel key={slug} found={found.filter(e => e.slug === slug)} />)}
@@ -177,7 +177,23 @@ function ChainCard({ id, view, hacks }: { id: ChainId; view?: ChainView; hacks: 
   )
 }
 
-const columns = 'lg:grid lg:grid-cols-[100px_minmax(0,1fr)_minmax(0,1fr)_200px_104px] lg:items-center lg:gap-4'
+const columns = 'lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,0.95fr)_160px_104px] lg:items-center lg:gap-4'
+const SHOWN = 10 // a wallet can have dozens of NFT approvals to one marketplace
+
+function ExposureRow({ exposure: e }: { exposure: Found }) {
+  return (
+    <li className={`flex flex-col gap-3 border-b border-line px-5 py-4 sm:px-6 ${columns}`}>
+      <span className="flex min-w-0 items-center gap-2.5 font-medium"><TokenLogo symbol={e.symbol} /><span className="min-w-0 wrap-anywhere">{e.symbol}</span></span>
+      <span className="min-w-0 text-lg font-medium wrap-anywhere text-hot first-letter:uppercase lg:text-base">{e.amount}</span>
+      <span className="text-sm text-soft">{e.holding} {e.later}</span>
+      <span className={`${mono} flex items-start gap-2 text-quiet`}>
+        <ChainLogo id={e.chainId} size={18} named />
+        <a className={`${link} break-all`} href={`${CHAINS[e.chainId].chain.blockExplorers?.default.url}/address/${e.contract}`} target="_blank" rel="noopener noreferrer">{e.contract}</a>
+      </span>
+      <a className={`${button.danger} sm:self-start lg:self-auto`} href={e.revokeUrl} target="_blank" rel="noopener noreferrer">Revoke<External /><span className="sr-only"> {e.symbol} on {CHAINS[e.chainId].name}. Opens Revoke.cash in a new tab</span></a>
+    </li>
+  )
+}
 
 function HackPanel({ found }: { found: Found[] }) {
   const { slug, name, date, stolen, description } = found[0]
@@ -189,28 +205,21 @@ function HackPanel({ found }: { found: Found[] }) {
           <p className="text-soft">Hacked {formatDate(date)}, {formatStolen(stolen)} stolen</p>
         </div>
         <div aria-hidden="true" className={`hidden border-b border-line bg-surface px-6 py-2.5 ${columns} ${label}`}>
-          <span>Token</span><span>Can be taken</span><span>You hold now</span><span>Contract</span>
+          <span>Token or NFT</span><span>Can be taken</span><span>You hold now</span><span>Contract</span>
         </div>
-        <ul>
-          {found.map(e => (
-            <li key={`${e.chainId}${e.contract}${e.symbol}`} className={`flex flex-col gap-3 border-b border-line px-5 py-4 sm:px-6 ${columns}`}>
-              <span className="flex items-center gap-2.5 font-medium"><TokenLogo symbol={e.symbol} />{e.symbol}</span>
-              <span className="text-lg font-medium text-hot first-letter:uppercase lg:text-base">{e.amount}</span>
-              <span className="text-sm text-soft">{e.holding} {e.later}</span>
-              <span className={`${mono} flex items-start gap-2 text-quiet`}>
-                <ChainLogo id={e.chainId} size={18} named />
-                <a className={`${link} break-all`} href={`${CHAINS[e.chainId].chain.blockExplorers?.default.url}/address/${e.contract}`} target="_blank" rel="noopener noreferrer">{e.contract}</a>
-              </span>
-              <a className={`${button.danger} sm:self-start lg:self-auto`} href={e.revokeUrl} target="_blank" rel="noopener noreferrer">Revoke<External /><span className="sr-only"> {e.symbol} on {CHAINS[e.chainId].name}. Opens Revoke.cash in a new tab</span></a>
-            </li>
-          ))}
-        </ul>
+        <ul>{found.slice(0, SHOWN).map(e => <ExposureRow key={`${e.chainId}${e.contract}${e.asset}`} exposure={e} />)}</ul>
+        {found.length > SHOWN && (
+          <details>
+            <summary className={`${link} cursor-pointer border-b border-line px-5 py-3.5 font-medium sm:px-6`}>Show {found.length - SHOWN} more</summary>
+            <ul>{found.slice(SHOWN).map(e => <ExposureRow key={`${e.chainId}${e.contract}${e.asset}`} exposure={e} />)}</ul>
+          </details>
+        )}
         <p className="px-5 py-3.5 text-sm text-quiet sm:px-6">Revoke opens Revoke.cash. You connect your wallet there and pay a small network fee.</p>
       </div>
       <aside className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5">
         <h3 className="font-medium">What happened</h3>
         <p className="text-sm leading-relaxed text-soft">{description}</p>
-        <a className={`${link} mt-auto inline-flex min-h-11 items-center gap-2 font-medium`} href={`/incidents/${slug}`} target="_blank">Contracts and sources<Arrow /><span className="sr-only">, opens a new tab</span></a>
+        <a className={`${link} inline-flex min-h-11 items-center gap-2 font-medium`} href={`/incidents/${slug}`} target="_blank">Contracts and sources<Arrow /><span className="sr-only">, opens a new tab</span></a>
       </aside>
     </section>
   )

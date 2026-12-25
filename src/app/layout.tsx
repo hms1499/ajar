@@ -14,7 +14,7 @@ const REPO = 'https://github.com/hms1499/ajar'
 
 export const metadata: Metadata = {
   title: { default: 'Ajar: can a hacked contract still take your tokens?', template: '%s | Ajar' },
-  description: 'Paste a wallet to see if a hacked contract can still take your tokens. Free, no wallet connection.',
+  description: 'Paste a wallet to see if a hacked contract can still take your tokens or NFTs. Free, no wallet connection.',
 }
 
 const navLink = 'flex min-h-11 items-center text-quiet transition-colors duration-150 hover:text-ink'
