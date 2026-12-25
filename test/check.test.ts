@@ -1,5 +1,5 @@
 import type { Address } from 'viem'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { type Call, checkChain, checkWallet, type Read, type Reader, withFallback } from '../src/check.ts'
 import { CHAIN_IDS, type ChainId } from '../src/chains.ts'
 import type { Dataset, Token } from '../src/data.ts'
@@ -172,4 +172,42 @@ test('a collection is asked only about the contract it was approved to', async (
   const contracts = [...incident.contracts, { chainId: 1 as const, address: address(8) }]
   const result = await checkChain(W, 1, { ...nfts, incidents: [{ ...incident, contracts }] }, answer(() => ok(0n)))
   expect(result).toMatchObject({ state: 'clear', checks: 1 })
+})
+
+test('a primary that answers nothing is left alone for 30 seconds, on that chain only', async () => {
+  vi.useFakeTimers()
+  const asked: ChainId[] = []
+  let up = false
+  const read = withFallback(
+    async (id, c) => {
+      asked.push(id)
+      return up ? c.map(() => ok(1n)) : []
+    },
+    answer(() => ok(7n)),
+  )
+  await read(1, calls)
+  up = true
+  expect(await read(1, calls)).toEqual([viaBackup(7n), viaBackup(7n), viaBackup(7n)])
+  await read(56, calls)
+  expect(asked).toEqual([1, 56])
+  vi.advanceTimersByTime(30_001)
+  expect(await read(1, calls)).toEqual([ok(1n), ok(1n), ok(1n)])
+  vi.useRealTimers()
+})
+
+test('a primary that answers some reads is asked again at once', async () => {
+  let asked = 0
+  const read = withFallback(async () => (asked++, [ok(1n), failed, failed]), answer(() => ok(7n)))
+  await read(1, calls)
+  await read(1, calls)
+  expect(asked).toBe(2)
+})
+
+// An ERC-1155 collection has no balance to read, so both sources fail and neither is at fault.
+test('a read that no source can answer does not make the primary rest', async () => {
+  let asked = 0
+  const read = withFallback(async () => (asked++, [failed, failed, failed]), answer(() => failed))
+  await read(1, calls)
+  await read(1, calls)
+  expect(asked).toBe(2)
 })

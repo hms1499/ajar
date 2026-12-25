@@ -64,17 +64,25 @@ export async function checkChain(wallet: Address, chainId: ChainId, data: Datase
 export const checkWallet = (wallet: Address, data: Dataset, read: Reader): Promise<ChainResult[]> =>
   Promise.all(CHAIN_IDS.map(id => checkChain(wallet, id, data, read)))
 
+const REST = 30_000
+
 // Asks the backup only for the reads the primary could not answer.
-export const withFallback = (primary: Reader, backup: Reader): Reader => async (chainId, calls) => {
-  const answers = await readAll(primary, chainId, calls)
-  const missing = calls.flatMap((_, i) => (answers[i].status === 'failure' ? [i] : []))
-  if (!missing.length) return answers
-  const retried = await readAll(backup, chainId, missing.map(i => calls[i]))
-  missing.forEach((i, n) => {
-    const r = retried[n]
-    answers[i] = r.status === 'success' ? { ...r, backup: true } : r
-  })
-  return answers
+// A primary that answered nothing, when the backup could, is refusing or down. Asking again would cost about 2 seconds a check, so it rests.
+export function withFallback(primary: Reader, backup: Reader): Reader {
+  const restUntil = new Map<ChainId, number>()
+  return async (chainId, calls) => {
+    const resting = Date.now() < (restUntil.get(chainId) ?? 0)
+    const answers = await readAll(resting ? async () => [] : primary, chainId, calls)
+    const missing = calls.flatMap((_, i) => (answers[i].status === 'failure' ? [i] : []))
+    if (!missing.length) return answers
+    const retried = await readAll(backup, chainId, missing.map(i => calls[i]))
+    if (!resting && missing.length === calls.length && retried.some(r => r.status === 'success')) restUntil.set(chainId, Date.now() + REST)
+    missing.forEach((i, n) => {
+      const r = retried[n]
+      answers[i] = r.status === 'success' ? { ...r, backup: true } : r
+    })
+    return answers
+  }
 }
 
 const abi = parseAbi([
