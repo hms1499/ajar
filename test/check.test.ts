@@ -16,8 +16,10 @@ const incident = {
   sources: [],
   contracts: CHAIN_IDS.map(chainId => ({ chainId, address: address(9) })),
 }
-const data: Dataset = { sourceCommit: 'c', listDate: '2026-01-01', incidents: [incident], skipped: [], tokens: CHAIN_IDS.map(id => token(id, 'USDC', 10)) }
+const data: Dataset = { sourceCommit: 'c', listDate: '2026-01-01', incidents: [incident], skipped: [], tokens: CHAIN_IDS.map(id => token(id, 'USDC', 10)), nfts: [] }
 const twoTokens: Dataset = { ...data, tokens: [token(1, 'USDC', 10), token(1, 'DAI', 11)] }
+
+const nfts: Dataset = { ...data, tokens: [], nfts: [{ chainId: 1, contract: address(9), address: address(20), name: 'Apes' }] }
 
 const ok = (result: bigint): Read => ({ status: 'success', result })
 const viaBackup = (result: bigint): Read => ({ status: 'success', result, backup: true })
@@ -131,4 +133,43 @@ test('when both fail the chain is unknown, not clear', async () => {
 test('counts how many approvals the backup answered, so the page can name its source', async () => {
   const read = withFallback(answer(c => (c.address === address(11) ? failed : ok(0n))), answer(() => ok(0n)))
   expect(await checkChain(W, 1, twoTokens, read)).toMatchObject({ state: 'clear', checks: 2, failed: 0, backup: 1 })
+})
+
+test('an open NFT approval is an exposure with the number held', async () => {
+  const result = await checkChain(W, 1, nfts, answer(c => ok(c.functionName === 'isApprovedForAll' ? 1n : 2n)))
+  expect(result).toMatchObject({ state: 'exposed', checks: 1, failed: 0 })
+  expect(result.exposures).toEqual([
+    {
+      chainId: 1,
+      incident,
+      contract: address(9),
+      token: { chainId: 1, address: address(20), symbol: 'Apes', decimals: 0, nft: true },
+      allowance: 1n,
+      balance: 2n,
+    },
+  ])
+})
+
+test('asks the collection about the wallet and the hacked contract', async () => {
+  const seen: Call[] = []
+  await checkChain(W, 1, nfts, async (_id, calls) => {
+    seen.push(...calls)
+    return calls.map(() => ok(0n))
+  })
+  expect(seen).toEqual([{ address: address(20), functionName: 'isApprovedForAll', args: [W, address(9)] }])
+})
+
+test('an NFT approval whose balance cannot be read is still an exposure', async () => {
+  const result = await checkChain(W, 1, nfts, answer(c => (c.functionName === 'balanceOf' ? failed : ok(1n))))
+  expect(result.state).toBe('exposed')
+  expect(result.exposures[0].balance).toBeNull()
+})
+
+test('a failed NFT read makes the chain unknown, never clear', async () =>
+  expect(await checkChain(W, 1, nfts, answer(() => failed))).toMatchObject({ state: 'unknown', checks: 1, failed: 1 }))
+
+test('a collection is asked only about the contract it was approved to', async () => {
+  const contracts = [...incident.contracts, { chainId: 1 as const, address: address(8) }]
+  const result = await checkChain(W, 1, { ...nfts, incidents: [{ ...incident, contracts }] }, answer(() => ok(0n)))
+  expect(result).toMatchObject({ state: 'clear', checks: 1 })
 })

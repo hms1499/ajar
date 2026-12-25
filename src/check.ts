@@ -1,8 +1,8 @@
-import { type Address, createPublicClient, erc20Abi, http } from 'viem'
+import { type Address, createPublicClient, http, parseAbi } from 'viem'
 import { CHAIN_IDS, CHAINS, type ChainId } from './chains.ts'
 import type { Dataset, Incident, Token } from './data.ts'
 
-export type Call = { address: Address; functionName: 'allowance' | 'balanceOf'; args: readonly Address[] }
+export type Call = { address: Address; functionName: 'allowance' | 'isApprovedForAll' | 'balanceOf'; args: readonly Address[] }
 export type Read = { status: 'success'; result: bigint; backup?: true } | { status: 'failure' }
 export type Reader = (chainId: ChainId, calls: Call[]) => Promise<Read[]>
 
@@ -11,7 +11,7 @@ export type Exposure = {
   incident: Incident
   contract: Address
   token: Token
-  allowance: bigint
+  allowance: bigint // 1 for an NFT approval, which is all or nothing
   balance: bigint | null
 }
 export type ChainResult = {
@@ -31,15 +31,18 @@ async function readAll(read: Reader, chainId: ChainId, calls: Call[]): Promise<R
 
 export async function checkChain(wallet: Address, chainId: ChainId, data: Dataset, read: Reader): Promise<ChainResult> {
   const tokens = data.tokens.filter(t => t.chainId === chainId)
+  const collections = Map.groupBy(data.nfts.filter(n => n.chainId === chainId), n => n.contract.toLowerCase())
+  const nftsOf = (contract: Address): Token[] =>
+    (collections.get(contract.toLowerCase()) ?? []).map(n => ({ chainId, address: n.address, symbol: n.name, decimals: 0, nft: true }))
   const pairs = data.incidents.flatMap(incident =>
     incident.contracts
       .filter(c => c.chainId === chainId)
-      .flatMap(c => tokens.map(token => ({ incident, contract: c.address, token }))),
+      .flatMap(c => [...tokens, ...nftsOf(c.address)].map(token => ({ incident, contract: c.address, token }))),
   )
   const allowances = await readAll(
     read,
     chainId,
-    pairs.map(p => ({ address: p.token.address, functionName: 'allowance', args: [wallet, p.contract] })),
+    pairs.map(p => ({ address: p.token.address, functionName: p.token.nft ? 'isApprovedForAll' : 'allowance', args: [wallet, p.contract] })),
   )
   const found = pairs.flatMap((p, i) => {
     const r = allowances[i]
@@ -74,12 +77,18 @@ export const withFallback = (primary: Reader, backup: Reader): Reader => async (
   return answers
 }
 
+const abi = parseAbi([
+  'function allowance(address owner, address spender) view returns (uint256)',
+  'function isApprovedForAll(address owner, address operator) view returns (bool)',
+  'function balanceOf(address owner) view returns (uint256)',
+])
+
 const rpcReader = (url: 'rpcUrl' | 'fallbackUrl', batchSize: number): Reader => async (chainId, calls) => {
   const { chain, [url]: endpoint } = CHAINS[chainId]
   const client = createPublicClient({ chain, transport: http(endpoint, { timeout: 8_000, retryCount: 0 }) })
-  const results = await client.multicall({ contracts: calls.map(c => ({ ...c, abi: erc20Abi })), allowFailure: true, batchSize })
-  return results.map(r => (r.status === 'success' ? { status: 'success', result: r.result as bigint } : { status: 'failure' }))
+  const results = await client.multicall({ contracts: calls.map(c => ({ ...c, abi })), allowFailure: true, batchSize })
+  return results.map(r => (r.status === 'success' ? { status: 'success', result: BigInt(r.result as bigint | boolean) } : { status: 'failure' }))
 }
 
-// One allowance call is 68 bytes, so these are 2,000 and 1,000 calls per request. SN19 rejects requests over 2 MB.
+// One approval call is 68 bytes, so these are 2,000 and 1,000 calls per request. SN19 rejects requests over 2 MB.
 export const liveReader = withFallback(rpcReader('rpcUrl', 136_000), rpcReader('fallbackUrl', 68_000))

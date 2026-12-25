@@ -9,7 +9,7 @@ const W: Address = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045'
 const POD: Address = '0x6F5587E191C8b222F634C78111F97c4851663ba4'
 const incident = { slug: 'pooltogether', name: 'PoolTogether Pod Hack', date: '2026-12-15', description: '', stolen: 1, sources: [], contracts: [{ chainId: 1 as const, address: POD }] }
 const token = { chainId: 1 as const, address: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48' as Address, symbol: 'USDC', decimals: 6 }
-const data: Dataset = { sourceCommit: 'c', listDate: '2026-12-18', incidents: [incident], skipped: ['arcadia-finance'], tokens: [token] }
+const data: Dataset = { sourceCommit: 'c', listDate: '2026-12-18', incidents: [incident], skipped: ['arcadia-finance'], tokens: [token], nfts: [] }
 
 const exposure = (allowance: bigint, balance: bigint | null): Exposure => ({ chainId: 1, incident, contract: POD, token, allowance, balance })
 const clear: ChainResult[] = CHAIN_IDS.map(chainId => ({ chainId, state: 'clear', exposures: [], checks: 1, failed: 0, backup: 0 }))
