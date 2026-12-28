@@ -1,6 +1,6 @@
 {
- "sourceCommit": "fb56840afb8aeb8de985020a9b0c5924ebcd0368",
- "listDate": "2026-12-24",
+ "sourceCommit": "a64ab6a738d5adb7f3d73cee314164fd4f5b2751",
+ "listDate": "2026-12-25",
  "incidents": [
   {
    "slug": "402bridge",
@@ -2347,6 +2347,37 @@
     {
      "chainId": 42161,
      "address": "0x2216E32006BB80d20f7906b88876964F9AF68aFb"
+    }
+   ]
+  },
+  {
+   "slug": "sifi",
+   "name": "Sifi Hack",
+   "date": "2026-12-25",
+   "description": "About $320k was stolen on 25 December 2026 from wallets that approved the Sifi swap aggregator on Ethereum, Polygon, Optimism, and Arbitrum. A flaw lets anyone pull approved tokens straight out of user wallets. Sifi appears inactive since early 2024 and the contract is still live, so anyone who approved it should revoke.",
+   "stolen": 0.32,
+   "sources": [
+    "https://x.com/blockaid_/status/2136470859678179475",
+    "https://x.com/exvulsec/status/2136511082453996005",
+    "https://polygonscan.com/tx/0x973462b989a998432f7d6e79c3f90d5641a051bde099e3db0359641d2f8d587b",
+    "https://etherscan.io/tx/0x7c7757d5c82090b6df83bcca2142e8a7fb778b5dd79c57839bddf7a2771aedce"
+   ],
+   "contracts": [
+    {
+     "chainId": 1,
+     "address": "0x65c49E9996A877d062085B71E1460fFBe3C4c5Aa"
+    },
+    {
+     "chainId": 42161,
+     "address": "0x65c49E9996A877d062085B71E1460fFBe3C4c5Aa"
+    },
+    {
+     "chainId": 56,
+     "address": "0x65c49E9996A877d062085B71E1460fFBe3C4c5Aa"
+    },
+    {
+     "chainId": 8453,
+     "address": "0x65c49E9996A877d062085B71E1460fFBe3C4c5Aa"
     }
    ]
   },
