@@ -10,7 +10,7 @@ vi.mock('next/cache', () => ({
   revalidateTag: cache.expire,
 }))
 const { liveDataset, withoutNftScan } = await import('../src/live.ts')
-const { GET } = await import('../src/app/api/refresh/route.ts')
+const { GET, POST } = await import('../src/app/api/refresh/route.ts')
 
 const bundled = loadDataset()
 const OLD: HackList = { sourceCommit: 'old', listDate: '2026-12-25', incidents: bundled.incidents, skipped: bundled.skipped }
@@ -48,6 +48,12 @@ test('drops the old list when the source has a newer one, and names the hacks th
   expect(res.status).toBe(200)
   expect(await res.json()).toEqual({ changed: true, listDate: '2026-12-27', hacks: OLD.incidents.length + OLD.skipped.length + 1, nftScanNeeded: ['fresh'] })
   expect(cache.expire).toHaveBeenCalledWith('hack-list', { expire: 0 })
+})
+
+test('answers POST like GET, because a scheduler may send either', async () => {
+  const post = (authorization: string) => POST(new Request('http://localhost/api/refresh', { method: 'POST', headers: { authorization } }))
+  expect((await post('Bearer nope')).status).toBe(401)
+  expect(await (await post('Bearer s3cret')).json()).toMatchObject({ changed: true })
 })
 
 test('leaves the list alone when the source has not changed', async () => {

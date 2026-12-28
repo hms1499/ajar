@@ -19,3 +19,6 @@ export async function GET(request: Request) {
     return Response.json({ error: 'The hack list was not refreshed. The old one is still in use.' }, { status: 502 })
   }
 }
+
+// cron-job.org sends either method, depending on the job.
+export const POST = GET

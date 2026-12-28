@@ -97,7 +97,7 @@ npm run sync:nfts   # rebuild the NFT list from Ethereum's history, about 20 min
 
 ### Keeping the hack list current
 
-The website reads the public list while it runs, so a new hack appears without a deploy. `GET /api/refresh` with the header `Authorization: Bearer <CRON_SECRET>` does this now; a scheduler such as [cron-job.org](https://cron-job.org) should call it every hour. Set `CRON_SECRET` to a long random text on the server. Without it the endpoint refuses every call, and visits refresh the list instead, at most once an hour.
+The website reads the public list while it runs, so a new hack appears without a deploy. `GET` or `POST /api/refresh` with the header `Authorization: Bearer <CRON_SECRET>` does this now; a scheduler such as [cron-job.org](https://cron-job.org) should call it every hour. Set `CRON_SECRET` to a long random text on the server. Without it the endpoint refuses every call, and visits refresh the list instead, at most once an hour.
 
 If the source is down, has an entry we cannot read, or lost a hack we know, the endpoint answers 502 and the site keeps the list it has.
 
