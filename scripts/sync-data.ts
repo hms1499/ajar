@@ -2,50 +2,23 @@
 import { writeFileSync } from 'node:fs'
 import { type Address, createPublicClient, erc20Abi, getAddress, http, toEventSelector, toHex } from 'viem'
 import { CHAIN_IDS, CHAINS, type ChainId, isChainId } from '../src/chains.ts'
-import type { Incident, Token } from '../src/data.ts'
+import { loadDataset, type Token } from '../src/data.ts'
+import { fetchList } from '../src/list.ts'
 
-export type RawExploit = {
-  name: string
-  date: string
-  fixed?: boolean
-  description?: string
-  amount: number
-  metaArticleUrls?: string[]
-  addresses: { chainId: number; address: string }[]
-}
-
-const MAX_CONTRACTS = 500
 const TOKENS_PER_CHAIN = 50
 const CORE_SYMBOLS = ['USDC', 'USDT', 'DAI', 'WETH', 'WBTC']
 // Block ranges sized to stay under SN19's 20,000-log cap and viem's 10 MB response cap.
 const APPROVAL_BLOCKS: Record<ChainId, number> = { 1: 200, 56: 120, 8453: 2_000, 42161: 5_000 }
 
-const isHttps = (url: string) => URL.parse(url)?.protocol === 'https:'
-
-export function toIncidents(files: { slug: string; raw: RawExploit }[]) {
-  const incidents: Incident[] = []
-  const skipped: string[] = []
-  for (const { slug, raw } of files) {
-    if (raw.fixed) continue
-    const contracts = raw.addresses.flatMap(({ chainId, address }) =>
-      isChainId(chainId) ? [{ chainId, address: getAddress(address) }] : [],
-    )
-    if (contracts.length > MAX_CONTRACTS) skipped.push(slug)
-    else if (contracts.length) {
-      const sources = (raw.metaArticleUrls ?? []).filter(isHttps)
-      incidents.push({ slug, name: raw.name, date: raw.date, description: raw.description ?? '', stolen: raw.amount, sources, contracts })
-    }
-  }
-  return { incidents, skipped }
-}
-
-export function pickTokens(listed: Token[], approvals: Map<string, number>, limit: number): Token[] {
+// The approvals are a short sample, so a token missing from it is not a token nobody uses. A token we check now is never dropped:
+// a wallet exposed through it would start to read as clear.
+export function pickTokens(current: Token[], listed: Token[], approvals: Map<string, number>, limit: number): Token[] {
   const count = (t: Token) => approvals.get(t.address.toLowerCase()) ?? 0
   const isCore = (t: Token) => CORE_SYMBOLS.includes(t.symbol)
-  return listed
-    .filter(t => isCore(t) || count(t) > 0)
-    .sort((a, b) => Number(isCore(b)) - Number(isCore(a)) || count(b) - count(a))
-    .slice(0, limit)
+  const added = listed.filter(t => !current.some(c => c.address === t.address))
+  const always = [...added.filter(isCore), ...current]
+  const popular = added.filter(t => !isCore(t) && count(t) > 0).sort((a, b) => count(b) - count(a))
+  return [...always, ...popular.slice(0, Math.max(0, limit - always.length))]
 }
 
 type Read<T> = { status: 'success'; result: T } | { status: 'failure' }
@@ -96,7 +69,8 @@ async function countApprovals(id: ChainId) {
 }
 
 async function verifiedTokens(id: ChainId, listed: Token[]): Promise<Token[]> {
-  const picked = pickTokens(listed.filter(t => t.chainId === id), await countApprovals(id), TOKENS_PER_CHAIN)
+  const onChain = (t: Token) => t.chainId === id
+  const picked = pickTokens(loadDataset().tokens.filter(onChain), listed.filter(onChain), await countApprovals(id), TOKENS_PER_CHAIN)
   const probe: Address = '0x000000000000000000000000000000000000dEaD'
   const client = clientFor(id)
   const [decimals, allowances] = await Promise.all([
@@ -110,13 +84,7 @@ async function verifiedTokens(id: ChainId, listed: Token[]): Promise<Token[]> {
 }
 
 async function main() {
-  const { sha, commit } = await getJson<{ sha: string; commit: { committer: { date: string } } }>('https://api.github.com/repos/RevokeCash/approval-exploit-list/commits/main')
-  const root = `https://raw.githubusercontent.com/RevokeCash/approval-exploit-list/${sha}`
-  const slugs = await getJson<string[]>(`${root}/index.json`)
-  const files = await Promise.all(
-    slugs.map(async slug => ({ slug, raw: await getJson<RawExploit>(`${root}/exploits/${slug}.json`) })),
-  )
-  const { incidents, skipped } = toIncidents(files)
+  const hackList = await fetchList()
 
   const list = await getJson<{ tokens: (Omit<Token, 'chainId'> & { chainId: number })[] }>('https://tokens.uniswap.org')
   const listed = list.tokens.flatMap(({ chainId, address, symbol, decimals }) =>
@@ -126,9 +94,9 @@ async function main() {
 
   const save = (file: string, value: unknown) =>
     writeFileSync(new URL(`../data/${file}`, import.meta.url), `${JSON.stringify(value, null, 1)}\n`)
-  save('incidents.json', { sourceCommit: sha, listDate: commit.committer.date.slice(0, 10), incidents, skipped })
+  save('incidents.json', hackList)
   save('tokens.json', perChain.flat())
-  console.log(`${incidents.length} incidents, skipped: ${skipped.join(', ') || 'none'}`)
+  console.log(`${hackList.incidents.length} incidents, skipped: ${hackList.skipped.join(', ') || 'none'}`)
   console.log('If there are new hacks, run `npm run sync:nfts` too. Until then their NFT approvals are not checked.')
   CHAIN_IDS.forEach((id, i) => console.log(`${CHAINS[id].name}: ${perChain[i].length} tokens, first: ${perChain[i].slice(0, 12).map(t => t.symbol).join(' ')}`))
 }

@@ -1,7 +1,8 @@
 import type { Address } from 'viem'
 import { expect, test } from 'vitest'
-import { pickTokens, toIncidents, workingTokens } from '../scripts/sync-data.ts'
+import { pickTokens, workingTokens } from '../scripts/sync-data.ts'
 import type { Token } from '../src/data.ts'
+import { toIncidents } from '../src/list.ts'
 
 const A: Address = '0x6F5587E191C8b222F634C78111F97c4851663ba4'
 const B: Address = '0x9F4C5D8d9BE360DF36E67F52aE55C1B137B4d0C4'
@@ -35,12 +36,24 @@ test('keeps the description and https sources only', () => {
 test('ranks tokens by approvals and always keeps the core symbols', () => {
   const [DAI, PEPE, USDC] = [token('DAI', 1), token('PEPE', 2), token('USDC', 3)]
   const approvals = new Map([[PEPE.address.toLowerCase(), 9], [USDC.address.toLowerCase(), 5]])
-  expect(pickTokens([DAI, PEPE, USDC], approvals, 2).map(t => t.symbol).sort()).toEqual(['DAI', 'USDC'])
+  expect(pickTokens([], [DAI, PEPE, USDC], approvals, 2).map(t => t.symbol).sort()).toEqual(['DAI', 'USDC'])
 })
 
 test('leaves out tokens nobody approved recently unless they are core', () => {
   const [OLD, PEPE] = [token('OLD', 1), token('PEPE', 2)]
-  expect(pickTokens([OLD, PEPE], new Map([[PEPE.address.toLowerCase(), 1]]), 50)).toEqual([PEPE])
+  expect(pickTokens([], [OLD, PEPE], new Map([[PEPE.address.toLowerCase(), 1]]), 50)).toEqual([PEPE])
+})
+
+test('keeps every token of the current list, and fills the free places with the most approved new ones', () => {
+  const [DAI, AAVE, GONE, PEPE, UNI] = [token('DAI', 1), token('AAVE', 2), token('GONE', 3), token('PEPE', 4), token('UNI', 5)]
+  const approvals = new Map([[PEPE.address.toLowerCase(), 9], [UNI.address.toLowerCase(), 5]])
+  // Nobody approved AAVE in the sample, and the source no longer lists GONE.
+  expect(pickTokens([DAI, AAVE, GONE], [DAI, AAVE, PEPE, UNI], approvals, 4).map(t => t.symbol)).toEqual(['DAI', 'AAVE', 'GONE', 'PEPE'])
+})
+
+test('a new core token goes in even when the list is full', () => {
+  const [USDC, AAVE] = [token('USDC', 1), token('AAVE', 2)]
+  expect(pickTokens([AAVE], [AAVE, USDC], new Map(), 1)).toEqual([USDC, AAVE])
 })
 
 const good = { status: 'success', result: 6 } as const

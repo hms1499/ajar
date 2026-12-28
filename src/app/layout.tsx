@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Geist_Mono, Schibsted_Grotesk } from 'next/font/google'
 import type { ReactNode } from 'react'
-import { loadDataset } from '../data.ts'
+import { liveDataset } from '../live.ts'
 import { formatDate } from '../view.ts'
 import { Mark } from './icons.tsx'
 import { button } from './styles.ts'
@@ -19,8 +19,8 @@ export const metadata: Metadata = {
 
 const navLink = 'flex min-h-11 items-center text-quiet transition-colors duration-150 hover:text-ink'
 
-export default function Layout({ children }: { children: ReactNode }) {
-  const { listDate } = loadDataset()
+export default async function Layout({ children }: { children: ReactNode }) {
+  const { listDate } = await liveDataset()
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>

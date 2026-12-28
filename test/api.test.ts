@@ -1,10 +1,13 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import type { Read, Reader } from '../src/check.ts'
+import { loadDataset } from '../src/data.ts'
 import { allow, recent } from '../src/rate-limit.ts'
 
 // The network is the only thing replaced. Everything between the request and the reader is real.
 const reader = vi.hoisted(() => vi.fn<Reader>())
 vi.mock('../src/check.ts', async original => ({ ...(await original<typeof import('../src/check.ts')>()), liveReader: reader }))
+const live = vi.hoisted(() => ({ list: vi.fn() }))
+vi.mock('next/cache', () => ({ unstable_cache: () => live.list }))
 const { POST } = await import('../src/app/api/check/route.ts')
 
 const W = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045'
@@ -15,6 +18,7 @@ const zeros: Reader = async (_id, calls) => calls.map((): Read => ({ status: 'su
 
 beforeEach(() => {
   reader.mockReset().mockImplementation(zeros)
+  live.list.mockReset().mockResolvedValue({})
 })
 
 test('allows 40 requests a minute per key, then refuses until the minute has passed', () => {
@@ -52,6 +56,15 @@ test('checks only the requested chain', async () => {
   expect(res.status).toBe(200)
   expect(await res.json()).toEqual({ chainId: 8453, state: 'clear', incomplete: false, reads: expect.any(Number), backup: 0, exposures: [] })
   expect(reader.mock.calls.map(([id]) => id)).toEqual([8453])
+})
+
+test('a hack that was added after the build is checked too', async () => {
+  const contract = '0x00000000000000000000000000000000000000AA'
+  live.list.mockResolvedValue({ incidents: [...loadDataset().incidents, { slug: 'fresh', name: 'Fresh Hack', date: '2027-01-01', description: '', stolen: 1, sources: [], contracts: [{ chainId: 56, address: contract }] }] })
+  reader.mockImplementation(async (_id, calls) => calls.map((c): Read => ({ status: 'success', result: c.args[1] === contract ? 1n : 0n })))
+  const { state, exposures } = await (await post({ wallet: W, chainId: 56 })).json()
+  expect(state).toBe('exposed')
+  expect(new Set(exposures.map((e: { slug: string }) => e.slug))).toEqual(new Set(['fresh']))
 })
 
 test('a reader that throws gives unknown, not an error page and not clear', async () => {

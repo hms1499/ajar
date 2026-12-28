@@ -1,6 +1,6 @@
 import { CHAIN_IDS, CHAINS } from '../chains.ts'
-import { loadDataset } from '../data.ts'
 import { toHacks } from '../hacks.ts'
+import { liveDataset, withoutNftScan } from '../live.ts'
 import { formatDate, formatStolen } from '../view.ts'
 import { Checker } from './checker.tsx'
 import { HackList } from './hack-list.tsx'
@@ -9,10 +9,12 @@ import { ChainLogo } from './logos.tsx'
 import { Matrix } from './matrix.tsx'
 import { button, label } from './styles.ts'
 
-export default function Page() {
-  const { incidents, skipped, listDate } = loadDataset()
+export default async function Page() {
+  const { incidents, skipped, listDate } = await liveDataset()
   const hacks = toHacks(incidents)
   const marks = hacks.map(({ slug, name, chains }) => ({ slug, name, chains }))
+  const tooNew = withoutNftScan(incidents).map(i => i.name)
+  const newest = tooNew.length ? `, NFT approvals to hacks added since our last NFT scan (${tooNew.join(', ')})` : ''
   const tooLarge = skipped.length ? `, and hacks with more than 500 contracts (${skipped.join(', ')})` : ''
   const stats = [
     [hacks.length, 'Known hacks'],
@@ -29,7 +31,7 @@ export default function Page() {
     </figure>
   )
   return (
-    <Checker hacks={marks} notChecked={`NFT approvals outside Ethereum, less common NFT collections, approvals of a single NFT, Permit2 approvals, less common tokens${tooLarge}.`} figure={figure}>
+    <Checker hacks={marks} notChecked={`NFT approvals outside Ethereum, less common NFT collections, approvals of a single NFT, Permit2 approvals, less common tokens${newest}${tooLarge}.`} figure={figure}>
       <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-y border-line py-5 lg:grid-cols-4">
         {stats.map(([value, name]) => (
           <div key={name} className="flex flex-col-reverse">

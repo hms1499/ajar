@@ -71,7 +71,8 @@ Without a key, SN19 allows 60 requests a minute, which is about 4 wallets. Beyon
 - Tokens outside a list of up to 50 common ones per chain
 - One incident with more than 6,000 contracts (`arcadia-finance`)
 - Chains other than Ethereum, BNB Chain, Base and Arbitrum
-- Hacks added to the [public list](https://github.com/RevokeCash/approval-exploit-list) after the date shown in the report. Run `npm run sync`, then `npm run sync:nfts`, to get a newer copy
+- NFT approvals to a hack added since our last NFT scan. The page names these hacks
+- In the terminal, hacks added to the [public list](https://github.com/RevokeCash/approval-exploit-list) after the date shown in the report. Run `npm run sync`, then `npm run sync:nfts`, to get a newer copy. The website refreshes its list by itself
 - Incidents the public list marks as fixed
 
 If a chain cannot be read, the tool says so. It never treats a failed check as good news.
@@ -90,9 +91,15 @@ The full design, with the measurements behind each decision, is in [docs/design.
 npm test            # unit tests, no network needed
 npm run typecheck
 npm run build && npm start   # production build
-npm run sync        # rebuild the incident and token lists from public sources
+npm run sync        # refresh the incident list, and add tokens to the token list
 npm run sync:nfts   # rebuild the NFT list from Ethereum's history, about 20 minutes
 ```
+
+### Keeping the hack list current
+
+The website reads the public list while it runs, so a new hack appears without a deploy. `GET /api/refresh` with the header `Authorization: Bearer <CRON_SECRET>` does this now; a scheduler such as [cron-job.org](https://cron-job.org) should call it every hour. Set `CRON_SECRET` to a long random text on the server. Without it the endpoint refuses every call, and visits refresh the list instead, at most once an hour.
+
+If the source is down, has an entry we cannot read, or lost a hack we know, the endpoint answers 502 and the site keeps the list it has.
 
 ## Data and licence
 

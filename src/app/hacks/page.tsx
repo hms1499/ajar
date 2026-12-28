@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import { loadDataset } from '../../data.ts'
 import { toHacks } from '../../hacks.ts'
+import { liveDataset } from '../../live.ts'
 import { formatStolen } from '../../view.ts'
 import { HackList } from '../hack-list.tsx'
 import { Arrow } from '../icons.tsx'
@@ -8,8 +8,8 @@ import { button, page } from '../styles.ts'
 
 export const metadata: Metadata = { title: 'All known approval hacks', description: 'Every hack that took tokens through old approvals, with contracts and sources.' }
 
-export default function Page() {
-  const { incidents, skipped } = loadDataset()
+export default async function Page() {
+  const { incidents, skipped } = await liveDataset()
   const hacks = toHacks(incidents)
   return (
     <main className={`${page} flex flex-col gap-8 py-9 sm:py-12`}>

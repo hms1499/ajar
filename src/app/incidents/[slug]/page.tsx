@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { CHAIN_IDS, CHAINS } from '../../../chains.ts'
-import { loadDataset } from '../../../data.ts'
+import { liveDataset } from '../../../live.ts'
 import { formatDate, formatStolen } from '../../../view.ts'
 import { Arrow } from '../../icons.tsx'
 import { ChainLogo } from '../../logos.tsx'
@@ -11,11 +11,10 @@ type Props = { params: Promise<{ slug: string }> }
 
 const find = async ({ params }: Props) => {
   const { slug } = await params
-  return loadDataset().incidents.find(i => i.slug === slug)
+  return (await liveDataset()).incidents.find(i => i.slug === slug)
 }
 
-export const dynamicParams = false
-export const generateStaticParams = () => loadDataset().incidents.map(({ slug }) => ({ slug }))
+export const generateStaticParams = async () => (await liveDataset()).incidents.map(({ slug }) => ({ slug }))
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const incident = await find(props)

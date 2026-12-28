@@ -204,7 +204,9 @@ The threshold of 3 wallets is a starting proposal and will be tuned with the rep
 
 **D6. One Next.js app, one PostgreSQL database, one hourly job.** The web page, the Telegram webhook and the job endpoint are parts of the same app. A scheduler calls the job endpoint with a secret. Each run does a small amount of work, saves its state and exits. Research tasks are started in one run and collected in a later one, so no request waits for them.
 - *Changed from the first version,* which used an always-on worker. Hourly polling makes that unnecessary, and serverless hosting has a free tier.
-- *Free hosting:* Vercel Hobby for the app, Neon for PostgreSQL, and GitHub Actions as the scheduler. Vercel's own cron on Hobby runs only once a day.
+- *Free hosting:* Vercel Hobby for the app, Neon for PostgreSQL, and cron-job.org as the scheduler.
+- *Scheduler, changed on 28 December 2026:* it was GitHub Actions, whose scheduled runs can start late or be dropped under load. cron-job.org is free, calls a normal endpoint up to once a minute, and sends an e-mail when a call fails. It waits 30 seconds for an answer. Vercel Schedules, which can run every 15 minutes on Hobby, is the alternative; it is in beta.
+- *Built so far:* `/api/refresh`, which updates the hack list. On 25 December 2026 the list gained a hack, and until our next deploy on 28 December the site said "clear" for wallets still exposed to it. The site now reads the list while it runs. It keeps the old list when the source is down, holds an entry of an unexpected shape, or lost a hack we know.
 - *Self-hosting:* `docker compose up` starts the app, PostgreSQL and a loop that calls the same endpoint. Anyone can run everything this way.
 
 **D7. No USD values, and limited approvals are shown as limits.** Some approvals are effectively unlimited, and others are capped: one wallet in E3 had approved only 91.19 USDC. An approval of a quadrillion tokens or more reads "can take all your USDC". Anything smaller reads "can take up to 91.19 USDC". Without USD values, no price source is needed.
@@ -314,7 +316,7 @@ These figures come from price lists, not from measured spend. Starter credits co
 
 ## 11. Roadmap
 
-1. **Done:** the wallet check, on a web page and in the terminal, for tokens and for NFT collections on Ethereum. Harnyx is tested (section 5.4).
+1. **Done:** the wallet check, on a web page and in the terminal, for tokens and for NFT collections on Ethereum. The hack list refreshes without a deploy. Harnyx is tested (section 5.4).
 2. **Next:** test Desearch on past incidents.
 3. **Alongside:** Telegram alerts and reminders, running on the public list.
 4. **After that:** early detection, first run silently and compared with the public list.
