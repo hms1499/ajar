@@ -55,7 +55,7 @@ Arbitrum   no exposure found
 | Subnet | Role | Status |
 |---|---|---|
 | [blockmachine, SN19](https://blockmachine.io) | Reads approvals and balances on Ethereum, BNB Chain, Base and Arbitrum | **Working** |
-| Desearch, SN22 | Finds the first public reports of a new hack | Planned |
+| Desearch, SN22 | Finds the first public reports of a new hack | Tested, not in the app yet |
 | Harnyx, SN67 | Researches a report and proposes the hacked contract, with sources. An on-chain check or a person confirms it | Tested, not in the app yet |
 | Hippius, SN75 | Stores the evidence behind each alert | Planned |
 
@@ -81,7 +81,7 @@ If a chain cannot be read, the tool says so. It never treats a failed check as g
 
 The full design, with the measurements behind each decision, is in [docs/design.md](docs/design.md). The rules for colour, type, buttons and motion are in [docs/design-system.md](docs/design-system.md).
 
-1. Test Desearch on past incidents. Harnyx is tested: it named a correct contract in all 14 past hacks where its research completed, but its sources did not always hold up, so it proposes and never confirms
+1. Desearch and Harnyx are tested. Desearch found a report for 17 of 18 hacks from 2025 and 2026, without being told which post to look for. Harnyx is weaker: it named a correct contract in all 14 past hacks where its research completed, but its sources did not always hold up, so it proposes and never confirms
 2. Telegram alerts, and reminders until the approval is gone. The wallet page is done
 3. Early detection, run silently first and measured against how long the public list takes today (median 16.5 hours after the first cited post, over 18 incidents)
 

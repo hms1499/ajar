@@ -195,7 +195,7 @@ The threshold of 3 wallets is a starting proposal and will be tuned with the rep
 
 **D2. Every result has three states: `exposed`, `clear`, `unknown`.** A failed call is `unknown`, never `clear`. This is the most important safety rule in the product.
 
-**D3. Poll X ourselves every hour.** Desearch Monitors also run hourly, but they add a paid AI screening step and decide relevance for us. Hourly polling costs little speed, because public reports arrive hours after an attack (E4). It also keeps the running cost low. We use two queries: one for trusted accounts, and one by keyword to catch the affected project's own account (E7). X limits a query to 512 characters.
+**D3. Poll X ourselves every hour.** Desearch Monitors also run hourly, but they add a paid AI screening step and decide relevance for us. Hourly polling costs little speed, because public reports arrive hours after an attack (E4). It also keeps the running cost low. We use two queries: one for trusted accounts, and one by keyword to catch the affected project's own account (E7). X limits a query to 512 characters, dates included. A post becomes a lead when it has two of three signs: a call to revoke an approval, a contract address, a word for an attack. Desearch often refuses a search because it is at capacity (140 refusals over 145 answers in our test, free of charge), so each search is retried, and a refusal is never read as "no news".
 
 **D4. The AI researches, and code decides.** Harnyx returns JSON with citations. An address is kept only if it appears word for word in a cited excerpt or in the original post, and only if Harnyx says the report is an approval hack. This filters; it does not confirm (section 5.4). Harnyx sees public posts only. It never sees user wallets, and it does not write messages.
 
@@ -286,7 +286,8 @@ This tells us whether the product is any good.
 
 | Metric | Measured baseline | Target |
 |---|---|---|
-| Held-out incidents where Desearch finds a relevant post | None yet | At least 13 of 18 |
+| Held-out incidents where Desearch finds a relevant post | None before the test | At least 13 of 18. **Met on 28 December 2026:** 17 of 18, searched once with frozen queries, each result read by hand |
+| Found hacks that pass the lead filter, and other leads a day | None before the test | All or explained, and at most 3. **Met:** 16 of 17, and 1.2 a day |
 | Known incidents where Harnyx names a correct contract that passes our source check | 11 of 17, by scanning the cited posts for addresses | At least 9 of 10. **Missed:** 8 of 10, then 3 of 6 on harder cases |
 | Wrong addresses accepted by our rules | 4 of 26 posts contain one | 0 |
 | Live delay compared with the public list | The list takes a median of 16.5 h after the first cited post | Reported for every live incident |
@@ -317,8 +318,8 @@ These figures come from price lists, not from measured spend. Starter credits co
 ## 11. Roadmap
 
 1. **Done:** the wallet check, on a web page and in the terminal, for tokens and for NFT collections on Ethereum. The hack list refreshes without a deploy. Harnyx is tested (section 5.4).
-2. **Next:** test Desearch on past incidents.
+2. **Done:** Desearch is tested on past incidents (section 9). For 15 of the 17 hacks it found, the first post is older than the entry in the public list, by a median of 16.4 hours. This is hindsight, for a post and not a confirmed contract. The live run will measure the real speed.
 3. **Alongside:** Telegram alerts and reminders, running on the public list.
 4. **After that:** early detection, first run silently and compared with the public list.
 
-**Not tested yet:** Desearch, Hippius, the hosting setup, Permit2 approvals, the Telegram flow, and whether users want this.
+**Not tested yet:** Desearch on live events, Hippius, the hosting setup, Permit2 approvals, the Telegram flow, and whether users want this.
