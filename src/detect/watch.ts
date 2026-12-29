@@ -61,14 +61,14 @@ async function collect(db: Db, lead: { id: unknown; task_id: string }) {
   if (isDone(task)) await db.query('update leads set result = $2, collected_at = now() where id = $1', [lead.id, JSON.stringify(task)])
 }
 
-// Reads yesterday again every time: the keyword query asks for 5 likes, and a new post gets those later.
+// Reads the last 24 hours again every time: the keyword query asks for 5 likes, and a new post gets those later.
 // After an outage it reaches back to the last search that worked.
 async function search(db: Db, hour: Date, name: keyof typeof QUERIES) {
   const { rows: [{ since }] } = await db.query(
-    `select to_char(least(coalesce(max(hour) filter (where searches @> $1::jsonb), min(hour)), now() - interval '1 day') at time zone 'UTC', 'YYYY-MM-DD') as since from runs`,
-    [JSON.stringify([{ name }])],
+    `select least(coalesce(max(hour) filter (where searches @> $1::jsonb), min(hour)), now() - interval '24 hours') as since from runs`,
+    [JSON.stringify([{ name, error: null }])],
   )
-  const { posts, ...figures } = await searchPosts(name, since)
+  const { posts, ...figures } = await searchPosts(name, since.toISOString())
   // All or nothing: a post that is saved without its lead would never become one.
   await db.query('begin')
   try {
@@ -80,6 +80,7 @@ async function search(db: Db, hour: Date, name: keyof typeof QUERIES) {
     await db.query('rollback')
     throw error
   }
+  if (figures.error) throw new Error(figures.error)
 }
 
 async function save(db: Db, query: string, post: Post): Promise<boolean> {

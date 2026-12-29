@@ -15,7 +15,7 @@ const { GET, POST } = await import('../src/app/api/watch/route.ts')
 
 let db: Db
 const post = (id: string, o: Partial<Post> = {}): Post => ({ id, author: 'someone', text: 'Alert: @FooSwap was exploited, revoke approvals', likes: 9, postedAt: '2026-12-29T00:00:00.000Z', ...o })
-const found = (...posts: Post[]) => ({ posts, cost: 0.0015, pages: 1, refused: 0, truncated: false })
+const found = (...posts: Post[]) => ({ posts, cost: 0.0015, pages: 1, refused: 0, truncated: false, error: null as string | null })
 // What each query finds, until it is changed.
 const answer = (accounts: Post[], keywords: Post[] = []) => service.searchPosts.mockImplementation(async (name: string) => found(...(name === 'accounts' ? accounts : keywords)))
 const all = async (table: string) => (await db.query(`select * from ${table} order by 1`)).rows
@@ -24,6 +24,10 @@ async function passed(time: string) {
   await db.query(`update runs set hour = hour + interval '1000 days'`)
   await db.query(`update runs set hour = hour - interval '1000 days' - $1::interval`, [time])
 }
+// How many hours before this hour each query was last asked to start.
+const hoursAgo = (time: string | Date) => Math.ceil((Math.floor(Date.now() / 36e5) * 36e5 - new Date(time).getTime()) / 36e5)
+const since = () => Object.fromEntries(service.searchPosts.mock.calls.slice(-2).map(([name, start]) => [name, hoursAgo(start)]))
+const firstRun = async () => hoursAgo((await db.query('select min(hour) as hour from runs')).rows[0].hour)
 async function run() {
   await passed('1 hour')
   const { hour } = await startRun(db)
@@ -103,7 +107,7 @@ test('stores a post that is not a lead, without research', async () => {
 
 test('keeps the posts of one query when the other fails', async () => {
   service.searchPosts.mockImplementation(async (name: string) => {
-    if (name === 'accounts') throw new Error('Desearch answered 429 to 6 tries.')
+    if (name === 'accounts') return { ...found(), refused: 6, error: 'Desearch answered 429 to 6 tries.' }
     return found(post('1'))
   })
   const done = await run()
@@ -111,6 +115,17 @@ test('keeps the posts of one query when the other fails', async () => {
   expect(done.finished_at).toBeInstanceOf(Date)
   expect(await all('posts')).toHaveLength(1)
   expect(service.startResearch).toHaveBeenCalledOnce()
+})
+
+test('saves what a search found before it failed, and does not count it as a good search', async () => {
+  service.searchPosts.mockResolvedValue({ ...found(post('1')), refused: 6, error: 'page 2 refused' })
+  const done = await run()
+  expect(done.error).toMatch('accounts: page 2 refused')
+  expect(done.searches).toMatchObject([{ name: 'accounts', posts: 1, new: 1, cost: 0.0015, refused: 6, error: 'page 2 refused' }, { name: 'keywords' }])
+  expect(await all('posts')).toHaveLength(1)
+  await passed('3 days')
+  await run()
+  expect(since()).toEqual({ accounts: await firstRun(), keywords: await firstRun() })
 })
 
 test('posts that cannot be saved are not half saved, and do not stop the run', async () => {
@@ -121,23 +136,19 @@ test('posts that cannot be saved are not half saved, and do not stop the run', a
   expect(done.finished_at).toBeInstanceOf(Date)
 })
 
-const yesterday = () => new Date(Date.now() - 864e5).toISOString().slice(0, 10)
-const firstDay = async () => (await db.query('select min(hour) as hour from runs')).rows[0].hour.toISOString().slice(0, 10)
-const since = () => Object.fromEntries(service.searchPosts.mock.calls.slice(-2))
-
-test('each query reaches back to its own last good search, and always to yesterday', async () => {
+test('each query reaches back to its own last good search, and always to 24 hours', async () => {
   await run()
-  expect(since()).toEqual({ accounts: yesterday(), keywords: yesterday() })
+  expect(since()).toEqual({ accounts: 24, keywords: 24 })
   await passed('3 days')
   service.searchPosts.mockImplementation(async (name: string) => {
     if (name === 'accounts') throw new Error('down')
     return found()
   })
   await run()
-  expect(since()).toEqual({ accounts: await firstDay(), keywords: await firstDay() })
+  expect(since()).toEqual({ accounts: await firstRun(), keywords: await firstRun() })
   await run()
-  expect(since()).toEqual({ accounts: await firstDay(), keywords: yesterday() })
-  expect(await firstDay()).not.toBe(yesterday())
+  expect(since()).toEqual({ accounts: await firstRun(), keywords: 24 })
+  expect(await firstRun()).toBe(74)
 })
 
 test('a query that never worked reaches back to the first run', async () => {
@@ -145,7 +156,7 @@ test('a query that never worked reaches back to the first run', async () => {
   await run()
   await passed('3 days')
   await run()
-  expect(since()).toEqual({ accounts: await firstDay(), keywords: await firstDay() })
+  expect(since()).toEqual({ accounts: await firstRun(), keywords: await firstRun() })
 })
 
 test('starts at most 3 tasks a day, the most reported first', async () => {
@@ -248,10 +259,20 @@ test('the endpoint does nothing the second time in an hour', async () => {
 })
 
 test('the endpoint reports the previous failure, and still starts the new run', async () => {
+  vi.spyOn(Date.prototype, 'getUTCHours').mockReturnValue(5)
   await call()
   await passed('1 hour')
   const res = await call()
   expect(res.status).toBe(502)
   expect(await res.json()).toEqual({ started: true, previousFailed: expect.stringMatching('did not finish') })
   expect(service.later).toHaveLength(2)
+})
+
+test.each([0, 12])('the endpoint answers without an error at %i:00, so that the scheduler never switches the job off', async time => {
+  await call()
+  await passed('1 hour')
+  vi.spyOn(Date.prototype, 'getUTCHours').mockReturnValue(time)
+  const res = await call()
+  expect(res.status).toBe(202)
+  expect(await res.json()).toMatchObject({ previousFailed: expect.any(String) })
 })

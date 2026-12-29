@@ -6,12 +6,13 @@ const page = (posts: unknown, cost = 0.0015, next?: string) => () =>
   Response.json(posts, { headers: { 'x-desearch-cost-usd': String(cost), ...(next && { 'x-desearch-next-cursor': next }) } })
 const refusal = () => new Response('{"detail":"X search is at capacity","retry_after_seconds":2}', { status: 429 })
 
+const SINCE = '2026-12-28T02:17:00.000Z'
 const network = vi.fn()
 const sent = (call: number) => Object.fromEntries(new URL(network.mock.calls[call][0]).searchParams)
 // The client waits between calls, so the clock is moved forward until it is done.
 async function search(...answers: (() => Response)[]) {
   for (const answer of answers) network.mockImplementationOnce(async () => answer())
-  const result = searchPosts('keywords', '2026-12-28').then(value => ({ value }), error => ({ error: error as Error }))
+  const result = searchPosts('keywords', SINCE).then(value => ({ value }), error => ({ error: error as Error }))
   await vi.runAllTimersAsync()
   const done = await result
   if ('error' in done) throw done.error
@@ -32,10 +33,10 @@ afterEach(() => {
 
 test('reads every page and adds up the cost', async () => {
   const result = await search(page([tweet()], 0.003, 'c2'), page([tweet({ id: '2' })], 0.0015))
-  expect(result).toMatchObject({ pages: 2, refused: 0, truncated: false })
+  expect(result).toMatchObject({ pages: 2, refused: 0, truncated: false, error: null })
   expect(result.cost).toBeCloseTo(0.0045)
   expect(result.posts.map(p => p.id)).toEqual(['1', '2'])
-  expect(sent(0)).toEqual({ query: QUERIES.keywords.query, min_likes: '5', sort: 'Latest', start_date: '2026-12-28' })
+  expect(sent(0)).toEqual({ query: QUERIES.keywords.query, min_likes: '5', sort: 'Latest', start_date: SINCE })
   expect(sent(1)).toEqual({ ...sent(0), cursor: 'c2' })
 })
 
@@ -51,12 +52,26 @@ test('waits and tries again when refused', async () => {
 })
 
 test('gives up after 6 refusals', async () => {
-  await expect(search(...Array(6).fill(refusal))).rejects.toThrow('429')
+  expect(await search(...Array(6).fill(refusal))).toEqual({ posts: [], cost: 0, pages: 0, refused: 6, truncated: false, error: expect.stringContaining('429') })
   expect(network).toHaveBeenCalledTimes(6)
 })
 
-test.each([['an object', { detail: 'odd' }], ['posts without the fields we need', [{ id: '1' }]]])('an answer that is %s is an error, not "no news"', async (_label, body) => {
-  await expect(search(page(body))).rejects.toThrow('unexpected')
+test('keeps the posts it paid for when a later page is refused', async () => {
+  const result = await search(page([tweet()], 0.003, 'c2'), ...Array(6).fill(refusal))
+  expect(result).toMatchObject({ posts: [{ id: '1' }], cost: 0.003, pages: 1, refused: 6, truncated: true, error: expect.stringContaining('429') })
+})
+
+test('keeps the posts it paid for when the connection breaks', async () => {
+  network.mockImplementationOnce(async () => page([tweet()], 0.003, 'c2')()).mockRejectedValueOnce(new Error('fetch failed'))
+  expect(await search()).toMatchObject({ posts: [{ id: '1' }], error: 'fetch failed' })
+})
+
+test.each([
+  ['an object', { detail: 'odd' }],
+  ['a post without its author', [{ id: '1', text: 'x' }]],
+  ['a post without its text', [tweet({ text: undefined })]],
+])('an answer that is %s is an error, not "no news"', async (_label, body) => {
+  expect(await search(page(body))).toMatchObject({ posts: [], error: expect.stringContaining('unexpected') })
 })
 
 test('a missing key is an error before any call', async () => {
@@ -71,5 +86,5 @@ test('drops retweets, joins the quoted post and removes a character the database
 })
 
 test.each(Object.entries(QUERIES))('the query %s fits the limit of X, with its date', (_name, { query }) => {
-  expect(`(${query}) since:2026-12-29`.length).toBeLessThanOrEqual(512)
+  expect(`(${query}) since_time:1798507034`.length).toBeLessThanOrEqual(512)
 })

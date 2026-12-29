@@ -12,8 +12,9 @@ export async function GET(request: Request) {
   const { hour, previousFailed } = await withDb(startRun)
   if (!hour) return Response.json({ started: false })
   after(() => withDb(db => watch(db, hour)))
-  if (previousFailed) return Response.json({ started: true, previousFailed }, { status: 502 })
-  return Response.json({ started: true }, { status: 202 })
+  // cron-job.org switches a job off after 25 failures in a row. Two answers a day without an error keep it running.
+  const status = previousFailed && hour.getUTCHours() % 12 ? 502 : 202
+  return Response.json({ started: true, ...(previousFailed && { previousFailed }) }, { status })
 }
 
 // cron-job.org sends either method, depending on the job.

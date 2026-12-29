@@ -105,7 +105,7 @@ If the source is down, has an entry we cannot read, or lost a hack we know, the 
 
 `GET` or `POST /api/watch`, with the same header, looks for new reports of approval hacks. Every hour it searches X through Desearch, groups the posts it finds by project, asks Harnyx to research at most three of them a day, and saves everything with its time. **It alerts nobody, and nothing it finds is shown on the site.** We compare its times with the public list first.
 
-It needs a PostgreSQL database and three settings: `DATABASE_URL`, `DESEARCH_API_KEY` and `HARNYX_API_KEY`. `npm run db:setup` creates the tables. The endpoint answers before the work is done, and answers 502 when the run before it failed.
+It needs a PostgreSQL database and three settings: `DATABASE_URL`, `DESEARCH_API_KEY` and `HARNYX_API_KEY`. `npm run db:setup` creates the tables. The endpoint answers before the work is done, and answers 502 when the run before it failed. At 0:00 and 12:00 UTC it answers without an error even then, so that a scheduler does not switch the job off during a long outage.
 
 ## Data and licence
 

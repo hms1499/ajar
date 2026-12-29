@@ -1,5 +1,6 @@
 // Decides with plain code which posts may report a hack that abuses token approvals.
 // The rules were fixed before they were tested on the hacks of 2025 and 2026. Changing them makes that test worthless.
+// One difference: the test knew only the security accounts of 2024. With today's, a post naming one of them is no longer a lead about it.
 export type Post = { id: string; author: string; text: string; likes: number; postedAt: string }
 
 // The security accounts we search.
