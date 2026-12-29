@@ -5,6 +5,7 @@ import { callTelegram, webhookSecret } from '../src/alerts/telegram.ts'
 
 const url = `${process.argv[2] ?? SITE}/api/telegram`
 const { username } = await callTelegram('getMe')
+await callTelegram('setMyName', { name: 'Ajar' })
 await callTelegram('setMyCommands', {
   commands: [
     { command: 'list', description: `Your wallets, at most ${MAX_WALLETS}` },
