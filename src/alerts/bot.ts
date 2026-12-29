@@ -6,15 +6,28 @@ import { allow } from '../rate-limit.ts'
 import { shortAddress } from '../report.ts'
 import { INVALID_WALLET, parseWallet } from '../wallet.ts'
 import { list, removeCommand, welcome } from './messages.ts'
+import { decide, isOwner, proveAgain } from './review.ts'
 import { erase, MAX_WALLETS, remove, subscribe, tellStatus, wallets } from './subscriptions.ts'
 import { Blocked, callTelegram, type Message, send } from './telegram.ts'
 
 type Chat = { id: number; type: string }
-type Update = { message?: { chat: Chat; text?: unknown }; my_chat_member?: { chat: Chat; new_chat_member: { status: string } } } | null
+type Update = {
+  message?: { chat: Chat; text?: unknown }
+  my_chat_member?: { chat: Chat; new_chat_member: { status: string } }
+  callback_query?: { id: string; from: { id: number }; data?: string; message?: { message_id: number; chat: Chat } }
+} | null
 
 export async function handle(update: Update): Promise<void> {
   const member = update?.my_chat_member
   if (member?.new_chat_member.status === 'kicked') await withDb(db => erase(db, String(member.chat.id)))
+  const tap = update?.callback_query
+  if (tap) {
+    const text = await press(tap).catch(error => {
+      console.error('A button did not work.', error)
+      return 'Something went wrong. Please tap again.'
+    })
+    await callTelegram('answerCallbackQuery', { callback_query_id: tap.id, text })
+  }
   const message = update?.message
   // In a group, everyone would see whose wallet it is.
   if (message?.chat.type !== 'private' || typeof message.text !== 'string') return
@@ -32,8 +45,17 @@ export async function handle(update: Update): Promise<void> {
   })
 }
 
+// Only the owner gets messages with such buttons, but anyone could send us their data.
+async function press({ from, data = '', message }: NonNullable<NonNullable<Update>['callback_query']>): Promise<string> {
+  if (!isOwner(from.id) || !message) return 'Only the owner can decide this.'
+  return withDb(db => decide(db, String(message.chat.id), message.message_id, data))
+}
+
 async function answer(db: Db, chatId: string, text: string): Promise<Message | undefined> {
   const [command, argument] = text.split(/\s+/)
+  if (command === '/id') return { text: `Your chat id is ${chatId}.` }
+  if (command === '/proof' && isOwner(chatId)) return proveAgain(db, text)
+
   const mine = await wallets(db, chatId)
   const overview = mine.length ? list(mine, MAX_WALLETS) : welcome
 

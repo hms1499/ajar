@@ -1,5 +1,6 @@
-// The hourly run of early detection. It finds posts, groups them into leads, has them researched and saves everything. It alerts nobody.
+// The hourly run of early detection. It finds posts, groups them into leads, has them researched, looks for proof and asks the owner. It alerts nobody else.
 import { type Db, transaction } from '../db.ts'
+import { propose } from '../alerts/review.ts'
 import type { Attempt } from '../hourly.ts'
 import { newestCommit } from '../list.ts'
 import { QUERIES, searchPosts } from './desearch.ts'
@@ -34,6 +35,9 @@ export async function watch(db: Db, hour: Date, attempt: Attempt): Promise<void>
       await db.query('update leads set task_id = $2, started_at = now() where id = $1', [lead.id, task.id])
     })
   }
+
+  // Last, because it can wait for Subnet 19.
+  await propose(db, attempt)
 }
 
 async function collect(db: Db, lead: { id: unknown; task_id: string }) {

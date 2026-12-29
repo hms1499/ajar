@@ -16,7 +16,7 @@ await callTelegram('setMyCommands', {
 })
 await callTelegram('setMyShortDescription', { short_description: 'Tells you when a hacked contract can take tokens from your wallet. Free, no wallet connection.' })
 await callTelegram('setMyDescription', { description: 'Send me a wallet address. I write when a hacked contract can take tokens from it, and when the approval is gone.\n\nI never ask you to connect a wallet, sign anything, or share a seed phrase or private key.' })
-await callTelegram('setWebhook', { url, secret_token: webhookSecret(), allowed_updates: ['message', 'my_chat_member'] })
+await callTelegram('setWebhook', { url, secret_token: webhookSecret(), allowed_updates: ['message', 'my_chat_member', 'callback_query'] })
 const { url: active, last_error_message: problem } = await callTelegram('getWebhookInfo')
 console.log(`@${username} now sends its messages to ${active}${problem ? `, last problem: ${problem}` : ''}`)
 console.log(`Set TELEGRAM_BOT_NAME to ${username} on the server, so the web page shows the button.`)

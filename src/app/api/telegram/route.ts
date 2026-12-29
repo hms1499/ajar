@@ -2,7 +2,7 @@ import { after } from 'next/server'
 import { handle } from '../../../alerts/bot.ts'
 import { webhookSecret } from '../../../alerts/telegram.ts'
 
-export const maxDuration = 60
+export const maxDuration = 300 // the owner can ask for a proof, and that can wait for Subnet 19
 
 export async function POST(request: Request) {
   const secret = webhookSecret()

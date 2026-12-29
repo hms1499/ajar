@@ -46,8 +46,8 @@ const abi = parseAbi([
 ])
 const abi721 = parseAbi(['event Transfer(address indexed from, address indexed to, uint256 indexed id)'])
 
-export const txHashes = (task: Task, posts: string[]): Hex[] => {
-  const text = [...posts, ...(task.citations ?? []).flatMap(c => (c ? [c.url, ...c.excerpts] : [])), task.note ?? ''].join('\n').toLowerCase()
+export const txHashes = (task: Task, first: string[]): Hex[] => {
+  const text = [...first, ...(task.citations ?? []).flatMap(c => (c ? [c.url, ...c.excerpts] : [])), task.note ?? ''].join('\n').toLowerCase()
   return [...new Set(text.match(/0x[0-9a-f]{64}(?![0-9a-f])/g) as Hex[] | null)].slice(0, MAX_TRANSACTIONS)
 }
 
@@ -66,12 +66,18 @@ function movedByOthers({ hash, from, logs }: Receipt): Move[] {
 const lower = (...parts: string[]) => parts.join(' ').toLowerCase()
 const wallets = (moves: Move[]) => new Set(moves.map(m => m.owner.toLowerCase())).size
 
+// The contracts Harnyx names on our four chains, each once. None when it says that this is not an approval hack.
+export function namedContracts(task: Task): { chainId: ChainId; address: Address }[] {
+  if (task.output?.is_approval_incident !== true) return []
+  const named = task.output.contracts.flatMap(c => (CHAIN_NAMES[c.chain] && /^0x[0-9a-f]{40}$/i.test(c.address) ? [{ chainId: CHAIN_NAMES[c.chain], address: getAddress(c.address.toLowerCase()) }] : []))
+  return [...new Map(named.map(c => [`${c.chainId}${c.address}`, c])).values()]
+}
+
 export async function prove(task: Task, hashes: Hex[], chains: ChainReader): Promise<Evidence | null> {
-  if (task.output?.is_approval_incident !== true) return null
-  const named = Map.groupBy(task.output.contracts.filter(c => CHAIN_NAMES[c.chain] && /^0x[0-9a-f]{40}$/i.test(c.address)), c => CHAIN_NAMES[c.chain])
+  const named = Map.groupBy(namedContracts(task), c => c.chainId)
   const proofs: Evidence[] = []
   for (const [chainId, contracts] of named) {
-    const proof = await proveOn(chainId, [...new Set(contracts.map(c => getAddress(c.address.toLowerCase())))], hashes, chains)
+    const proof = await proveOn(chainId, contracts.map(c => c.address), hashes, chains)
     if (proof) proofs.push(proof)
   }
   return proofs.sort((a, b) => b.wallets - a.wallets)[0] ?? null

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 
-export type Message = { text: string; buttons?: { text: string; url: string }[][] }
+export type Button = { text: string; url: string } | { text: string; callback_data: string }
+export type Message = { text: string; buttons?: Button[][] }
 
 // The person blocked the bot or deleted the account. Nothing can be sent to this chat any more.
 export class Blocked extends Error {}

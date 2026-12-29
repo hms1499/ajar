@@ -13,7 +13,7 @@ export type Found = ExposureView & { chainId: ChainId }
 export const contractKey = (c: { chainId: number; contract: string }) => `${c.chainId}:${c.contract.toLowerCase()}`
 
 // Collections choose their own names, and Telegram turns "/word" and "@word" into something to press.
-const plain = (text: string) => text.replace(/(?<!\w)[@/]+(?=\w)/g, '')
+export const plain = (text: string) => text.replace(/(?<!\w)[@/]+(?=\w)/g, '')
 const names = (chains: ChainId[]) => new Intl.ListFormat('en').format(chains.map(id => CHAINS[id].name))
 
 // What one contract can take. Different tokens can have the same name, and then share a line.

@@ -55,8 +55,8 @@ Arbitrum   no exposure found
 | Subnet | Role | Status |
 |---|---|---|
 | [blockmachine, SN19](https://blockmachine.io) | Reads approvals and balances on Ethereum, BNB Chain, Base and Arbitrum | **Working** |
-| Desearch, SN22 | Finds the first public reports of a new hack | Trial run, results not shown yet |
-| Harnyx, SN67 | Researches a report and proposes the hacked contract, with sources. An on-chain check or a person confirms it | Trial run, results not shown yet |
+| Desearch, SN22 | Finds the first public reports of a new hack | Trial run, a person approves every result |
+| Harnyx, SN67 | Researches a report and proposes the hacked contract, with sources. An on-chain check or a person confirms it | Trial run, a person approves every result |
 | Hippius, SN75 | Stores the evidence behind each alert | Planned |
 
 One wallet check is about 25,000 on-chain reads, in about 14 requests. On 25 December 2026 we ran 20 checks in a row through the page's API, twice. The median was 3.2 and 2.5 seconds, and the 95th percentile 4.8 and 3.4 seconds.
@@ -111,13 +111,17 @@ To run your own: create a bot with [@BotFather](https://t.me/BotFather), set `DA
 
 ### Hacks we add ourselves
 
-`data/own.json` holds hacks that the public list does not have. An entry needs an on-chain proof: a transaction that took tokens from at least three wallets through an approval to the contract. A person checks it before it goes in; nothing found by AI is added automatically. When the public list gets the same contract, its entry replaces ours. The tokens that were taken go in too, because we only see tokens on our list.
+Some hacks are on our site before the public list has them. An entry needs an on-chain proof: at least three wallets that approved the contract and lost tokens in transactions that somebody else sent. When the public list gets the same contract, its entry replaces ours. The tokens that were taken go in too, because we only see tokens on our list.
+
+When Harnyx names a contract, the app reads the transactions in its sources through Subnet 19 and counts these wallets. The owner gets the result on Telegram, with the numbers, and decides: **nothing goes on the site without a person's approval**. Tried on 16 past hacks and 9 traps, this proves 5 of the hacks and none of the traps. For the others, the owner can send a transaction with `/proof`.
+
+To use this, send `/id` to your bot and set the number as `TELEGRAM_OWNER_ID`. `npm run sync:own` copies approved hacks from the database into `data/own.json`, so that a build has them even when the database is down.
 
 The first one is Velo Protocol, on 29 December 2026. Desearch found the posts, Harnyx named the contracts, and we confirmed three of its four on BNB Chain.
 
 ### Early detection, trial run
 
-`GET` or `POST /api/watch`, with the same header, looks for new reports of approval hacks. Every hour it searches X through Desearch, groups the posts it finds by project, asks Harnyx to research at most three of them a day, and saves everything with its time. **It alerts nobody, and nothing it finds is shown on the site.** We compare its times with the public list first.
+`GET` or `POST /api/watch`, with the same header, looks for new reports of approval hacks. Every hour it searches X through Desearch, groups the posts it finds by project, asks Harnyx to research at most three of them a day, and saves everything with its time. **It alerts nobody but the owner, who decides what is shown on the site.** We compare its times with the public list first.
 
 It needs a PostgreSQL database and three settings: `DATABASE_URL`, `DESEARCH_API_KEY` and `HARNYX_API_KEY`. `npm run db:setup` creates the tables. The endpoint answers before the work is done, and answers 502 when the run before it failed. At 0:00 and 12:00 UTC it answers without an error even then, so that a scheduler does not switch the job off during a long outage.
 
