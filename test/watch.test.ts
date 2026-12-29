@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import type { Db } from '../src/db.ts'
 import type { Post } from '../src/detect/leads.ts'
 import { testDb } from './db.ts'
@@ -31,8 +31,10 @@ async function run() {
   return (await db.query('select * from runs where hour = $1', [hour])).rows[0]
 }
 
+beforeAll(async () => { db = await testDb() })
 beforeEach(async () => {
-  service.db = db = await testDb()
+  service.db = db
+  await db.query('truncate runs, leads, posts restart identity')
   service.later.length = 0
   for (const f of [service.searchPosts, service.startResearch, service.readResearch, service.newestCommit]) f.mockReset()
   answer([])
