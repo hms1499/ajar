@@ -87,6 +87,7 @@ Geist Mono 13px, capitals, 4px corners, 1px border, colour change in 150 ms.
 | Telegram alerts | `checker.tsx` | Under a finished check, only when a bot is set |
 | Hack matrix | `matrix.tsx` | Still (home), reading, done, unknown, open |
 | Hack list | `hack-list.tsx` | Table on wide screens, stacked rows on phones |
+| Service panel | `status/page.tsx` | Working, or a dashed border with the reason. Never red: red is for exposure |
 | Theme toggle | `theme-toggle.tsx` | Follows the system until used |
 
 **The hack matrix is our signature.** One column per hack, one row per chain, oldest on the left. It is drawn from the real list, so it changes when the list does.

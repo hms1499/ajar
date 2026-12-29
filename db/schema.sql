@@ -61,3 +61,12 @@ create table if not exists proposals (
   decision text,                           -- approved, rejected, removed, or skipped when there was nothing to decide
   decided_at timestamptz
 );
+-- How many approvals each source answered. Counts only: no wallet and no address.
+create table if not exists chain_reads (
+  day date not null,
+  chain_id int not null,
+  checks int not null default 0,
+  reads bigint not null default 0,         -- all that were answered
+  backup bigint not null default 0,        -- of these, by PublicNode instead of Subnet 19
+  primary key (day, chain_id)
+);

@@ -4,6 +4,7 @@ import { checkWallet, liveReader } from '../check.ts'
 import type { Dataset } from '../data.ts'
 import { type Db, transaction } from '../db.ts'
 import type { Attempt } from '../hourly.ts'
+import { countReads } from '../status.ts'
 import { toView } from '../view.ts'
 import { alert, cleared, contractKey, type Found, reminder, status } from './messages.ts'
 import { Blocked, send } from './telegram.ts'
@@ -21,8 +22,9 @@ export const remove = (db: Db, chatId: string, wallet: Address) =>
 export const subscribe = (db: Db, chatId: string, wallet: Address) =>
   db.query('insert into subscriptions (chat_id, wallet) values ($1, $2) on conflict do nothing', [chatId, wallet])
 
-async function check(wallet: Address, data: Dataset) {
+async function check(db: Db, wallet: Address, data: Dataset) {
   const views = (await checkWallet(wallet, data, liveReader)).map(r => toView(wallet, r))
+  await countReads(db, views)
   const found: Found[] = views.flatMap(v => v.exposures.map(e => ({ ...e, chainId: v.chainId })))
   return { views, found, complete: views.filter(v => v.state !== 'unknown' && !v.incomplete).map(v => v.chainId) }
 }
@@ -44,7 +46,7 @@ async function note(db: Db, chatId: string, wallet: Address, found: Found[]): Pr
 
 // Answers a person who asked: everything that is open now, in one message.
 export async function tellStatus(db: Db, data: Dataset, chatId: string, wallet: Address, isNew: boolean): Promise<void> {
-  const { views, found } = await check(wallet, data)
+  const { views, found } = await check(db, wallet, data)
   await transaction(db, async () => {
     await note(db, chatId, wallet, found)
     await send(chatId, status(wallet, views, found, isNew))
@@ -54,7 +56,7 @@ export async function tellStatus(db: Db, data: Dataset, chatId: string, wallet: 
 // Tells only what changed. Each message goes out inside the transaction that notes it: if it cannot be sent, the next run tries again,
 // and a second run at the same time waits for the row and then finds nothing left to say.
 async function tellChanges(db: Db, data: Dataset, chatId: string, wallet: Address): Promise<void> {
-  const { found, complete } = await check(wallet, data)
+  const { found, complete } = await check(db, wallet, data)
   const keys = (list: Found[]) => [...new Set(list.map(contractKey))]
   const mine = `chat_id = $1 and wallet = $2 and cleared_at is null and (chain_id || ':' || contract)`
 

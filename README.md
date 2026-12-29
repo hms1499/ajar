@@ -20,6 +20,8 @@ NFT approvals show how common it is. On 25 December 2026 we read every collectio
 
 **On the web:** https://ajar-five.vercel.app
 
+**Are the subnets working right now?** https://ajar-five.vercel.app/status shows whether each one answers, and how often we really called it.
+
 Or run it yourself.
 
 You need Node.js 22.18 or newer. No API keys are needed.

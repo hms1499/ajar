@@ -84,6 +84,14 @@ export function formatDate(date: string): string {
   return `${d.getUTCDate()} ${d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' })} ${d.getUTCFullYear()}`
 }
 
+// For server times, always in UTC: `29 Dec 2026, 04:02 UTC`.
+export const formatTime = (at: string) => `${formatDate(at)}, ${new Date(at).toISOString().slice(11, 16)} UTC`
+
+export function formatDuration(seconds: number): string {
+  const whole = Math.round(seconds)
+  return whole < 60 ? `${whole} s` : `${Math.floor(whole / 60)} min ${whole % 60} s`
+}
+
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumSignificantDigits: 3 })
 
 export const formatStolen = (millions: number | null) => (millions === null ? 'Unknown' : usd.format(millions * 1e6).replace('K', 'k'))
