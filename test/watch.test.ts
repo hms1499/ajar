@@ -10,7 +10,8 @@ vi.mock('../src/detect/harnyx.ts', async original => ({ ...(await original<objec
 vi.mock('../src/list.ts', async original => ({ ...(await original<object>()), newestCommit: service.newestCommit }))
 vi.mock('../src/db.ts', () => ({ withDb: (work: (db: unknown) => unknown) => work(service.db) }))
 vi.mock('next/server', () => ({ after: (work: () => Promise<unknown>) => service.later.push(work) }))
-const { startRun, watch } = await import('../src/detect/watch.ts')
+const { watch } = await import('../src/detect/watch.ts')
+const { finishRun, startRun } = await import('../src/hourly.ts')
 const { GET, POST } = await import('../src/app/api/watch/route.ts')
 
 let db: Db
@@ -30,8 +31,8 @@ const since = () => Object.fromEntries(service.searchPosts.mock.calls.slice(-2).
 const firstRun = async () => hoursAgo((await db.query('select min(hour) as hour from runs')).rows[0].hour)
 async function run() {
   await passed('1 hour')
-  const { hour } = await startRun(db)
-  await watch(db, hour!)
+  const { hour } = await startRun(db, 'runs')
+  await finishRun(db, 'runs', hour!, attempt => watch(db, hour!, attempt))
   return (await db.query('select * from runs where hour = $1', [hour])).rows[0]
 }
 
@@ -54,20 +55,20 @@ afterEach(() => {
 })
 
 test('a second call in the same hour starts nothing', async () => {
-  expect((await startRun(db)).hour).toBeInstanceOf(Date)
-  expect((await startRun(db)).hour).toBeNull()
+  expect((await startRun(db, 'runs')).hour).toBeInstanceOf(Date)
+  expect((await startRun(db, 'runs')).hour).toBeNull()
 })
 
 test('reports a previous run that failed or never finished, and only the previous one', async () => {
-  expect((await startRun(db)).previousFailed).toBeNull()
+  expect((await startRun(db, 'runs')).previousFailed).toBeNull()
   await passed('1 hour')
-  expect((await startRun(db)).previousFailed).toMatch('did not finish')
+  expect((await startRun(db, 'runs')).previousFailed).toMatch('did not finish')
   await db.query(`update runs set finished_at = now(), error = 'x'`)
   await passed('1 hour')
-  expect((await startRun(db)).previousFailed).toBe('x')
+  expect((await startRun(db, 'runs')).previousFailed).toBe('x')
   await db.query('update runs set finished_at = now() where error is null')
   await passed('1 hour')
-  expect((await startRun(db)).previousFailed).toBeNull()
+  expect((await startRun(db, 'runs')).previousFailed).toBeNull()
 })
 
 test('a good run records the list, both searches and its end', async () => {

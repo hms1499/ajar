@@ -1,5 +1,6 @@
 // The hourly run of early detection. It finds posts, groups them into leads, has them researched and saves everything. It alerts nobody.
 import type { Db } from '../db.ts'
+import type { Attempt } from '../hourly.ts'
 import { newestCommit } from '../list.ts'
 import { QUERIES, searchPosts } from './desearch.ts'
 import { isDone, readResearch, startResearch } from './harnyx.ts'
@@ -7,27 +8,8 @@ import { leadKey, type Post } from './leads.ts'
 
 const TASKS_PER_DAY = 3 // each costs $0.10
 
-// Takes this hour for one run. `hour` is null when it is already taken, so a repeated call never pays twice.
-export async function startRun(db: Db): Promise<{ hour: Date | null; previousFailed: string | null }> {
-  const { rows: [run] } = await db.query(`insert into runs (hour) values (date_trunc('hour', now())) on conflict do nothing returning hour`)
-  if (!run) return { hour: null, previousFailed: null }
-  const { rows: [previous] } = await db.query('select finished_at, error from runs where hour < $1 order by hour desc limit 1', [run.hour])
-  const unfinished = previous && !previous.finished_at ? 'The previous run did not finish.' : null
-  return { hour: run.hour, previousFailed: previous?.error ?? unfinished }
-}
-
 // Every part is tried, even when an earlier one failed: one service that is down must not hide what the others know.
-export async function watch(db: Db, hour: Date): Promise<void> {
-  const errors: string[] = []
-  const attempt = async (part: string, work: () => Promise<unknown>) => {
-    try {
-      await work()
-    } catch (error) {
-      console.error(`Watch: ${part} failed.`, error)
-      errors.push(`${part}: ${error instanceof Error ? error.message : error}`)
-    }
-  }
-
+export async function watch(db: Db, hour: Date, attempt: Attempt): Promise<void> {
   const { rows: running } = await db.query(`select id, task_id from leads where task_id is not null and collected_at is null and started_at > now() - interval '2 days' order by id`)
   for (const lead of running) await attempt(`research of lead ${lead.id}`, () => collect(db, lead))
 
@@ -52,8 +34,6 @@ export async function watch(db: Db, hour: Date): Promise<void> {
       await db.query('update leads set task_id = $2, started_at = now() where id = $1', [lead.id, task.id])
     })
   }
-
-  await db.query('update runs set finished_at = now(), error = $2 where hour = $1', [hour, errors.join('\n') || null])
 }
 
 async function collect(db: Db, lead: { id: unknown; task_id: string }) {

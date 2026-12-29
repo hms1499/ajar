@@ -26,3 +26,29 @@ create table if not exists posts (
   query text not null,
   lead_id bigint references leads
 );
+-- Telegram alerts. A row is deleted when the person removes the wallet, sends /delete or blocks the bot.
+create table if not exists alert_runs (
+  hour timestamptz primary key,
+  started_at timestamptz not null default now(),
+  finished_at timestamptz,
+  error text
+);
+create table if not exists subscriptions (
+  chat_id bigint not null,
+  wallet text not null,
+  created_at timestamptz not null default now(),
+  checked_at timestamptz,
+  primary key (chat_id, wallet)
+);
+-- What we told a chat about one wallet and one hacked contract. Not keyed by hack: a hack we list first gets another name on the public list.
+create table if not exists alerts (
+  chat_id bigint not null,
+  wallet text not null,
+  chain_id int not null,
+  contract text not null,
+  last_sent_at timestamptz not null default now(),
+  reminders int not null default 0,
+  cleared_at timestamptz,
+  primary key (chat_id, wallet, chain_id, contract),
+  foreign key (chat_id, wallet) references subscriptions on delete cascade
+);
