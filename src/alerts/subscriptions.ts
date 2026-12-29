@@ -55,7 +55,6 @@ export async function tellStatus(db: Db, data: Dataset, chatId: string, wallet: 
 // and a second run at the same time waits for the row and then finds nothing left to say.
 async function tellChanges(db: Db, data: Dataset, chatId: string, wallet: Address): Promise<void> {
   const { found, complete } = await check(wallet, data)
-  if (!complete.length) throw new Error('No chain could be read completely.')
   const keys = (list: Found[]) => [...new Set(list.map(contractKey))]
   const mine = `chat_id = $1 and wallet = $2 and cleared_at is null and (chain_id || ':' || contract)`
 
@@ -86,6 +85,7 @@ async function tellChanges(db: Db, data: Dataset, chatId: string, wallet: Addres
     )
     if (rows.length) await send(chatId, cleared(wallet, rows.map(r => listed.get(r.key)!)))
   })
+  if (!complete.length) throw new Error('No chain could be read completely.')
 }
 
 // shortcut: one wallet after the other, about 100 in a run. With more, read many wallets in one request, and only for new hacks.

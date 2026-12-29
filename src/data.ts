@@ -31,11 +31,11 @@ export const publicList = incidents as Omit<Dataset, 'tokens' | 'nfts'>
 
 // Adds the hacks we proved ourselves: those in data/own.json, then those the owner approved since. A contract is shown once, in the first entry that has it,
 // so when the public list gets it, its entry is the one we show.
-export function withOwn(list: Dataset, approved: OwnHack[] = []): Dataset {
+export function withOwn(list: Dataset, approved: OwnHack[] = [], hidden: string[] = []): Dataset {
   const shown = [...list.incidents]
   const seen = new Set(shown.flatMap(i => i.contracts.map(key)))
   let { listDate } = list
-  for (const incident of [...(own.incidents as Incident[]), ...approved.map(h => h.incident)]) {
+  for (const incident of [...(own.incidents as Incident[]).filter(i => !hidden.includes(i.slug)), ...approved.map(h => h.incident)]) {
     const contracts = incident.contracts.filter(c => !seen.has(key(c)))
     if (!contracts.length) continue
     for (const c of contracts) seen.add(key(c))

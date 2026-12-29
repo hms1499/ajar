@@ -212,6 +212,17 @@ test('a run that is out of time says how many wallets are left, and the next run
   expect(errors).toEqual([expect.stringMatching('2 wallets')])
 })
 
+test('an exposure that was found is told, also when every chain is incomplete', async () => {
+  await say(W)
+  texts()
+  approve(W, NEW)
+  world.data = withNew
+  const good = world.reader.getMockImplementation()!
+  world.reader.mockImplementation(async (id: number, calls: Call[]) => (await good(id, calls)).map((r: Read, i: number) => (i === 0 ? { status: 'failure' } : r)))
+  expect(await hour(withNew)).toEqual([expect.stringMatching('New Hack')])
+  expect(errors).toEqual([expect.stringMatching('No chain')])
+})
+
 test('a run in which no chain answers is an error', async () => {
   await say(W)
   for (const id of [1, 56, 8453, 42161]) chain.down.add(id)

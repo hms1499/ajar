@@ -14,16 +14,16 @@ vi.mock('../src/live.ts', () => ({
   liveDataset: async () => ({ sourceCommit: '', listDate: '', skipped: [], tokens: [], nfts: [], incidents: [{ slug: 'known', name: 'Known', date: '', description: '', stolen: 1, sources: [], contracts: world.listed.map(address => ({ chainId: 56, address })) }] }),
 }))
 const { propose } = await import('../src/alerts/review.ts')
-const { approvedHacks } = await import('../src/detect/proposal.ts')
+const { ownerDecisions } = await import('../src/detect/proposal.ts')
 const { handle } = await import('../src/alerts/bot.ts')
 
 const at = (n: number) => `0x${String(n).padStart(40, '0')}` as Address
 const tx = `0x${'ab'.repeat(32)}` as Hex
 const OWNER = 7
 const evidence = (o: Partial<Evidence> = {}): Evidence => ({
-  chainId: 56, date: '2026-12-26', wallets: 40, transactions: [tx],
-  contracts: [{ address: at(1), wallets: 40, sensitive: false }, { address: at(2), wallets: 5, sensitive: false }],
-  tokens: [{ address: at(11), symbol: 'FOO', decimals: 0, nft: false, wallets: 40, amount: '2000000' }], ...o,
+  date: '2026-12-26', wallets: 40, transactions: [{ chainId: 56, hash: tx }],
+  contracts: [{ chainId: 56, address: at(1), wallets: 40 }, { chainId: 56, address: at(2), wallets: 5 }],
+  tokens: [{ chainId: 56, address: at(11), symbol: 'FOO', decimals: 0, nft: false, wallets: 40, amount: '2000000' }], ...o,
 })
 const result = (o: object = {}, contracts = [{ chain: 'bnb', address: at(1), source_marker: '' }]) =>
   JSON.stringify({ id: 't', status: 'completed', citations: null, output: { is_approval_incident: true, protocol: 'Foo Swap', contracts, attacker_addresses: [], summary: 'See https://evil.example now, or @evil. Drained.', ...o } })
@@ -37,7 +37,7 @@ beforeEach(async () => {
   await db.query('truncate leads, posts, proposals, subscriptions, alerts restart identity')
   await lead()
   world.prove.mockReset().mockResolvedValue(evidence())
-  world.prices.mockReset().mockResolvedValue(new Map([[at(11), 0.5]]))
+  world.prices.mockReset().mockResolvedValue(new Map([[`56:${at(11)}`, 0.5]]))
   world.refresh.mockReset()
   world.listed = []
   sent = []
@@ -61,9 +61,9 @@ async function lead(text = result()) {
   return Number(l.id)
 }
 const errors: string[] = []
-async function run() {
+async function run(until = Infinity) {
   errors.length = 0
-  await propose(db, async (part, work) => { try { await work() } catch (e) { errors.push(`${part}: ${(e as Error).message}`) } })
+  await propose(db, async (part, work) => { try { await work() } catch (e) { errors.push(`${part}: ${(e as Error).message}`) } }, until)
   return sent.splice(0)
 }
 const buttons = (m: Sent) => (m.reply_markup?.inline_keyboard ?? []).flat().map(b => b.callback_data ?? b.text)
@@ -75,15 +75,16 @@ const say = async (text: string, id = OWNER) => {
   await handle({ message: { chat: { id, type: 'private' }, text } })
   return sent.splice(0)
 }
-const slugs = async () => (await approvedHacks(db)).map(h => h.incident.slug)
+const slugs = async () => (await ownerDecisions(db)).approved.map(h => h.incident.slug)
 
 test('a proven hack goes to the owner once, with its numbers and two decisions', async () => {
   const [message, ...more] = await run()
   expect(more).toEqual([])
   expect(message.chat_id).toBe(String(OWNER))
-  for (const part of ['Foo Swap Hack', 'BNB Chain', '26 Dec 2026', '$1M', `${at(1)}: 40 wallets`, `${at(2)}: 5 wallets`, 'FOO: 40 wallets', 'Drained.']) expect(message.text).toContain(part)
+  for (const part of ['Foo Swap Hack', 'BNB Chain', '26 Dec 2026', '$1M', `${at(1)}, BNB Chain: 40 wallets`, `${at(2)}, BNB Chain: 5 wallets`, 'FOO 0x0000…0011: 2,000,000 from 40 wallets', 'Drained.']) expect(message.text).toContain(part)
   expect(message.text).not.toMatch(/https|evil\.example|@/)
-  expect(buttons(message)).toEqual(['Transaction', 'Post', 'approve:1', 'reject:1'])
+  expect(buttons(message)).toEqual(['Transaction', 'Post', '0x0000…0001', '0x0000…0002', 'approve:1', 'reject:1'])
+  expect(message.text).not.toMatch('No token here')
   expect(await run()).toEqual([])
   expect(await slugs()).toEqual([])
 })
@@ -98,10 +99,10 @@ test('approving puts it on the site, and it can be taken off and put back', asyn
   const [edit, toast] = await press('approve:1')
   expect(edit).toMatchObject({ method: 'editMessageText', message_id: 5, text: expect.stringMatching(/Foo Swap Hack.*On the site/s) })
   expect(buttons(edit)).toEqual(['Open the page', 'remove:1'])
-  expect(edit.reply_markup!.inline_keyboard[0][0].url).toBe('https://ajar-five.vercel.app/incidents/fooswap-2026-12-26')
+  expect(edit.reply_markup!.inline_keyboard[0][0].url).toBe('https://ajar-five.vercel.app/incidents/fooswap-2026-12-26-1')
   expect(toast.method).toBe('answerCallbackQuery')
   expect(world.refresh).toHaveBeenCalledOnce()
-  expect(await slugs()).toEqual(['fooswap-2026-12-26'])
+  expect(await slugs()).toEqual(['fooswap-2026-12-26-1'])
   const [removed] = await press('remove:1')
   expect(removed.text).toMatch('Not on the site')
   expect(buttons(removed)).toEqual(['approve:1'])
@@ -145,7 +146,7 @@ test('without proof the owner is told how to help, and cannot approve', async ()
   expect(message.text).toMatch(/Not proven.*Foo Swap/s)
   expect(message.text).toContain(at(1))
   expect(message.text).toContain('/proof 1 0x')
-  expect(buttons(message)).toEqual(['Contract', 'Post'])
+  expect(buttons(message)).toEqual(['Post', '0x0000…0001'])
   await press('approve:1')
   expect(await slugs()).toEqual([])
 })
@@ -163,12 +164,15 @@ test('a transaction from the owner can prove it later', async () => {
   expect(await slugs()).toHaveLength(1)
 })
 
-test('proof that is asked for again does not take an approved hack off the site', async () => {
+test('while a hack is on the site, new proof has to wait until it is removed', async () => {
   await run()
   await press('approve:1')
-  world.prove.mockResolvedValue(null)
-  await say(`/proof 1 ${tx}`)
+  world.prove.mockClear()
+  expect((await say(`/proof 1 ${tx}`)).map(m => m.text)).toEqual([expect.stringContaining('Remove it first')])
+  expect(world.prove).not.toHaveBeenCalled()
   expect(await slugs()).toHaveLength(1)
+  await press('remove:1')
+  expect(buttons((await say(`/proof 1 ${tx}`))[0])).toContain('approve:1')
 })
 
 test.each([['/proof', OWNER, 'Send it like this'], ['/proof 1 0x12', OWNER, 'Send it like this'], [`/proof 99 ${tx}`, OWNER, 'no lead 99'], [`/proof 1 ${tx}`, 8, 'Send me a wallet address']])('answers %j from %i without reading the chain', async (text, from, reply) => {
@@ -177,14 +181,27 @@ test.each([['/proof', OWNER, 'Send it like this'], ['/proof 1 0x12', OWNER, 'Sen
   expect(world.prove).not.toHaveBeenCalled()
 })
 
-test('a contract that moves tokens for everyone comes with a warning and cannot be approved', async () => {
-  world.prove.mockResolvedValue(evidence({ contracts: [{ address: at(1), wallets: 40, sensitive: true }] }))
+test('a contract that moves tokens for everyone is never proven, and the owner is told', async () => {
+  const router = '0x10ED43C718714eb63d5aA57B78B54704E256024E'
+  const id = await lead(result({}, [{ chain: 'bnb', address: router, source_marker: '' }, { chain: 'bnb', address: at(1), source_marker: '' }]))
+  await db.query('delete from posts where lead_id = 1')
+  await db.query('delete from leads where id = 1')
+  world.prove.mockResolvedValue(evidence({ contracts: [{ chainId: 56, address: at(1), wallets: 40 }] }))
   const [message] = await run()
-  expect(message.text).toMatch('many people')
-  expect(buttons(message)).toEqual(['Transaction', 'Post', 'reject:1'])
-  await press('approve:1')
-  expect(await slugs()).toEqual([])
-  expect(buttons((await press('reject:1'))[0])).toEqual([])
+  expect(world.prove.mock.calls[0][0]).toEqual([{ chainId: 56, address: at(1) }])
+  expect(message.text).toMatch(new RegExp(`Left out:\\n${router}.*many people`))
+  expect(buttons(message)).toContain(`approve:${id}`)
+  await lead(result({}, [{ chain: 'bnb', address: router, source_marker: '' }]))
+  world.prove.mockClear()
+  expect((await run())[0].text).toMatch(/Not proven.*many people/s)
+  expect(world.prove).not.toHaveBeenCalled()
+})
+
+test('warns when no token has a known price, because fake tokens look like that', async () => {
+  world.prices.mockResolvedValue(new Map())
+  const [message] = await run()
+  expect(message.text).toMatch('No token here has a known price')
+  expect(message.text).toMatch('amount unknown')
 })
 
 test('says nothing about what is known, not an approval hack, or without a contract', async () => {
@@ -199,11 +216,30 @@ test('says nothing about what is known, not an approval hack, or without a contr
   expect(await run()).toEqual([])
 })
 
-test('leaves out the contracts that are already listed', async () => {
+test('contracts that are already listed are not proven again, and are named', async () => {
+  await db.query('update leads set result = $1', [result({}, [1, 2, 3].map(n => ({ chain: 'bnb', address: at(n), source_marker: '' })))])
   world.listed = [at(2)]
+  world.prove.mockResolvedValue(evidence({ contracts: [{ chainId: 56, address: at(1), wallets: 40 }] }))
   const [message] = await run()
-  expect(message.text).toContain(at(1))
-  expect(message.text).not.toContain(at(2))
+  expect(world.prove.mock.calls[0][0]).toEqual([{ chainId: 56, address: at(1) }, { chainId: 56, address: at(3) }])
+  expect(message.text).toMatch(new RegExp(`${at(2)}, BNB Chain: already on the list`))
+  expect(message.text).toMatch(new RegExp(`${at(3)}, BNB Chain: fewer than three wallets`))
+})
+
+test('does not start a proof without time to finish it, and says how many wait', async () => {
+  await lead()
+  expect(await run(Date.now() + 60_000)).toEqual([])
+  expect(errors).toEqual([expect.stringMatching('2 leads')])
+  expect(world.prove).not.toHaveBeenCalled()
+  expect(await run()).toHaveLength(2)
+})
+
+test('a very long list of contracts still fits in a message', async () => {
+  const many = Array.from({ length: 68 }, (_, i) => ({ chainId: 56 as const, address: at(i + 100), wallets: 9 }))
+  world.prove.mockResolvedValue(evidence({ contracts: many }))
+  const [message] = await run()
+  expect(message.text.length).toBeLessThan(4096)
+  expect(message.text).toMatch('and 58 more')
 })
 
 test('a chain that refuses, or a message that fails, is tried again by the next run', async () => {
@@ -215,11 +251,6 @@ test('a chain that refuses, or a message that fails, is tried again by the next 
   expect(errors).toHaveLength(1)
   fail = () => null
   expect(await run()).toHaveLength(1)
-})
-
-test('an unknown amount says so', async () => {
-  world.prices.mockResolvedValue(new Map())
-  expect((await run())[0].text).toMatch('amount unknown')
 })
 
 test('/id tells anyone their own number', async () => {

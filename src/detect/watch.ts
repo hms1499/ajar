@@ -11,6 +11,7 @@ const TASKS_PER_DAY = 3 // each costs $0.10
 
 // Every part is tried, even when an earlier one failed: one service that is down must not hide what the others know.
 export async function watch(db: Db, hour: Date, attempt: Attempt): Promise<void> {
+  const start = Date.now() // the server stops a run after 300 seconds
   const { rows: running } = await db.query(`select id, task_id from leads where task_id is not null and collected_at is null and started_at > now() - interval '2 days' order by id`)
   for (const lead of running) await attempt(`research of lead ${lead.id}`, () => collect(db, lead))
 
@@ -37,7 +38,7 @@ export async function watch(db: Db, hour: Date, attempt: Attempt): Promise<void>
   }
 
   // Last, because it can wait for Subnet 19.
-  await propose(db, attempt)
+  await propose(db, attempt, start + 270_000)
 }
 
 async function collect(db: Db, lead: { id: unknown; task_id: string }) {

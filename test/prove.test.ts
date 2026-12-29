@@ -1,7 +1,7 @@
 import { type Address, encodeAbiParameters, encodeEventTopics, getAddress, type Hex, parseAbi } from 'viem'
 import { expect, test, vi } from 'vitest'
 import type { Task } from '../src/detect/harnyx.ts'
-import { type ChainReader, prove, type Receipt, toReceipt, txHashes } from '../src/detect/prove.ts'
+import { type ChainReader, isSensitive, namedContracts, prove as proveNamed, type Receipt, toReceipt, txHashes } from '../src/detect/prove.ts'
 
 const at = (n: number) => getAddress(`0x${n.toString(16).padStart(40, '0')}`)
 const tx = (n: number) => `0x${n.toString(16).padStart(64, '0')}` as Hex
@@ -19,11 +19,12 @@ const task = (contracts = [{ chain: 'bnb', address: HACKED, source_marker: '' }]
   id: 't', status: 'completed', citations: null,
   output: { is_approval_incident: true, protocol: 'FooSwap', contracts, attacker_addresses: [], summary: '', ...o },
 })
-// `now` lists who approves what today, as `owner>spender`.
+const prove = (t: Task, hashes: Hex[], chains: ChainReader) => proveNamed(namedContracts(t), hashes, chains)
+// `now` lists who approves what today, as `owner>spender`. A wallet that never existed approves nothing.
 function chain(receipts: Record<Hex, Partial<Receipt>>, now: string[] | 'all' = 'all'): ChainReader {
   return {
     receipt: vi.fn<ChainReader['receipt']>(async (chainId, hash) => (chainId === 56 && receipts[hash] ? { hash, from: THIEF, time: new Date(Date.UTC(2026, 11, 26, 0, Number(hash))), logs: [], ...receipts[hash] } : null)),
-    approved: vi.fn<ChainReader['approved']>(async (_chainId, pairs) => pairs.map(p => now === 'all' || now.includes(`${p.owner}>${p.spender}`))),
+    approved: vi.fn<ChainReader['approved']>(async (_chainId, pairs) => pairs.map(p => (now === 'all' ? W.includes(p.owner) : now.includes(`${p.owner}>${p.spender}`)))),
     names: async (_chainId, tokens) => tokens.map(t => ({ symbol: t.nft ? 'Apes' : 'FOO', decimals: t.nft ? 0 : 18 })),
   }
 }
@@ -32,15 +33,15 @@ const W = [1, 2, 3, 4].map(n => at(0xe0 + n))
 test('three wallets emptied by somebody else prove a contract', async () => {
   const evidence = await prove(task(), [tx(1), tx(2)], chain({ [tx(1)]: { logs: W.slice(0, 3).map(w => move(w)) }, [tx(2)]: { logs: [] } }))
   expect(evidence).toEqual({
-    chainId: 56, date: '2026-12-26', wallets: 3, transactions: [tx(1)],
-    contracts: [{ address: HACKED, wallets: 3, sensitive: false }],
-    tokens: [{ address: TOKEN, symbol: 'FOO', decimals: 18, nft: false, wallets: 3, amount: '30' }],
+    date: '2026-12-26', wallets: 3, transactions: [{ chainId: 56, hash: tx(1) }],
+    contracts: [{ chainId: 56, address: HACKED, wallets: 3 }],
+    tokens: [{ chainId: 56, address: TOKEN, symbol: 'FOO', decimals: 18, nft: false, wallets: 3, amount: '30' }],
   })
 })
 
 test('one wallet in each of three transactions proves it too, with the date of the first', async () => {
   const evidence = await prove(task(), [tx(3), tx(1), tx(2)], chain({ [tx(1)]: { logs: [move(W[0])] }, [tx(2)]: { logs: [move(W[1])] }, [tx(3)]: { logs: [move(W[2])] } }))
-  expect(evidence).toMatchObject({ wallets: 3, transactions: [tx(1), tx(2), tx(3)] })
+  expect(evidence).toMatchObject({ wallets: 3, transactions: [1, 2, 3].map(n => ({ chainId: 56, hash: tx(n) })) })
 })
 
 test.each([
@@ -95,10 +96,44 @@ test('reads nothing when Harnyx says it is not an approval hack, or names no con
   expect(reader.receipt).not.toHaveBeenCalled()
 })
 
-test('marks a contract that moves tokens for everyone', async () => {
-  const permit2 = '0x000000000022D473030F116dDEE9F6B43aC78BA3'
-  const evidence = await prove(task([{ chain: 'bnb', address: permit2, source_marker: '' }]), [tx(1)], chain({ [tx(1)]: { logs: W.map(w => move(w)) } }))
-  expect(evidence!.contracts).toMatchObject([{ address: permit2, sensitive: true }])
+test('knows contracts that move tokens for everyone, in any letter case', () => {
+  expect(isSensitive('0x000000000022D473030F116dDEE9F6B43aC78BA3')).toBe(true)
+  expect(isSensitive('0x10ed43c718714eb63d5aa57b78b54704e256024e')).toBe(true)
+  expect(isSensitive(HACKED)).toBe(false)
+})
+
+test('a token that says yes to everyone proves nothing, also through its own logs', async () => {
+  const reader = chain({ [tx(1)]: { logs: W.flatMap(w => [move(w), approval(w)]) } })
+  reader.approved = async (_chainId, pairs) => pairs.map(() => true)
+  expect(await prove(task(), [tx(1)], reader)).toBeNull()
+})
+
+test('a token that never answers is left out, and the others still count', async () => {
+  const silent = at(0xc9)
+  const reader = chain({ [tx(1)]: { logs: [...W.map(w => move(w)), ...W.map(w => move(w, 1n, silent))] } })
+  reader.approved = async (_chainId, pairs) => pairs.map(p => (p.token === silent ? null : W.includes(p.owner)))
+  expect((await prove(task(), [tx(1)], reader))!.tokens.map(t => t.address)).toEqual([TOKEN])
+})
+
+test.each([
+  ['some approvals of a token were', (i: number) => i % 2 === 0],
+  ['all approvals were', () => true],
+])('when %s refused, the proof stops instead of counting them as no', async (_label, refused) => {
+  const reader = chain({ [tx(1)]: { logs: W.map(w => move(w)) } })
+  reader.approved = async (_chainId, pairs) => pairs.map((p, i) => (refused(i) ? null : W.includes(p.owner)))
+  await expect(prove(task(), [tx(1)], reader)).rejects.toThrow('could not be read')
+})
+
+test('a hack on two chains is proven on both, and a wallet that is on both counts once', async () => {
+  const both = task([{ chain: 'bnb', address: HACKED, source_marker: '' }, { chain: 'base', address: OTHER, source_marker: '' }])
+  const reader = chain({})
+  reader.receipt = async (chainId, hash) => ((chainId === 56) === (hash === tx(1)) ? { hash, from: THIEF, time: new Date(Date.UTC(2026, 11, chainId === 56 ? 27 : 26)), logs: W.slice(0, 3).map(w => move(w)) } : null)
+  expect(await prove(both, [tx(1), tx(2)], reader)).toMatchObject({
+    date: '2026-12-26', wallets: 3,
+    contracts: [{ chainId: 56, address: HACKED }, { chainId: 8453, address: OTHER }],
+    tokens: [{ chainId: 56 }, { chainId: 8453 }],
+    transactions: [{ chainId: 56, hash: tx(1) }, { chainId: 8453, hash: tx(2) }],
+  })
 })
 
 test('reads the time from the logs, and skips a transaction that failed', () => {
