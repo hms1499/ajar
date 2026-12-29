@@ -5,7 +5,7 @@ import { type Address, createPublicClient, getAddress, type Hex, http, HttpReque
 import { CHAINS } from '../src/chains.ts'
 import { liveReader, randomWallet, type Read } from '../src/check.ts'
 import { loadDataset, type NftApproval } from '../src/data.ts'
-import { shortAddress } from '../src/report.ts'
+import { cleanName } from '../src/names.ts'
 
 export type Grant = { contract: Address; collection: Address; wallet: Address }
 type Collection = { contract: Address; address: Address }
@@ -17,7 +17,6 @@ const WINDOW = 10_000 // the most this RPC allows
 const SMALLEST_WINDOW = 100
 const WORKERS = 4
 const PER_CONTRACT = 3_000 // on 25 December 2026 this covered 93% of approvals; 500 covered 79%
-const MAX_NAME = 40
 const CACHE = new URL('../.cache/nft-grants.jsonl', import.meta.url)
 
 const sleep = (ms: number) => new Promise(done => setTimeout(done, ms))
@@ -30,14 +29,6 @@ export function pickCollections(grants: Grant[], limit: number): Collection[] {
       .slice(0, limit)
       .map(({ address }) => ({ contract, address })),
   )
-}
-
-// The collection chooses its own name, so it is untrusted text shown next to a "Revoke" button.
-export function cleanName(name: string, address: Address): string {
-  const plain = name.normalize('NFKC').replaceAll('。', '.').replace(/\s/g, ' ').replace(/\p{C}/gu, '').replace(/ +/g, ' ').trim()
-  if (!plain || /:\/\/|[\p{L}\p{N}]\.\p{L}{2,}/u.test(plain)) return shortAddress(address)
-  const letters = [...plain]
-  return letters.length > MAX_NAME ? `${letters.slice(0, MAX_NAME - 1).join('')}…` : plain
 }
 
 // `probes` asks each collection about a wallet that never approved anything. A yes means it says yes to everyone.

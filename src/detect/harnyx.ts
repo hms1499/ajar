@@ -7,6 +7,7 @@ export type Task = {
   status: string
   output: { is_approval_incident: boolean; protocol: string; contracts: Contract[]; attacker_addresses: string[]; summary: string } | null
   citations: ({ url: string; excerpts: string[] } | null)[] | null
+  note?: string | null
 }
 
 // The prompt and the schema are the ones that were tested.

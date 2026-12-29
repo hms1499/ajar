@@ -1,6 +1,7 @@
 import { type Address, type Hex, HttpRequestError, pad, TimeoutError } from 'viem'
 import { expect, test, vi } from 'vitest'
-import { cleanName, type Grant, pickCollections, readRange, retryDelay, toGrants, workingCollections } from '../scripts/sync-nfts.ts'
+import { type Grant, pickCollections, readRange, retryDelay, toGrants, workingCollections } from '../scripts/sync-nfts.ts'
+import { cleanName } from '../src/names.ts'
 
 const address = (n: number): Address => `0x${String(n).padStart(40, '0')}`
 const POD: Address = '0x6F5587E191C8b222F634C78111F97c4851663ba4'
