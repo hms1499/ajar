@@ -1,12 +1,12 @@
 import { revalidateTag } from 'next/cache'
 import { fetchLive, HACK_LIST, liveDataset, withoutNftScan } from '../../../live.ts'
+import { isScheduler } from '../../../scheduler.ts'
 
 export const maxDuration = 30
 
 // Called every hour by a scheduler, which sends an e-mail when the answer is an error.
 export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET
-  if (!secret || request.headers.get('authorization') !== `Bearer ${secret}`) return Response.json({ error: 'Not allowed.' }, { status: 401 })
+  if (!isScheduler(request)) return Response.json({ error: 'Not allowed.' }, { status: 401 })
   try {
     const current = await liveDataset()
     const newest = await fetchLive()

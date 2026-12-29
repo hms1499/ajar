@@ -4,7 +4,7 @@
 
 *Ajar* means a door left slightly open. An old token approval is one: you let a contract in, and never closed the door. (This project was called StillExposed until 25 December 2026.)
 
-> **Early stage.** Started on 24 December 2026. The wallet check works, on a web page and in the terminal. Alerts and early detection are designed but not built yet.
+> **Early stage.** Started on 24 December 2026. The wallet check works, on a web page and in the terminal. Early detection runs silently while we measure it, and alerts nobody. Alerts are designed but not built yet.
 
 ## The problem
 
@@ -55,8 +55,8 @@ Arbitrum   no exposure found
 | Subnet | Role | Status |
 |---|---|---|
 | [blockmachine, SN19](https://blockmachine.io) | Reads approvals and balances on Ethereum, BNB Chain, Base and Arbitrum | **Working** |
-| Desearch, SN22 | Finds the first public reports of a new hack | Tested, not in the app yet |
-| Harnyx, SN67 | Researches a report and proposes the hacked contract, with sources. An on-chain check or a person confirms it | Tested, not in the app yet |
+| Desearch, SN22 | Finds the first public reports of a new hack | Trial run, results not shown yet |
+| Harnyx, SN67 | Researches a report and proposes the hacked contract, with sources. An on-chain check or a person confirms it | Trial run, results not shown yet |
 | Hippius, SN75 | Stores the evidence behind each alert | Planned |
 
 One wallet check is about 25,000 on-chain reads, in about 14 requests. On 25 December 2026 we ran 20 checks in a row through the page's API, twice. The median was 3.2 and 2.5 seconds, and the 95th percentile 4.8 and 3.4 seconds.
@@ -100,6 +100,12 @@ npm run sync:nfts   # rebuild the NFT list from Ethereum's history, about 20 min
 The website reads the public list while it runs, so a new hack appears without a deploy. `GET` or `POST /api/refresh` with the header `Authorization: Bearer <CRON_SECRET>` does this now; a scheduler such as [cron-job.org](https://cron-job.org) should call it every hour. Set `CRON_SECRET` to a long random text on the server. Without it the endpoint refuses every call, and visits refresh the list instead, at most once an hour.
 
 If the source is down, has an entry we cannot read, or lost a hack we know, the endpoint answers 502 and the site keeps the list it has.
+
+### Early detection, trial run
+
+`GET` or `POST /api/watch`, with the same header, looks for new reports of approval hacks. Every hour it searches X through Desearch, groups the posts it finds by project, asks Harnyx to research at most three of them a day, and saves everything with its time. **It alerts nobody, and nothing it finds is shown on the site.** We compare its times with the public list first.
+
+It needs a PostgreSQL database and three settings: `DATABASE_URL`, `DESEARCH_API_KEY` and `HARNYX_API_KEY`. `npm run db:setup` creates the tables. The endpoint answers before the work is done, and answers 502 when the run before it failed.
 
 ## Data and licence
 

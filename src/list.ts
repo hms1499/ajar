@@ -57,13 +57,17 @@ function readEntry(slug: string, raw: RawExploit): { slug: string; raw: RawExplo
   return { slug, raw }
 }
 
-// A hack in `mustHave` that is gone from the source means the source is broken, or a person has to look.
-export async function fetchList(mustHave: string[] = []): Promise<HackList> {
+export async function newestCommit(): Promise<{ sourceCommit: string; listDate: string }> {
   // The GitHub API also gives the newest commit, but allows 60 calls an hour per IP address, and hosts share addresses.
   const feed = await (await get(`https://github.com/${REPO}/commits/main.atom`)).text()
   const [, sourceCommit, listDate] = feed.match(/Commit\/([0-9a-f]{40})<[\s\S]*?<updated>(\d{4}-\d\d-\d\d)T/) ?? []
   if (!sourceCommit) throw new Error('The newest commit of the hack list could not be read.')
+  return { sourceCommit, listDate }
+}
 
+// A hack in `mustHave` that is gone from the source means the source is broken, or a person has to look.
+export async function fetchList(mustHave: string[] = []): Promise<HackList> {
+  const { sourceCommit, listDate } = await newestCommit()
   const root = `https://raw.githubusercontent.com/${REPO}/${sourceCommit}`
   const slugs: string[] = await (await get(`${root}/index.json`)).json()
   if (!Array.isArray(slugs) || !slugs.every(s => isText(s) && /^[a-z0-9-]+$/.test(s))) throw new Error('The index of the hack list has an unexpected shape.')
