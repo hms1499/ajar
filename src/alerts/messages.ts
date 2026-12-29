@@ -16,22 +16,35 @@ export const contractKey = (c: { chainId: number; contract: string }) => `${c.ch
 const plain = (text: string) => text.replace(/(?<!\w)[@/]+(?=\w)/g, '')
 const names = (chains: ChainId[]) => new Intl.ListFormat('en').format(chains.map(id => CHAINS[id].name))
 
+// What one contract can take. Different tokens can have the same name, and then share a line.
+function takes(tokens: Found[]): string {
+  const lines = [...Map.groupBy(tokens, t => `${t.amount} ${t.holding}`).values()].map(same =>
+    plain(`- ${same[0].amount}${same.length > 1 ? ` (${same.length} different tokens)` : ''}${same[0].empty ? '' : `. ${same[0].holding}`}`),
+  )
+  return [
+    `Contract ${tokens[0].contract} can take:`,
+    ...lines.slice(0, TOKENS),
+    ...(lines.length > TOKENS ? [`- and ${lines.length - TOKENS} more`] : []),
+    ...(tokens.every(t => t.empty) ? ['You hold none of these now, but any you receive later are at risk.'] : []),
+  ].join('\n')
+}
+
 function describe(found: Found[]): Required<Message> {
   const contracts = [...Map.groupBy(heldFirst(found), contractKey).values()]
-  const shown = contracts.slice(0, CONTRACTS)
-  const parts = shown.map(tokens => {
-    const [{ name, date, chainId, contract }] = tokens
-    return [
-      `${plain(name)}, ${formatDate(date)}, ${CHAINS[chainId].name}`,
-      `Contract ${contract} can take:`,
-      ...tokens.slice(0, TOKENS).map(t => plain(`- ${t.amount}. ${t.holding}`)),
-      ...(tokens.length > TOKENS ? [`- and ${tokens.length - TOKENS} more`] : []),
-    ].join('\n')
+  const hacks = [...Map.groupBy(contracts.slice(0, CONTRACTS), ([e]) => `${e.slug} ${e.chainId}`).values()]
+  const parts = hacks.map(hack => {
+    const [[{ name, date, chainId }]] = hack
+    return [`${plain(name)}, ${formatDate(date)}, ${CHAINS[chainId].name}`, ...hack.map(takes)].join('\n\n')
   })
   if (contracts.length > CONTRACTS) parts.push(`And ${contracts.length - CONTRACTS} more contracts. Check the wallet on ${SITE} to see all of them.`)
   return {
     text: `${parts.join('\n\n')}\n\nRevoke opens Revoke.cash. You connect your wallet there and pay a small network fee.`,
-    buttons: shown.map(([e]) => [{ text: `Revoke ${shortAddress(e.contract)}`, url: e.revokeUrl }, { text: 'Evidence', url: `${SITE}/incidents/${e.slug}` }]),
+    buttons: hacks.flatMap(hack =>
+      hack.map(([e], i) => [
+        { text: `Revoke ${shortAddress(e.contract)}`, url: e.revokeUrl },
+        ...(i ? [] : [{ text: 'Evidence', url: `${SITE}/incidents/${e.slug}` }]),
+      ]),
+    ),
   }
 }
 

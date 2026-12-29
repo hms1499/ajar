@@ -130,7 +130,7 @@ test('reminds after 24 and 72 hours, and never a third time', async () => {
 test('does not remind while the wallet holds none of the token, and does once it holds some', async () => {
   approve(W, OLD)
   await say(W)
-  expect(texts()[0]).toMatch('You hold 0 T56 now')
+  expect(texts()[0]).toMatch('You hold none of these now, but any you receive later are at risk.')
   await later(1000)
   expect(await hour()).toEqual([])
   chain.holds.add(W)
@@ -307,6 +307,27 @@ test('names from the chain cannot become commands or mentions, and long lists ar
   expect(text).toMatch('Art / Blocks')
   expect(text).toMatch('and 2 more')
   expect(text.length).toBeLessThan(4096)
+})
+
+test('one hack with several contracts and tokens of the same name reads as one hack', async () => {
+  const two = { chainId: 56 as const, address: address(9) }
+  const lp = (n: number) => ({ chainId: 56 as const, address: address(200 + n), symbol: 'LP', decimals: 1 })
+  world.data = { ...base, incidents: [hack('old', 'Old Hack', OLD, two)], tokens: [...base.tokens, lp(1), lp(2)] }
+  approve(W, OLD)
+  approve(W, two)
+  await say(W)
+  const [{ text, reply_markup }] = sent
+  expect(text.match(/Old Hack/g)).toHaveLength(1)
+  expect(text.match(/can take:/g)).toHaveLength(2)
+  expect(text.match(/- up to 0\.1 LP \(2 different tokens\)$/gm)).toHaveLength(2)
+  expect(reply_markup!.inline_keyboard.map(row => row.map(b => b.text.split(' ')[0]))).toEqual([['Revoke', 'Evidence'], ['Revoke']])
+})
+
+test('says how much the wallet holds of what can be taken', async () => {
+  approve(W, OLD)
+  chain.holds.add(W)
+  await say(W)
+  expect(texts()[0]).toMatch('- up to 1 T56. You hold 1 T56 now.')
 })
 
 const update = (secret: string | null, body = JSON.stringify({ message: { chat: { id: 7, type: 'private' }, text: W } })) =>
