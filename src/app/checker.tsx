@@ -2,7 +2,7 @@
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 import type { Address } from 'viem'
 import { CHAIN_IDS, CHAINS, type ChainId } from '../chains.ts'
-import { type ChainView, type ExposureView, formatDate, formatStolen, heldFirst, readSummary, summarize } from '../view.ts'
+import { type ChainView, type ExposureView, formatDate, heldFirst, readSummary, stolenText, summarize } from '../view.ts'
 import { INVALID_WALLET, parseWallet } from '../wallet.ts'
 import { Arrow, External } from './icons.tsx'
 import { ChainLogo, TokenLogo } from './logos.tsx'
@@ -216,7 +216,7 @@ function HackPanel({ found }: { found: Found[] }) {
       <div className="overflow-hidden rounded-lg border border-hot">
         <div className="bg-hot-tint px-5 py-4 sm:px-6">
           <h2 className="text-heading">{name}</h2>
-          <p className="text-soft">Hacked {formatDate(date)}, {formatStolen(stolen)} stolen</p>
+          <p className="text-soft">Hacked {formatDate(date)}, {stolenText(stolen)}</p>
         </div>
         <div aria-hidden="true" className={`hidden border-b border-line bg-surface px-6 py-2.5 ${columns} ${label}`}>
           <span>Token or NFT</span><span>Can be taken</span><span>You hold now</span><span>Contract</span>

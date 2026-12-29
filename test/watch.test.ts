@@ -39,7 +39,7 @@ async function run() {
 beforeAll(async () => { db = await testDb() })
 beforeEach(async () => {
   service.db = db
-  await db.query('truncate runs, leads, posts restart identity')
+  await db.query('truncate runs, leads, posts, proposals restart identity')
   service.later.length = 0
   for (const f of [service.searchPosts, service.startResearch, service.readResearch, service.newestCommit]) f.mockReset()
   answer([])

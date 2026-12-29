@@ -52,3 +52,12 @@ create table if not exists alerts (
   primary key (chat_id, wallet, chain_id, contract),
   foreign key (chat_id, wallet) references subscriptions on delete cascade
 );
+-- What the app found about a lead, and what the owner decided. Only approved hacks are on the site.
+create table if not exists proposals (
+  lead_id bigint primary key references leads,
+  evidence jsonb,
+  hack jsonb,                              -- the entry for the site, null when nothing was proven
+  created_at timestamptz not null default now(),
+  decision text,                           -- approved, rejected, removed, or skipped when there was nothing to decide
+  decided_at timestamptz
+);

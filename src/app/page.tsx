@@ -18,7 +18,7 @@ export default async function Page() {
   const tooLarge = skipped.length ? `, and hacks with more than 500 contracts (${skipped.join(', ')})` : ''
   const stats = [
     [hacks.length, 'Known hacks'],
-    [formatStolen(hacks.reduce((sum, h) => sum + h.stolen, 0)), 'Stolen in them'],
+    [formatStolen(hacks.reduce((sum, h) => sum + (h.stolen ?? 0), 0)), 'Stolen in them'],
     [hacks.reduce((sum, h) => sum + h.contracts, 0), 'Hacked contracts'],
     [formatDate(listDate), 'List updated'],
   ]

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { CHAIN_IDS, CHAINS } from '../../../chains.ts'
 import { liveDataset } from '../../../live.ts'
-import { formatDate, formatStolen } from '../../../view.ts'
+import { formatDate, stolenText } from '../../../view.ts'
 import { Arrow } from '../../icons.tsx'
 import { ChainLogo } from '../../logos.tsx'
 import { button, link, mono, page } from '../../styles.ts'
@@ -34,7 +34,7 @@ export default async function Page(props: Props) {
     <main className={`${page} flex flex-col gap-9 py-9 sm:py-12`}>
       <div className="flex flex-col gap-2">
         <h1 className="text-title">{incident.name}</h1>
-        <p className="text-soft">Hacked {formatDate(incident.date)}, {formatStolen(incident.stolen)} stolen</p>
+        <p className="text-soft">Hacked {formatDate(incident.date)}, {stolenText(incident.stolen)}</p>
       </div>
       <div className="flex flex-wrap items-start gap-x-14 gap-y-10">
         <div className="flex min-w-0 flex-[999_1_min(520px,100%)] flex-col items-start gap-8">

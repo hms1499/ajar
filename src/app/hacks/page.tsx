@@ -17,7 +17,7 @@ export default async function Page() {
         <div className="flex max-w-[62ch] flex-col gap-3">
           <h1 className="text-title">{hacks.length} hacks that used old approvals</h1>
           <p className="text-soft">
-            Together they took about {formatStolen(hacks.reduce((sum, h) => sum + h.stolen, 0))}. Any wallet that approved one of these contracts may still lose tokens until it revokes.
+            Together they took about {formatStolen(hacks.reduce((sum, h) => sum + (h.stolen ?? 0), 0))}. Any wallet that approved one of these contracts may still lose tokens until it revokes.
             {skipped.length > 0 && ` Not listed: ${skipped.join(', ')}, which has more than 500 contracts.`}
           </p>
         </div>

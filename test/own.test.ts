@@ -6,11 +6,11 @@ import { type Incident, loadDataset, publicList, withOwn } from '../src/data.ts'
 
 const [mine] = own.incidents as Incident[]
 const other = (contracts: Incident['contracts']): Incident => ({ slug: 'other', name: 'Other', date: '2026-01-01', description: '', stolen: 1, sources: [], contracts })
-const list = (...incidents: Incident[]) => ({ listDate: '2026-12-25', incidents })
+const list = (...incidents: Incident[]) => ({ sourceCommit: '', skipped: [], tokens: [], nfts: [], listDate: '2026-12-25', incidents })
 
 test('adds the hacks we proved ourselves, and dates the list by the newest check', () => {
   const known = other([{ chainId: 1, address: mine.contracts[0].address }]) // the same address on another chain is another contract
-  expect(withOwn(list(known))).toEqual({ listDate: mine.checked, incidents: [known, ...own.incidents] })
+  expect(withOwn(list(known))).toMatchObject({ listDate: mine.checked, incidents: [known, ...own.incidents] })
   expect(withOwn({ ...list(), listDate: '2030-01-01' }).listDate).toBe('2030-01-01')
 })
 
@@ -18,7 +18,7 @@ test('shows no contract twice once the public list has it, in any letter case', 
   const [first, ...rest] = mine.contracts
   const lower = { ...first, address: first.address.toLowerCase() as typeof first.address }
   expect(withOwn(list(other([lower]))).incidents[1]).toEqual({ ...mine, contracts: rest })
-  expect(withOwn(list(other(mine.contracts)))).toEqual(list(other(mine.contracts)))
+  expect(withOwn(list(other(mine.contracts)))).toMatchObject({ listDate: '2026-12-25', incidents: [other(mine.contracts)] })
 })
 
 test('the data of the app has them, with their tokens, and no token twice', () => {

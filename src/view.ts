@@ -7,7 +7,7 @@ export type ExposureView = {
   name: string
   date: string
   description: string
-  stolen: number
+  stolen: number | null
   contract: Address
   asset: Address // the token, or the NFT collection
   symbol: string
@@ -86,7 +86,8 @@ export function formatDate(date: string): string {
 
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumSignificantDigits: 3 })
 
-export const formatStolen = (millions: number) => usd.format(millions * 1e6).replace('K', 'k')
+export const formatStolen = (millions: number | null) => (millions === null ? 'Unknown' : usd.format(millions * 1e6).replace('K', 'k'))
+export const stolenText = (millions: number | null) => (millions === null ? 'amount unknown' : `${formatStolen(millions)} stolen`)
 
 const count = (n: number) => n.toLocaleString('en-US')
 

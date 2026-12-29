@@ -18,6 +18,7 @@
     "telegram:setup": "node --env-file=.env scripts/telegram-setup.ts",
     "sync": "node scripts/sync-data.ts",
     "sync:nfts": "node scripts/sync-nfts.ts",
+    "sync:own": "node --env-file=.env scripts/sync-own.ts",
     "test": "vitest run",
     "typecheck": "tsc"
   },
