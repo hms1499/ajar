@@ -1,0 +1,71 @@
+// Answers what people write to the bot.
+import { CHAIN_IDS } from '../chains.ts'
+import { type Db, withDb } from '../db.ts'
+import { liveDataset } from '../live.ts'
+import { allow } from '../rate-limit.ts'
+import { shortAddress } from '../report.ts'
+import { INVALID_WALLET, parseWallet } from '../wallet.ts'
+import { list, removeCommand, welcome } from './messages.ts'
+import { erase, MAX_WALLETS, remove, subscribe, tellStatus, wallets } from './subscriptions.ts'
+import { Blocked, callTelegram, type Message, send } from './telegram.ts'
+
+type Chat = { id: number; type: string }
+type Update = { message?: { chat: Chat; text?: unknown }; my_chat_member?: { chat: Chat; new_chat_member: { status: string } } } | null
+
+export async function handle(update: Update): Promise<void> {
+  const member = update?.my_chat_member
+  if (member?.new_chat_member.status === 'kicked') await withDb(db => erase(db, String(member.chat.id)))
+  const message = update?.message
+  // In a group, everyone would see whose wallet it is.
+  if (message?.chat.type !== 'private' || typeof message.text !== 'string') return
+  const chatId = String(message.chat.id)
+  const text = message.text.trim()
+  await withDb(async db => {
+    try {
+      const reply = await answer(db, chatId, text)
+      if (reply) await send(chatId, reply)
+    } catch (error) {
+      if (error instanceof Blocked) return void (await erase(db, chatId))
+      console.error('A Telegram message could not be answered.', error)
+      await send(chatId, { text: 'Something went wrong. Please try again in a minute.' }).catch(() => {})
+    }
+  })
+}
+
+async function answer(db: Db, chatId: string, text: string): Promise<Message | undefined> {
+  const [command, argument] = text.split(/\s+/)
+  const mine = await wallets(db, chatId)
+  const overview = mine.length ? list(mine, MAX_WALLETS) : welcome
+
+  if (command === '/delete') {
+    await erase(db, chatId)
+    return { text: 'Everything about you is erased. I will not write again, unless you send me a wallet.' }
+  }
+  if (command.startsWith('/remove_')) {
+    const wallet = mine.find(w => removeCommand(w) === command)
+    if (!wallet) return { text: 'You do not watch this wallet.' }
+    await remove(db, chatId, wallet)
+    return { text: `Removed. I no longer watch ${shortAddress(wallet)}.` }
+  }
+  if (command === '/check' && mine.length) {
+    for (const wallet of mine) if (!(await tell(db, chatId, wallet, false))) return TOO_MANY
+    return
+  }
+  if (command.startsWith('/') && !(command === '/start' && argument)) return overview
+
+  const wallet = parseWallet(command === '/start' ? argument : text)
+  if (!wallet) return { text: INVALID_WALLET }
+  if (!mine.includes(wallet) && mine.length >= MAX_WALLETS) return { text: `You can watch at most ${MAX_WALLETS} wallets. /list shows them, with a command to remove one.` }
+  await subscribe(db, chatId, wallet)
+  return (await tell(db, chatId, wallet, true)) ? undefined : TOO_MANY
+}
+
+const TOO_MANY: Message = { text: 'Too many checks. Try again in a minute.' }
+
+async function tell(db: Db, chatId: string, wallet: Parameters<typeof tellStatus>[3], isNew: boolean): Promise<boolean> {
+  // One wallet is four requests, as on the web page.
+  if (!CHAIN_IDS.every(() => allow(`telegram:${chatId}`))) return false
+  await callTelegram('sendChatAction', { chat_id: chatId, action: 'typing' })
+  await tellStatus(db, await liveDataset(), chatId, wallet, isNew)
+  return true
+}

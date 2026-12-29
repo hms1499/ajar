@@ -1,5 +1,5 @@
 // The hourly run of early detection. It finds posts, groups them into leads, has them researched and saves everything. It alerts nobody.
-import type { Db } from '../db.ts'
+import { type Db, transaction } from '../db.ts'
 import type { Attempt } from '../hourly.ts'
 import { newestCommit } from '../list.ts'
 import { QUERIES, searchPosts } from './desearch.ts'
@@ -50,16 +50,11 @@ async function search(db: Db, hour: Date, name: keyof typeof QUERIES) {
   )
   const { posts, ...figures } = await searchPosts(name, since.toISOString())
   // All or nothing: a post that is saved without its lead would never become one.
-  await db.query('begin')
-  try {
+  await transaction(db, async () => {
     let added = 0
     for (const post of posts.toSorted((a, b) => a.postedAt.localeCompare(b.postedAt))) if (await save(db, name, post)) added++
     await db.query('update runs set searches = searches || $2::jsonb where hour = $1', [hour, JSON.stringify([{ name, since, posts: posts.length, new: added, ...figures }])])
-    await db.query('commit')
-  } catch (error) {
-    await db.query('rollback')
-    throw error
-  }
+  })
   if (figures.error) throw new Error(figures.error)
 }
 
