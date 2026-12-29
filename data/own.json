@@ -1,0 +1,77 @@
+{
+ "incidents": [
+  {
+   "slug": "velo-farm-bridge",
+   "name": "Velo Protocol Hack",
+   "date": "2026-12-26",
+   "checked": "2026-12-29",
+   "stolen": 0.304,
+   "description": "On 26 December 2026, old approvals to Velo Protocol's farm and bridge contracts on BNB Chain were used to move tokens without their owners' permission. Within 10 seconds, three transactions took about 220 million VELO from 730 wallets, and other tokens too. Wallets also lost USDV through a third contract. When we checked on 29 December, 580 of the 730 wallets still approved the farm or the bridge. Anyone who ever used one of these contracts should revoke, even after unstaking. The amount stolen counts VELO only.",
+   "sources": [
+    "https://bscscan.com/tx/0x589fda8cabb5c29efaab5f093504c555389a88be61bb48c293a7979c551d2247",
+    "https://bscscan.com/tx/0x17c3c11a1cd7f9c0aa57fdc280cdb51017349ed3fb2e53ce95fb6471ad542a81",
+    "https://bscscan.com/tx/0x8d11a8bdf9e4e7e99e49715a276c0976f6ebda99f7f00028f76521ae74b49059",
+    "https://x.com/veloprotocol/status/2137503829646008428",
+    "https://unchainedcrypto.com/crypto-payments-project-velo-says-220-million-of-its-tokens-were-taken-from-users-wallets"
+   ],
+   "contracts": [
+    {
+     "chainId": 56,
+     "address": "0xDD3e2da1d017A564b8225bc8e92f2970cfa61945"
+    },
+    {
+     "chainId": 56,
+     "address": "0x806CbA93055b4270FCb791f92a55696ee2Be3E85"
+    },
+    {
+     "chainId": 56,
+     "address": "0x5EA8002320c23dF260d1eba7DcD518c93A4E6AeC"
+    }
+   ]
+  }
+ ],
+ "tokens": [
+  {
+   "chainId": 56,
+   "address": "0xf486ad071f3bEE968384D2E39e2D8aF0fCf6fd46",
+   "symbol": "VELO",
+   "decimals": 18
+  },
+  {
+   "chainId": 56,
+   "address": "0x45204392806768e62211736D2AbFaa41E59f1113",
+   "symbol": "USDV",
+   "decimals": 18
+  },
+  {
+   "chainId": 56,
+   "address": "0x6DEEE602E2CCb71e69DC2764efBD5bF9314effdE",
+   "symbol": "EF-AMM-LP",
+   "decimals": 18
+  },
+  {
+   "chainId": 56,
+   "address": "0x71B33c74bd2a630B63aF9A235740aA54FE51a10b",
+   "symbol": "EF-AMM-LP",
+   "decimals": 18
+  },
+  {
+   "chainId": 56,
+   "address": "0x8d5B39B8EBAC7f3404AF73688f352b05C835cEEA",
+   "symbol": "EF-DMM-LP",
+   "decimals": 18
+  },
+  {
+   "chainId": 56,
+   "address": "0x526357Ef8304Ce6cd46689aa0f9abf642A40B802",
+   "symbol": "EF-AMM-LP",
+   "decimals": 18
+  },
+  {
+   "chainId": 56,
+   "address": "0x5930a391D1ca11369AFde6eA4D80448106Cb4A5C",
+   "symbol": "EF-AMM-LP",
+   "decimals": 18
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { loadDataset } from '../src/data.ts'
+import { loadDataset, publicList } from '../src/data.ts'
 import type { HackList } from '../src/list.ts'
 import { exploit, github } from './source.ts'
 
@@ -13,7 +13,7 @@ const { liveDataset, withoutNftScan } = await import('../src/live.ts')
 const { GET, POST } = await import('../src/app/api/refresh/route.ts')
 
 const bundled = loadDataset()
-const OLD: HackList = { sourceCommit: 'old', listDate: '2026-12-25', incidents: bundled.incidents, skipped: bundled.skipped }
+const OLD: HackList = { sourceCommit: 'old', listDate: '2026-12-25', incidents: publicList.incidents, skipped: publicList.skipped }
 const known = Object.fromEntries([...OLD.incidents.map(i => i.slug), ...OLD.skipped].map(slug => [slug, exploit()]))
 const refresh = (authorization?: string) => GET(new Request('http://localhost/api/refresh', { headers: authorization ? { authorization } : {} }))
 
@@ -75,6 +75,13 @@ test.each([
 test('the site uses the stored list, with the tokens and NFT collections of this build', async () => {
   cache.stored = { ...OLD, listDate: '2027-01-01' }
   expect(await liveDataset()).toEqual({ ...bundled, sourceCommit: 'old', listDate: '2027-01-01' })
+})
+
+test('hacks we proved ourselves are on the site, and the public list is not expected to have them', async () => {
+  const own = bundled.incidents.filter(i => i.checked)
+  expect(own.length).toBeGreaterThan(0)
+  expect((await liveDataset()).incidents).toEqual(expect.arrayContaining(own))
+  expect((await refresh('Bearer s3cret')).status).toBe(200)
 })
 
 test('the site falls back to the list of this build when nothing is stored and the source is down', async () => {

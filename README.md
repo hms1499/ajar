@@ -68,7 +68,7 @@ Without a key, SN19 allows 60 requests a minute, which is about 4 wallets. Beyon
 - NFT approvals on BNB Chain, Base and Arbitrum
 - Less common NFT collections, beyond the 3,000 most approved to each hacked contract
 - Approvals of one single NFT, and Permit2 approvals
-- Tokens outside a list of up to 50 common ones per chain
+- Tokens outside a list of up to 50 common ones per chain, and the tokens taken in the hacks we added ourselves
 - One incident with more than 6,000 contracts (`arcadia-finance`)
 - Chains other than Ethereum, BNB Chain, Base and Arbitrum
 - NFT approvals to a hack added since our last NFT scan. The page names these hacks
@@ -100,6 +100,12 @@ npm run sync:nfts   # rebuild the NFT list from Ethereum's history, about 20 min
 The website reads the public list while it runs, so a new hack appears without a deploy. `GET` or `POST /api/refresh` with the header `Authorization: Bearer <CRON_SECRET>` does this now; a scheduler such as [cron-job.org](https://cron-job.org) should call it every hour. Set `CRON_SECRET` to a long random text on the server. Without it the endpoint refuses every call, and visits refresh the list instead, at most once an hour.
 
 If the source is down, has an entry we cannot read, or lost a hack we know, the endpoint answers 502 and the site keeps the list it has.
+
+### Hacks we add ourselves
+
+`data/own.json` holds hacks that the public list does not have. An entry needs an on-chain proof: a transaction that took tokens from at least three wallets through an approval to the contract. A person checks it before it goes in; nothing found by AI is added automatically. When the public list gets the same contract, its entry replaces ours. The tokens that were taken go in too, because we only see tokens on our list.
+
+The first one is Velo Protocol, on 29 December 2026. Desearch found the posts, Harnyx named the contracts, and we confirmed three of its four on BNB Chain.
 
 ### Early detection, trial run
 

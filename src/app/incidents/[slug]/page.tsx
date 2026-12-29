@@ -52,8 +52,9 @@ export default async function Page(props: Props) {
               ))}
             </ul>
             <p className="max-w-[65ch] text-sm text-quiet">
-              Description, sources and contract list from the public{' '}
-              <a className={link} href="https://github.com/RevokeCash/approval-exploit-list" {...external}>Revoke.cash exploit list</a>, MIT licence. We do not verify each entry ourselves yet.
+              {incident.checked ? `Ajar added this hack after checking these transactions on-chain on ${formatDate(incident.checked)}. It was not on the public ` : 'Description, sources and contract list from the public '}
+              <a className={link} href="https://github.com/RevokeCash/approval-exploit-list" {...external}>Revoke.cash exploit list</a>
+              {incident.checked ? ' that day.' : ', MIT licence. We do not verify each entry ourselves yet.'}
             </p>
           </section>
           <a className={button.primary} href="/">Check a wallet <Arrow /></a>
