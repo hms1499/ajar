@@ -42,7 +42,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
         {children}
         <footer className="border-t border-line">
           <div className="mx-auto flex max-w-[1328px] flex-wrap justify-between gap-x-16 gap-y-6 px-5 py-8 text-sm text-quiet sm:px-6">
-            <p className="max-w-[68ch]">Ajar means a door left slightly open. An old approval is one. We do not store the wallet you paste. To read its approvals, we send it to Bittensor Subnet 19, or to PublicNode if Subnet 19 does not answer. Hack list from Revoke.cash and our own on-chain checks, updated {formatDate(listDate)}.</p>
+            <p className="max-w-[68ch]">Ajar means a door left slightly open. An old approval is one. We store a wallet only if you ask for Telegram alerts. To read its approvals, we send it to Bittensor Subnet 19, or to PublicNode if Subnet 19 does not answer. Hack list from Revoke.cash and our own on-chain checks, updated {formatDate(listDate)}.</p>
             <nav aria-label="Footer" className="flex flex-wrap gap-x-6">
               <a href="/hacks" className={navLink}>All hacks</a>
               <a href="https://github.com/RevokeCash/approval-exploit-list" className={navLink}>List source</a>

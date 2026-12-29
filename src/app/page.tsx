@@ -31,7 +31,7 @@ export default async function Page() {
     </figure>
   )
   return (
-    <Checker hacks={marks} notChecked={`NFT approvals outside Ethereum, less common NFT collections, approvals of a single NFT, Permit2 approvals, less common tokens${newest}${tooLarge}.`} figure={figure}>
+    <Checker hacks={marks} notChecked={`NFT approvals outside Ethereum, less common NFT collections, approvals of a single NFT, Permit2 approvals, less common tokens${newest}${tooLarge}.`} bot={process.env.TELEGRAM_BOT_NAME} figure={figure}>
       <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-y border-line py-5 lg:grid-cols-4">
         {stats.map(([value, name]) => (
           <div key={name} className="flex flex-col-reverse">

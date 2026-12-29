@@ -84,6 +84,7 @@ Geist Mono 13px, capitals, 4px corners, 1px border, colour change in 150 ms.
 | Wallet field | `checker.tsx` | Empty, filled, invalid, checking again |
 | Chain card | `checker.tsx` | Reading, nothing found, could not check, open approvals |
 | Hack panel | `checker.tsx` | One per hack, with one row and one Revoke button per approval |
+| Telegram alerts | `checker.tsx` | Under a finished check, only when a bot is set |
 | Hack matrix | `matrix.tsx` | Still (home), reading, done, unknown, open |
 | Hack list | `hack-list.tsx` | Table on wide screens, stacked rows on phones |
 | Theme toggle | `theme-toggle.tsx` | Follows the system until used |

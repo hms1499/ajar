@@ -168,6 +168,8 @@ test('a hack that moves to another entry, or leaves the list, causes no message'
   const renamed = { ...base, incidents: [hack('public-name', 'Old Protocol Hack', OLD), ...base.incidents.slice(1)] }
   expect(await hour(renamed)).toEqual([])
   expect(await hour({ ...base, incidents: base.incidents.slice(1) })).toEqual([])
+  expect(errors).toEqual([])
+  expect(await all('alerts')).toMatchObject([{ cleared_at: null }])
 })
 
 test('a message that could not be sent is sent by the next run, and not twice', async () => {

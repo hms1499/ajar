@@ -15,6 +15,7 @@
     "check": "node src/cli.ts",
     "demo": "node scripts/demo.ts",
     "db:setup": "node --env-file=.env scripts/db-setup.ts",
+    "telegram:setup": "node --env-file=.env scripts/telegram-setup.ts",
     "sync": "node scripts/sync-data.ts",
     "sync:nfts": "node scripts/sync-nfts.ts",
     "test": "vitest run",

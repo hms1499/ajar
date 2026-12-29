@@ -4,7 +4,7 @@
 
 *Ajar* means a door left slightly open. An old token approval is one: you let a contract in, and never closed the door. (This project was called StillExposed until 25 December 2026.)
 
-> **Early stage.** Started on 24 December 2026. The wallet check works, on a web page and in the terminal. Early detection runs silently while we measure it, and alerts nobody. Alerts are designed but not built yet.
+> **Early stage.** Started on 24 December 2026. The wallet check works, on a web page and in the terminal. A Telegram bot watches wallets and writes when one is exposed. Early detection runs silently while we measure it, and alerts nobody.
 
 ## The problem
 
@@ -82,7 +82,7 @@ If a chain cannot be read, the tool says so. It never treats a failed check as g
 The full design, with the measurements behind each decision, is in [docs/design.md](docs/design.md). The rules for colour, type, buttons and motion are in [docs/design-system.md](docs/design-system.md).
 
 1. Desearch and Harnyx are tested. Desearch found a report for 17 of 18 hacks from 2025 and 2026, without being told which post to look for. Harnyx is weaker: it named a correct contract in all 14 past hacks where its research completed, but its sources did not always hold up, so it proposes and never confirms
-2. Telegram alerts, and reminders until the approval is gone. The wallet page is done
+2. The wallet page and Telegram alerts are done. Next: reading many wallets at once, so the hourly run can grow beyond about 100
 3. Early detection, run silently first and measured against how long the public list takes today (median 16.5 hours after the first cited post, over 18 incidents)
 
 ## Development
@@ -100,6 +100,14 @@ npm run sync:nfts   # rebuild the NFT list from Ethereum's history, about 20 min
 The website reads the public list while it runs, so a new hack appears without a deploy. `GET` or `POST /api/refresh` with the header `Authorization: Bearer <CRON_SECRET>` does this now; a scheduler such as [cron-job.org](https://cron-job.org) should call it every hour. Set `CRON_SECRET` to a long random text on the server. Without it the endpoint refuses every call, and visits refresh the list instead, at most once an hour.
 
 If the source is down, has an entry we cannot read, or lost a hack we know, the endpoint answers 502 and the site keeps the list it has.
+
+### Telegram alerts
+
+A person sends the bot a wallet, or presses the button under a check. `POST /api/alerts`, with the same header as above, then checks every watched wallet once an hour. The bot writes when a hacked contract can take tokens, reminds after 24 and 72 hours while there is something to take, and says once when the approval is gone. A chain that did not answer is never reported as clear.
+
+We store the chat id, the wallet and what we sent. `/delete`, or blocking the bot, erases it.
+
+To run your own: create a bot with [@BotFather](https://t.me/BotFather), set `DATABASE_URL`, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_BOT_NAME`, then run `npm run db:setup`. After the site is deployed, run `npm run telegram:setup -- https://your-site`.
 
 ### Hacks we add ourselves
 

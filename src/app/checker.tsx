@@ -10,14 +10,14 @@ import { type HackMark, Matrix } from './matrix.tsx'
 import { requestCheck } from './request-check.ts'
 import { button, label, link, mono, page } from './styles.ts'
 
-type Props = { hacks: HackMark[]; notChecked: string; figure: ReactNode; children: ReactNode }
+type Props = { hacks: HackMark[]; notChecked: string; bot?: string; figure: ReactNode; children: ReactNode }
 
-export function Checker({ hacks, notChecked, figure, children }: Props) {
+export function Checker({ hacks, notChecked, bot, figure, children }: Props) {
   const [run, setRun] = useState<{ wallet: Address; id: number } | null>(null)
   const check = (wallet: Address) => setRun(previous => ({ wallet, id: (previous?.id ?? 0) + 1 }))
 
   // A new key starts from nothing, so answers for an earlier wallet can never appear under this one.
-  if (run) return <Results key={run.id} wallet={run.wallet} hacks={hacks} notChecked={notChecked} onCheck={check} />
+  if (run) return <Results key={run.id} wallet={run.wallet} hacks={hacks} notChecked={notChecked} bot={bot} onCheck={check} />
 
   return (
     <main className={`${page} flex flex-col gap-11 pt-9 pb-16 sm:pt-14`}>
@@ -69,7 +69,7 @@ function WalletForm({ wallet, onCheck }: { wallet?: Address; onCheck: (wallet: A
 
 type Found = ExposureView & { chainId: ChainId }
 
-function Results({ wallet, hacks, notChecked, onCheck }: { wallet: Address; hacks: HackMark[]; notChecked: string; onCheck: (wallet: Address) => void }) {
+function Results({ wallet, hacks, notChecked, bot, onCheck }: { wallet: Address; hacks: HackMark[]; notChecked: string; bot?: string; onCheck: (wallet: Address) => void }) {
   const [views, setViews] = useState<Partial<Record<ChainId, ChainView>>>({})
   const heading = useRef<HTMLHeadingElement>(null)
   const controller = useRef<AbortController>(null)
@@ -131,6 +131,7 @@ function Results({ wallet, hacks, notChecked, onCheck }: { wallet: Address; hack
             </div>
           </section>
         )}
+        {finished && <TelegramAlerts wallet={wallet} bot={bot} />}
       </div>
       <ul aria-label="Chains checked" className="order-2 grid grid-cols-2 gap-3 lg:order-1 lg:grid-cols-4">
         {CHAIN_IDS.map(id => <ChainCard key={id} id={id} view={views[id]} hacks={hacks.filter(h => h.chains.includes(id)).length} />)}
@@ -144,6 +145,19 @@ function Results({ wallet, hacks, notChecked, onCheck }: { wallet: Address; hack
         <p className="max-w-[90ch] text-sm text-quiet">{finished && `${readSummary(done)} `}Not checked: {notChecked}</p>
       </section>
     </main>
+  )
+}
+
+export function TelegramAlerts({ wallet, bot }: { wallet: Address; bot?: string }) {
+  if (!bot) return null
+  return (
+    <section className="flex animate-enter flex-wrap items-center justify-between gap-x-10 gap-y-4 rounded-lg border border-line bg-surface p-5 sm:px-6">
+      <div className="max-w-[62ch]">
+        <h2 className="text-heading">Hear about the next hack</h2>
+        <p className="text-soft">Our Telegram bot writes to you only when a hacked contract can take tokens from this wallet. Free, and you can stop at any time.</p>
+      </div>
+      <a className={button.secondary} href={`https://t.me/${bot}?start=${wallet}`} target="_blank" rel="noopener noreferrer">Telegram alerts<External /><span className="sr-only">. Opens Telegram in a new tab, with this wallet filled in</span></a>
+    </section>
   )
 }
 
