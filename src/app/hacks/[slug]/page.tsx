@@ -3,9 +3,9 @@ import { notFound } from 'next/navigation'
 import { CHAIN_IDS, CHAINS, OTHER_CHAINS } from '../../../chains.ts'
 import { liveDataset, recordOf } from '../../../live.ts'
 import { formatDate, formatTime, stolenText } from '../../../view.ts'
-import { Arrow } from '../../icons.tsx'
+import { WalletForm } from '../../checker.tsx'
 import { ChainLogo } from '../../logos.tsx'
-import { button, link, mono, page } from '../../styles.ts'
+import { link, mono, page } from '../../styles.ts'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -44,6 +44,10 @@ export default async function Page(props: Props) {
             <h2 className="text-heading">What happened</h2>
             <p className="max-w-[65ch]">{incident.description}</p>
           </section>
+          <section className="flex w-full max-w-[620px] flex-col gap-3">
+            <h2 className="text-heading">Can it still take your tokens?</h2>
+            <WalletForm />
+          </section>
           <section className="flex max-w-full flex-col gap-2">
             <h2 className="text-heading">Sources</h2>
             <ul className="flex flex-col">
@@ -65,7 +69,6 @@ export default async function Page(props: Props) {
               </p>
             )}
           </section>
-          <a className={button.primary} href="/">Check a wallet <Arrow /></a>
         </div>
         <section className="flex min-w-0 flex-[1_1_min(400px,100%)] flex-col gap-6">
           {chains.map(({ id, name, chain, contracts }) => (

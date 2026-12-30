@@ -1,11 +1,11 @@
 'use client'
-import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react'
+import { type FormEvent, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { Address } from 'viem'
 import { CHAIN_IDS, CHAINS, type ChainId, OTHER_CHAINS } from '../chains.ts'
 import { type ChainView, type ExposureView, formatDate, goneText, heldFirst, readSummary, REVOKE_NOTE, stolenText, summarize } from '../view.ts'
 import { INVALID_WALLET, parseWallet } from '../wallet.ts'
-import { Door } from './door/door.tsx'
-import { goneSince, homeCell, type Look, lookOf } from './door/look.ts'
+import { asked } from './check/asked.ts'
+import { goneSince } from './door/look.ts'
 import { Arrow, External } from './icons.tsx'
 import { ChainLogo, TokenLogo } from './logos.tsx'
 import { type HackMark, Matrix } from './matrix.tsx'
@@ -14,43 +14,20 @@ import { requestCheck } from './request-check.ts'
 import { button, label, link, mono, page } from './styles.ts'
 
 type Found = ExposureView & { chainId: ChainId }
-type Props = { hacks: HackMark[]; notChecked: string; example: Found[]; bot?: string; children: ReactNode }
+type Props = { hacks: HackMark[]; notChecked: string; example: Found[]; bot?: string }
 
-// Text on the wall. It lets the mouse through to the door beside it.
-const onWall = `${page} pointer-events-none relative z-10 flex flex-col *:pointer-events-auto lg:*:max-w-[min(620px,52vw)]`
-
-export function Checker({ hacks, notChecked, example, bot, children }: Props) {
-  const [run, setRun] = useState<{ wallet: Address | null; id: number } | null>(null) // without a wallet it is the example
-  const [look, setLook] = useState<Look>({ act: 'home', focus: homeCell(hacks) ?? { col: 0, row: 0 }, open: [], dark: [] })
-  const start = (wallet: Address | null) => setRun(previous => ({ wallet, id: (previous?.id ?? 0) + 1 }))
-
-  return (
-    <main data-wall className="relative grid grid-cols-[minmax(0,1fr)] *:col-start-1 lg:-mt-[65px] lg:grid-rows-[auto_1fr_auto]">
-      {run ? (
-        // A new key starts from nothing, so answers for an earlier wallet can never appear under this one.
-        <Results key={run.id} wallet={run.wallet} example={example} hacks={hacks} notChecked={notChecked} bot={bot} onCheck={start} onLook={setLook} />
-      ) : (
-        <>
-          <div className={`${onWall} row-start-1 gap-6 pt-9 sm:pt-12 lg:pt-[clamp(104px,17svh,168px)]`}>
-            <h1 className="text-display text-balance">Find out if a hacked contract can still take your tokens or NFTs</h1>
-            <WalletForm onCheck={start} onExample={example.length ? () => start(null) : undefined} />
-          </div>
-          <div className={`${page} row-start-4 flex flex-col gap-11 pt-6 pb-16 lg:row-start-3`}>{children}</div>
-        </>
-      )}
-      <Door hacks={hacks} look={look} />
-    </main>
-  )
-}
-
-function WalletForm({ wallet, again, onCheck, onExample }: { wallet?: Address; again?: boolean; onCheck: (wallet: Address) => void; onExample?: () => void }) {
-  const [invalid, setInvalid] = useState(false)
+// Leads to the result of a wallet, from any page.
+export function WalletForm({ wallet, again, invalid: wrong = false, example }: { wallet?: Address; again?: boolean; invalid?: boolean; example?: boolean }) {
+  const [invalid, setInvalid] = useState(wrong)
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const parsed = parseWallet((event.currentTarget.elements.namedItem('wallet') as HTMLInputElement).value)
     setInvalid(!parsed)
-    if (parsed) onCheck(parsed)
+    if (!parsed) return
+    const to = `/check#${parsed}`
+    if (location.pathname + location.hash === to) location.reload() // the same wallet again
+    else location.assign(to)
   }
 
   return (
@@ -73,17 +50,41 @@ function WalletForm({ wallet, again, onCheck, onExample }: { wallet?: Address; a
       </div>
       {invalid && <p id="wallet-error" role="alert" className="font-medium text-hot">{INVALID_WALLET}</p>}
       {!again && <p className="text-quiet">Free and read-only. We never ask you to connect or sign.</p>}
-      {onExample && <button type="button" onClick={onExample} className={`${link} min-h-11 cursor-pointer self-start font-medium`}>See an example result</button>}
+      {example && <a href="/check#example" className={`${link} flex min-h-11 items-center self-start font-medium`}>See an example result</a>}
     </form>
   )
+}
+
+const onHash = (changed: () => void) => {
+  addEventListener('hashchange', changed)
+  return () => removeEventListener('hashchange', changed)
+}
+
+// The result that the address asks for. The page that comes from the server cannot know it yet, so it has only the field.
+export function Check(props: Props) {
+  const hash = useSyncExternalStore(onHash, () => location.hash, () => undefined)
+  const what = hash === undefined ? undefined : asked(hash)
+  const nothing = what === null || (what === 'example' && !props.example.length)
+  useEffect(() => {
+    if (nothing) location.replace('/')
+  }, [nothing])
+  if (!what || nothing || what === 'invalid') {
+    return (
+      <main className={`${page} flex flex-col gap-6 py-9 sm:py-12`}>
+        <h1 className="text-title">Check a wallet</h1>
+        <div className="max-w-[620px]"><WalletForm key={hash} invalid={what === 'invalid'} /></div>
+      </main>
+    )
+  }
+  // A new key starts from nothing, so answers for an earlier wallet can never appear under this one.
+  return <Result key={hash} wallet={what === 'example' ? null : what} {...props} />
 }
 
 type Views = Partial<Record<ChainId, ChainView>>
 export type Again = Partial<Record<ChainId, 'reading' | 'open' | 'failed'>> // chains read again after a visit to Revoke.cash
 
-type ResultsProps = { wallet: Address | null; example: Found[]; hacks: HackMark[]; notChecked: string; bot?: string; onCheck: (wallet: Address) => void; onLook: (look: Look) => void }
-
-function Results({ wallet, example, hacks, notChecked, bot, onCheck, onLook }: ResultsProps) {
+// Without a wallet it is the example.
+function Result({ wallet, example, hacks, notChecked, bot }: Props & { wallet: Address | null }) {
   const [views, setViews] = useState<Views>({})
   const [gone, setGone] = useState<Found[]>([]) // what the last revoke closed
   const [again, setAgain] = useState<Again>({})
@@ -160,9 +161,6 @@ function Results({ wallet, example, hacks, notChecked, bot, onCheck, onLook }: R
     }
   }, [wallet])
 
-  const look = lookOf(hacks, views)
-  useEffect(() => onLook(look), [JSON.stringify(look)])
-
   const done = CHAIN_IDS.flatMap(id => views[id] ?? [])
   const finished = done.length === CHAIN_IDS.length
   const { heading: summary } = summarize(done)
@@ -172,55 +170,56 @@ function Results({ wallet, example, hacks, notChecked, bot, onCheck, onLook }: R
   const news = finished && gone.length > 0
 
   return (
-    <>
-      <div className={`${onWall} row-start-1 gap-6 pt-6 lg:pt-28`}>
-        <WalletForm wallet={wallet ?? undefined} again onCheck={onCheck} />
+    <main className="pb-16">
+      <div className={`${page} flex flex-col gap-6 pt-9 sm:pt-12 lg:*:max-w-[min(620px,52vw)]`}>
+        <WalletForm wallet={wallet ?? undefined} again />
         <div className="flex flex-col gap-2">
           {!wallet && <p className={label}>Example, not a real wallet</p>}
           <h1 ref={heading} tabIndex={-1} aria-live="polite" className="text-title text-balance outline-none [word-spacing:0.06em]">
             {!finished ? `Checking ${hacks.length} hacks on six chains` : news ? goneText(gone, found, !unknown.length) : summary}
           </h1>
-          {!finished && <p className="text-soft">Each door is one hack on one chain.</p>}
           {news && <p className="text-soft">{summary}.</p>}
           {finished && !slugs.length && !unknown.length && (
-            <p className="max-w-[62ch] animate-enter text-soft">None of the hacked contracts we know about can take the tokens or NFTs we checked. {OTHER_CHAINS} Approvals do not expire, so a future hack could still affect this wallet.</p>
+            <p className="animate-enter text-soft">None of the hacked contracts we know about can take the tokens or NFTs we checked. {OTHER_CHAINS} Approvals do not expire, so a future hack could still affect this wallet.</p>
           )}
           {finished && slugs.length > 0 && found.every(e => e.empty) && (
-            <p className="max-w-[62ch] animate-enter text-soft">You hold none of what these contracts can take, so we found nothing to take today. Revoke before you receive any again.</p>
+            <p className="animate-enter text-soft">You hold none of what these contracts can take, so we found nothing to take today. Revoke before you receive any again.</p>
           )}
         </div>
       </div>
-      <div className={`${onWall} row-start-3 gap-4 pt-6 pb-10 lg:row-start-2 lg:pb-16`}>
-        {slugs.map(slug => <HackPanel key={slug} found={found.filter(e => e.slug === slug)} example={!wallet} again={again} onRevoke={revoke} onRead={id => lookAgain(id, controller.current!.signal)} />)}
-        {unknown.length > 0 && (
-          <section className="flex animate-enter flex-col items-start gap-3.5 rounded-lg border border-dashed border-ink bg-warn-tint p-5">
-            <h2 className="text-heading">This is not an all-clear</h2>
-            <p className="text-soft">{new Intl.ListFormat('en').format(unknown.map(v => CHAINS[v.chainId].name))} did not answer, so we do not know if this wallet is exposed there. If it fails again, wait a minute.</p>
-            <div className="flex flex-wrap gap-2.5">
-              {unknown.map(v => (
-                <button key={v.chainId} type="button" className={button.secondary} onClick={() => retry(v.chainId)}>Check {CHAINS[v.chainId].name} again</button>
-              ))}
-            </div>
-          </section>
+      <div className={`${page} grid grid-cols-[minmax(0,1fr)] items-start gap-x-14 gap-y-8 pt-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[auto_1fr]`}>
+        {(slugs.length > 0 || unknown.length > 0) && (
+          <div className="flex flex-col gap-4">
+            {slugs.map(slug => <HackPanel key={slug} found={found.filter(e => e.slug === slug)} example={!wallet} again={again} onRevoke={revoke} onRead={id => lookAgain(id, controller.current!.signal)} />)}
+            {unknown.length > 0 && (
+              <section className="flex animate-enter flex-col items-start gap-3.5 rounded-lg border border-dashed border-ink bg-warn-tint p-5">
+                <h2 className="text-heading">This is not an all-clear</h2>
+                <p className="text-soft">{new Intl.ListFormat('en').format(unknown.map(v => CHAINS[v.chainId].name))} did not answer, so we do not know if this wallet is exposed there. If it fails again, wait a minute.</p>
+                <div className="flex flex-wrap gap-2.5">
+                  {unknown.map(v => (
+                    <button key={v.chainId} type="button" className={button.secondary} onClick={() => retry(v.chainId)}>Check {CHAINS[v.chainId].name} again</button>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
         )}
-      </div>
-      {wallet && (
-        <div className={`${page} row-start-4 flex flex-col gap-8 pt-2 pb-16 lg:row-start-3`}>
-          {finished && <TelegramAlerts wallet={wallet} bot={bot} />}
-          <ul aria-label="Chains checked" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {CHAIN_IDS.map(id => <ChainCard key={id} id={id} view={views[id]} hacks={hacks.filter(h => h.chains.includes(id)).length} />)}
-          </ul>
+        <ul aria-label="Chains checked" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:grid-cols-2">
+          {CHAIN_IDS.map(id => <ChainCard key={id} id={id} view={views[id]} hacks={hacks.filter(h => h.chains.includes(id)).length} />)}
+        </ul>
+        <div className="flex flex-col gap-8 lg:col-start-1">
+          {wallet && finished && <TelegramAlerts wallet={wallet} bot={bot} />}
           <section className="flex flex-col gap-3.5">
             <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
               <h2 className="text-heading">{finished && !unknown.length ? `Checked against all ${hacks.length} hacks` : `${hacks.length} hacks to check against`}</h2>
               <p className="text-sm text-quiet">Each column is one hack, oldest on the left.{found.length > 0 && ' The highlighted marks are still open for this wallet.'}</p>
             </div>
             <Matrix hacks={hacks} rows={rowsOf(views)} label={finished ? summary : 'Checking'} />
-            <p className="max-w-[90ch] text-sm text-quiet">{finished && `${readSummary(done)} `}Not checked: {notChecked}</p>
+            <p className="max-w-[90ch] text-sm text-quiet">{wallet && finished && `${readSummary(done)} `}Not checked: {notChecked}</p>
           </section>
         </div>
-      )}
-    </>
+      </div>
+    </main>
   )
 }
 
@@ -271,7 +270,7 @@ export function ChainCard({ id, view, hacks }: { id: ChainId; view?: ChainView; 
       </div>
       <div className="mt-auto h-1 overflow-hidden rounded-full bg-cell-off"><div className={`h-full rounded-full ${look[2]}`} /></div>
       <div className="flex flex-wrap justify-between gap-x-3 font-mono text-xs text-quiet">
-        <span>{view ? `${view.reads.toLocaleString('en-US')} reads` : ' '}</span>
+        <span>{view && (view.reads || view.state === 'unknown') ? `${view.reads.toLocaleString('en-US')} reads` : ' '}</span>
         <span>{hacks} hacks</span>
       </div>
     </li>

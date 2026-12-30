@@ -5,12 +5,12 @@ import { ChainLogo } from '../logos.tsx'
 import type { HackMark } from '../matrix.tsx'
 import { link } from '../styles.ts'
 import { type Frame, H, ROW, W } from './frame.ts'
-import { type Look, wallOf } from './look.ts'
+import { homeCell, type Look, wallOf } from './look.ts'
 import type { DoorScene } from './scene.ts'
 
 // The wall behind the page, with the door in it. On wide screens the text stands on it, on phones it comes after the headline.
 // It repeats in a picture what the page says in words, so screen readers skip it, except for the door that can be pushed.
-export function Door({ hacks, look }: { hacks: HackMark[]; look: Look }) {
+export function Door({ hacks, look = { act: 'home', focus: homeCell(hacks) ?? { col: 0, row: 0 }, open: [], dark: [] } }: { hacks: HackMark[]; look?: Look }) {
   const box = useRef<HTMLDivElement>(null)
   const scene = useRef<DoorScene>(null)
   const latest = useRef(look)

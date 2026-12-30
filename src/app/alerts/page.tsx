@@ -23,7 +23,7 @@ export default async function Page() {
   return (
     <main className={`${page} flex flex-col gap-10 py-9 sm:py-12`}>
       <div className="flex max-w-[62ch] flex-col items-start gap-3">
-        <h1 className="text-title">Hear about the next hack on Telegram</h1>
+        <h1 className="text-title text-balance">Hear about the next hack on Telegram</h1>
         <p className="text-soft">Send our bot a wallet address. We check it every hour, and the bot writes only when a hacked contract can take tokens from it. Free, and you can stop at any time.</p>
         <a className={`${button.primary} my-2`} href={`https://t.me/${bot}`} target="_blank" rel="noopener noreferrer">Open Telegram<External /></a>
         <p className="text-quiet">Our only bot is @{bot}. It never asks you to connect a wallet, to sign, or for a seed phrase.</p>

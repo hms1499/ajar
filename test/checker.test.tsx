@@ -1,15 +1,33 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vitest'
-import { ChainCard, Checker, HackPanel, TelegramAlerts } from '../src/app/checker.tsx'
+import { asked } from '../src/app/check/asked.ts'
+import { ChainCard, HackPanel, TelegramAlerts, WalletForm } from '../src/app/checker.tsx'
 import { loadDataset } from '../src/data.ts'
 import { exampleResult } from '../src/example.ts'
 import type { ChainView } from '../src/view.ts'
 
 // A named field is sent in the URL when the form is submitted before the script has loaded.
 test('the wallet field has no name, so the browser cannot put the wallet in the URL', () => {
-  const html = renderToStaticMarkup(<Checker hacks={[]} notChecked="" example={[]}>{null}</Checker>)
+  const html = renderToStaticMarkup(<WalletForm />)
   expect(html).toContain('<input id="wallet"')
   expect(html).not.toMatch(/<input[^>]*\sname=/)
+})
+
+// What stands after # never leaves the browser, so it can say which wallet a result is for.
+test('the address of a result says which wallet it is for, and anything else is not checked', () => {
+  const wallet = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045'
+  expect(asked(`#${wallet}`)).toBe(wallet)
+  expect(asked(`#${wallet.toLowerCase()}`)).toBe(wallet)
+  expect(asked('#example')).toBe('example')
+  expect(asked('')).toBeNull()
+  expect(asked('#')).toBeNull()
+  expect(asked('#nonsense')).toBe('invalid')
+  expect(asked(`#${wallet.replace('d8dA', 'D8da')}`)).toBe('invalid') // the checksum finds the typo
+})
+
+test('an address that is no wallet gets the field and the reason', () => {
+  expect(renderToStaticMarkup(<WalletForm again invalid />)).toMatch(/aria-invalid="true".*role="alert".*not a wallet address/s)
+  expect(renderToStaticMarkup(<WalletForm />)).not.toContain('role="alert"')
 })
 
 test('the Telegram button carries the wallet to our bot, and is not there while no bot is set', () => {
@@ -61,9 +79,8 @@ test('after a visit to Revoke.cash the page says what it knows, and never that a
 
 test('a list without the hacks of the example has no example', () => {
   expect(exampleResult({ ...loadDataset(), incidents: [] })).toEqual([])
-  const home = (found: typeof example) => renderToStaticMarkup(<Checker hacks={[]} notChecked="" example={found}>{null}</Checker>)
-  expect(home([])).not.toContain('example')
-  expect(home(example)).toContain('See an example')
+  expect(renderToStaticMarkup(<WalletForm />)).not.toContain('example')
+  expect(renderToStaticMarkup(<WalletForm example />)).toContain('href="/check#example"')
 })
 
 test('a chain card is red only when something there can be taken now', () => {
@@ -72,4 +89,7 @@ test('a chain card is red only when something there can be taken now', () => {
   expect(card(view(...example))).toContain('text-hot')
   expect(card(view(example[1]))).not.toContain('hot')
   expect(card(view(example[1]))).toContain('1 open approval')
+  expect(card(view())).toContain('1 reads')
+  expect(card({ ...view(), state: 'unknown', reads: 0 })).toContain('0 reads')
+  expect(card({ ...view(), state: 'clear', reads: 0 })).not.toContain('reads') // the example: nothing was read
 })
