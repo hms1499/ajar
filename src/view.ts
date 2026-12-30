@@ -17,7 +17,7 @@ export type ExposureView = {
   revokeUrl: string
   empty: boolean // the wallet holds none of it now
 }
-export type ChainView = { chainId: ChainId; state: ChainResult['state']; incomplete: boolean; reads: number; backup: number; exposures: ExposureView[] }
+export type ChainView = { chainId: ChainId; state: ChainResult['state']; incomplete: boolean; reads: number; backup: number; exposures: ExposureView[]; limited?: true } // limited: we refused, because one network asked too often
 
 // A copy of Revoke.cash is the usual trap after a hack, so this goes with every Revoke button.
 export const REVOKE_NOTE =

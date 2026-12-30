@@ -12,6 +12,7 @@ export async function requestCheck(wallet: Address, chainId: ChainId, signal: Ab
       body: JSON.stringify({ wallet, chainId }),
       signal,
     })
+    if (res.status === 429) return { ...unknown, limited: true }
     return res.ok ? await res.json() : unknown
   } catch {
     return unknown

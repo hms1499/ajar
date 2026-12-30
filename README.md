@@ -79,7 +79,7 @@ Alerts, early detection and the locked record need a database and keys: see [doc
 
 - It does not prevent a hack, and an alert can come too late for the first theft. It helps against the next one, and protects what you receive later.
 - It reads Ethereum, Optimism, BNB Chain, Polygon, Base and Arbitrum. NFT approvals are checked on Ethereum only.
-- It checks about 50 common tokens per chain, not every token, and no Permit2 approvals.
+- It checks 21 to 51 common tokens per chain, not every token, and no Permit2 approvals. Every clear result says so.
 
 [The full list](docs/running.md#what-it-does-not-check)
 

@@ -15,5 +15,5 @@ export const TokenLogo = ({ symbol }: { symbol: string }) =>
   TOKENS.includes(symbol) ? (
     <img src={`/tokens/${symbol}.svg`} width={28} height={28} alt="" className="shrink-0 rounded-full" />
   ) : (
-    <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full border border-edge font-mono text-xs">{[...symbol][0]}</span>
+    <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full border border-edge font-mono text-label">{[...symbol][0]}</span>
   )

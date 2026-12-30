@@ -48,14 +48,15 @@ function describe(wallet: Address, found: Found[]): Required<Message> {
   }
 }
 
-export function status(wallet: Address, views: ChainView[], found: Found[], isNew: boolean): Message {
+// covers: what a clear answer does not say about other tokens.
+export function status(wallet: Address, views: ChainView[], found: Found[], isNew: boolean, covers: string): Message {
   const unread = views.filter(v => v.state === 'unknown' || v.incomplete).map(v => v.chainId)
   const { text, buttons } = found.length ? describe(wallet, found) : { text: '', buttons: [] }
   return {
     text: [
       `${isNew ? 'Watching ' : ''}${shortAddress(wallet)}\n${summarize(views).heading}.`,
       text,
-      found.length ? '' : OTHER_CHAINS,
+      found.length ? '' : `${covers} ${OTHER_CHAINS}`,
       unread.length ? `${names(unread)} could not be checked completely. This is not an all-clear. I will try again within the hour.` : '',
       isNew ? 'From now on I only write when something affects this wallet. /list shows your wallets, /delete erases everything.' : '',
     ].filter(Boolean).join('\n\n'),

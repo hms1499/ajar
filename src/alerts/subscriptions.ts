@@ -1,7 +1,7 @@
 // Who watches which wallet, and what to tell them.
 import type { Address } from 'viem'
 import { checkWallet, liveReader } from '../check.ts'
-import type { Dataset } from '../data.ts'
+import { coverage, type Dataset } from '../data.ts'
 import { type Db, transaction } from '../db.ts'
 import type { Attempt } from '../hourly.ts'
 import { countReads } from '../status.ts'
@@ -49,7 +49,7 @@ export async function tellStatus(db: Db, data: Dataset, chatId: string, wallet: 
   const { views, found } = await check(db, wallet, data)
   await transaction(db, async () => {
     await note(db, chatId, wallet, found)
-    await send(chatId, status(wallet, views, found, isNew))
+    await send(chatId, status(wallet, views, found, isNew, coverage(data)))
   })
 }
 

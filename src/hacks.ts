@@ -14,3 +14,6 @@ export const toHacks = (incidents: Incident[]): Hack[] =>
       contracts: contracts.length,
     }))
     .sort((a, b) => b.date.localeCompare(a.date))
+
+export const findHacks = (hacks: Hack[], name: string, chain?: ChainId): Hack[] =>
+  hacks.filter(h => h.name.toLowerCase().includes(name.trim().toLowerCase()) && (!chain || h.chains.includes(chain)))

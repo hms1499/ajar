@@ -42,7 +42,7 @@ export default async function Page(props: Props) {
         <div className="flex min-w-0 flex-[999_1_min(520px,100%)] flex-col items-start gap-8">
           <section className="flex flex-col gap-2">
             <h2 className="text-heading">What happened</h2>
-            <p className="max-w-[65ch]">{incident.description}</p>
+            <p>{incident.description}</p>
           </section>
           <section className="flex w-full max-w-[620px] flex-col gap-3">
             <h2 className="text-heading">Can it still take your tokens?</h2>
@@ -57,13 +57,13 @@ export default async function Page(props: Props) {
                 </li>
               ))}
             </ul>
-            <p className="max-w-[65ch] text-sm text-quiet">
+            <p className="text-sm text-quiet">
               {incident.checked ? `Ajar added this hack after checking these transactions on-chain on ${formatDate(incident.checked)}. It was not on the public ` : 'Description, sources and contract list from the public '}
               <a className={link} href="https://github.com/RevokeCash/approval-exploit-list" {...external}>Revoke.cash exploit list</a>
               {incident.checked ? ' that day.' : ', MIT licence. We do not verify each entry ourselves yet.'}
             </p>
             {record && (
-              <p className="max-w-[65ch] text-sm text-quiet">
+              <p className="text-sm text-quiet">
                 This entry has been on our locked record since {formatTime(record.writtenAt)}. Until {formatDate(record.lockedUntil)} nobody can change or delete it, not even Ajar.{' '}
                 <a className={link} href={`/api/record/${incident.slug}`} {...external}>Open it on Hippius, Bittensor Subnet 75</a>
               </p>
@@ -77,7 +77,7 @@ export default async function Page(props: Props) {
               <ul className="border-t border-line">
                 {contracts.map(({ address }) => (
                   <li key={address} className="border-b border-line">
-                    <a className={`${link} ${mono} block py-2.5`} href={`${chain.blockExplorers?.default.url}/address/${address}`} {...external}>{address}</a>
+                    <a className={`${link} ${mono} block py-2.5 wrap-anywhere`} href={`${chain.blockExplorers?.default.url}/address/${address}`} {...external}>{address}</a>
                   </li>
                 ))}
               </ul>

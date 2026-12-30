@@ -29,14 +29,14 @@ function ServicePanel({ subnet, name, url, job, without, state, words, figures, 
         <p className="font-medium">{words}</p>
       </div>
       <div className="flex flex-col gap-5 px-5 py-5 sm:px-6">
-        <p className="max-w-[80ch] text-soft">{job} {without} <a className={link} href={url} target="_blank" rel="noopener noreferrer">{url.replace('https://', '')}</a></p>
+        <p className="text-soft">{job} {without} <a className={link} href={url} target="_blank" rel="noopener noreferrer">{url.replace('https://', '')}</a></p>
         {children}
         {figures ? (
           <dl className="grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-4">
             {figures.map(([term, value]) => (
               <div key={term} className="flex flex-col-reverse justify-end">
                 <dt className={label}>{term}</dt>
-                <dd className="text-lg font-medium tracking-tight">{value}</dd>
+                <dd className="text-amount">{value}</dd>
               </div>
             ))}
           </dl>
@@ -60,7 +60,7 @@ export default async function Page() {
 
   return (
     <main className={`${page} flex flex-col gap-8 py-9 sm:py-12`}>
-      <div className="flex max-w-[72ch] flex-col gap-3">
+      <div className="flex flex-col gap-3">
         <h1 className="text-title">{verdict(Object.values(state).filter(s => s === 'working').length)}</h1>
         <p className="text-soft">Checked {formatTime(at)}. Every number here is counted from real calls. We count calls and approvals, never wallets.</p>
       </div>
@@ -81,7 +81,7 @@ export default async function Page() {
           {chains.map(({ chainId, ms, block }) => (
             <li key={chainId} className={`flex flex-col gap-1.5 rounded-lg border p-3.5 sm:px-4 ${block === null ? 'border-dashed border-ink bg-warn-tint' : 'border-line'}`}>
               <span className="flex items-center gap-2 font-medium"><ChainLogo id={chainId} />{CHAINS[chainId].name}</span>
-              <span className="flex flex-wrap justify-between gap-x-3 font-mono text-xs text-quiet">
+              <span className="flex flex-wrap justify-between gap-x-3 font-mono text-label text-quiet">
                 {block === null ? 'No answer' : <><span>Block {count(block)}</span><span>{ms} ms</span></>}
               </span>
             </li>
@@ -137,7 +137,7 @@ export default async function Page() {
             ))}
           </ul>
         ) : (
-          <p className="rounded-lg border border-dashed border-ink bg-warn-tint p-5">Could not be read.</p>
+          <p className="max-w-none rounded-lg border border-dashed border-ink bg-warn-tint p-5">Could not be read.</p>
         )}
       </section>
     </main>

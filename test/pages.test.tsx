@@ -14,6 +14,7 @@ const { default: Alerts } = await import('../src/app/alerts/page.tsx')
 const { default: Hack } = await import('../src/app/hacks/[slug]/page.tsx')
 const { Door } = await import('../src/app/door/door.tsx')
 const { HackList } = await import('../src/app/hack-list.tsx')
+const { default: sitemap } = await import('../src/app/sitemap.ts')
 const { toHacks } = await import('../src/hacks.ts')
 afterEach(() => vi.unstubAllEnvs())
 
@@ -24,6 +25,21 @@ test('what the front door says is there before the 3D door, and without it', () 
   expect(html).toContain('href="/hacks/pooltogether"')
   expect(html).toContain('53 of them still approved a hacked contract')
   expect(html).toMatch(/<button[^>]*class="[^"]*\binvisible\b[^"]*"[^>]*>Try to close this door/) // there is no door to close yet
+})
+
+// Ajar loads nothing from other sites, so the browser can refuse everything that is not ours.
+test('the browser runs and calls only what comes from our own address', async () => {
+  const [{ headers }] = await config.headers!()
+  const policy = headers.find(h => h.key === 'Content-Security-Policy')!.value
+  for (const rule of ["default-src 'self'", "script-src 'self' 'unsafe-inline'", "object-src 'none'", "base-uri 'none'", "frame-ancestors 'none'"]) expect(policy.split('; ')).toContain(rule)
+  expect(policy).not.toMatch(/https?:|\*/)
+})
+
+test('search engines find the page of every hack, and never a result', async () => {
+  const urls = (await sitemap()).map(p => p.url)
+  expect(urls).toContain('https://ajar-five.vercel.app/hacks/pooltogether')
+  expect(urls.filter(u => u.includes('/hacks/'))).toHaveLength(loadDataset().incidents.length)
+  expect(urls.join()).not.toMatch(/\/check|\/api/)
 })
 
 // Messages of the bot that people already have link to the old address.

@@ -90,8 +90,9 @@ From one computer without a key, Subnet 19 allows 60 requests a minute, which is
 - NFT approvals outside Ethereum
 - Less common NFT collections, beyond the 3,000 most approved to each hacked contract
 - Approvals of one single NFT, and Permit2 approvals
-- Tokens outside a list of about 50 common ones per chain, and the tokens taken in the hacks we added ourselves
+- Tokens outside a list of common ones: 51 on Ethereum and Base, 50 on BNB Chain, 28 on Arbitrum, 24 on Optimism and 21 on Polygon (30 December 2026). The list includes the tokens taken in the hacks we added ourselves
 - One incident with more than 6,000 contracts (`arcadia-finance`)
+- ENS names that are kept outside Ethereum, such as `name.base.eth`. The address still works
 - Chains other than the six above, such as Avalanche, Unichain and Fantom
 - NFT approvals to a hack added since our last NFT scan. The page names these hacks
 - In the terminal, hacks added to the [public list](https://github.com/RevokeCash/approval-exploit-list) after the date shown in the report. Run `npm run sync`, then `npm run sync:nfts`, to get a newer copy. The website refreshes its list by itself

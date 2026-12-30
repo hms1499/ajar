@@ -25,7 +25,7 @@ export default async function Page() {
     <main data-wall className="relative grid grid-cols-[minmax(0,1fr)] *:col-start-1 lg:-mt-[65px] lg:grid-rows-[auto_1fr_auto]">
       {/* Text on the wall. It lets the mouse through to the door beside it. */}
       <div className={`${page} pointer-events-none relative z-10 row-start-1 flex flex-col gap-6 pt-9 *:pointer-events-auto sm:pt-12 lg:pt-[clamp(104px,17svh,168px)] lg:*:max-w-[min(620px,52vw)]`}>
-        <h1 className="text-display text-balance">Find out if a hacked contract can still take your tokens or NFTs</h1>
+        <h1 className="text-display">Find out if a hacked contract can still take your tokens or NFTs</h1>
         <WalletForm example={exampleResult(data).length > 0} />
       </div>
       <Door hack={hacks.find(h => h.slug === 'pooltogether') ?? hacks[0]} />
@@ -34,7 +34,7 @@ export default async function Page() {
           {stats.map(([value, name]) => (
             <div key={name} className="flex flex-col-reverse">
               <dt className={label}>{name}</dt>
-              <dd className="text-[22px] leading-snug font-medium tracking-tight sm:text-[26px]">{value}</dd>
+              <dd className="text-figure">{value}</dd>
             </div>
           ))}
         </dl>
@@ -46,23 +46,23 @@ export default async function Page() {
           </section>
           <section className="min-w-0 flex-[1_1_290px]">
             <h2 className="mb-4 text-heading">Hacks by chain</h2>
-            <ul>
+            <ul className="border-b border-line">
               {CHAIN_IDS.map(id => {
                 const count = hacks.filter(h => h.chains.includes(id)).length
                 return (
                   <li key={id} className="flex flex-col gap-2.5 border-t border-line py-3.5">
-                    <div className="flex items-center gap-2.5 font-medium"><ChainLogo id={id} />{CHAINS[id].name}<span className="ml-auto font-mono text-sm font-normal">{count} of {hacks.length}</span></div>
+                    <div className="flex items-center gap-2.5 font-medium"><ChainLogo id={id} />{CHAINS[id].name}<span className="ml-auto font-mono text-code font-normal">{count} of {hacks.length}</span></div>
                     <div className="h-1 rounded-full bg-cell-off"><div className="h-full rounded-full bg-bar" style={{ width: `${(count / hacks.length) * 100}%` }} /></div>
                   </li>
                 )
               })}
             </ul>
-            <p className="border-t border-line pt-3.5 text-sm text-quiet">A hack can be on several chains. One check covers all six. Amounts are estimates, most of them by the Revoke.cash list.</p>
+            <p className="pt-3.5 text-sm text-quiet">A hack can be on several chains. One check covers all six. Amounts are estimates, most of them by the Revoke.cash list.</p>
           </section>
         </div>
         {bot && (
           <section className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4 rounded-lg border border-line bg-surface p-5 sm:px-6">
-            <div className="max-w-[62ch]">
+            <div>
               <h2 className="text-heading">Hear about the next hack</h2>
               <p className="text-soft">Our Telegram bot writes to you only when a hacked contract can take tokens from your wallet. Free, and you can stop at any time.</p>
             </div>

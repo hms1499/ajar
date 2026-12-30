@@ -8,13 +8,18 @@ const unknown = { chainId: 1, state: 'unknown', incomplete: true, reads: 0, back
 afterEach(() => vi.unstubAllGlobals())
 
 test.each([
-  ['our API refuses with 429', async () => Response.json({ error: 'x' }, { status: 429 })],
   ['our API fails with 500', async () => new Response('oops', { status: 500 })],
   ['the answer is not JSON', async () => new Response('<html>')],
   ['there is no network', async () => Promise.reject(new TypeError('Failed to fetch'))],
 ])('when %s the chain is unknown, never clear', async (_label, fetch) => {
   vi.stubGlobal('fetch', fetch)
   expect(await requestCheck(W, 1, signal)).toEqual(unknown)
+})
+
+// Then the chain is fine, and waiting helps. The page says so instead of blaming the chain.
+test('too many checks from one network is unknown too, and says why', async () => {
+  vi.stubGlobal('fetch', async () => Response.json({ error: 'x' }, { status: 429 }))
+  expect(await requestCheck(W, 1, signal)).toEqual({ ...unknown, limited: true })
 })
 
 test('the wallet goes in the body, never in the URL', async () => {

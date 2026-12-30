@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { toHacks } from '../../hacks.ts'
 import { liveDataset } from '../../live.ts'
 import { formatStolen } from '../../view.ts'
-import { HackList } from '../hack-list.tsx'
+import { HackSearch } from '../hack-search.tsx'
 import { Arrow } from '../icons.tsx'
 import { button, page } from '../styles.ts'
 
@@ -14,7 +14,7 @@ export default async function Page() {
   return (
     <main className={`${page} flex flex-col gap-8 py-9 sm:py-12`}>
       <div className="flex flex-wrap items-end justify-between gap-6">
-        <div className="flex max-w-[62ch] flex-col gap-3">
+        <div className="flex flex-col gap-3">
           <h1 className="text-title">{hacks.length} hacks that used old approvals</h1>
           <p className="text-soft">
             Together they took about {formatStolen(hacks.reduce((sum, h) => sum + (h.stolen ?? 0), 0))}. Any wallet that approved one of these contracts may still lose tokens until it revokes.
@@ -23,7 +23,7 @@ export default async function Page() {
         </div>
         <a href="/" className={button.primary}>Check a wallet <Arrow /></a>
       </div>
-      <HackList hacks={hacks} />
+      <HackSearch hacks={hacks} />
     </main>
   )
 }

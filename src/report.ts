@@ -1,7 +1,7 @@
 import type { Address } from 'viem'
 import { CHAINS, OTHER_CHAINS } from './chains.ts'
 import type { ChainResult, Exposure } from './check.ts'
-import type { Dataset } from './data.ts'
+import { type Dataset, tokensPerChain } from './data.ts'
 import { viewExposure } from './view.ts'
 
 export const shortAddress = (a: Address) => `${a.slice(0, 6)}…${a.slice(-4)}`
@@ -41,7 +41,7 @@ export function formatReport(wallet: Address, results: ChainResult[], data: Data
     ...results.flatMap(r => describeChain(r, wallet, masked)),
     '',
     `Incident list: ${incidents}, as of ${data.listDate}.`,
-    'Tokens: about 50 common ones per chain, read through Bittensor Subnet 19, with a public RPC as backup.',
+    `Tokens: ${tokensPerChain(data)} common ones per chain, read through Bittensor Subnet 19, with a public RPC as backup.`,
     `Not checked: NFT approvals on other chains than Ethereum, less common NFT collections, approvals of a single NFT, Permit2${skipped}.`,
     OTHER_CHAINS,
   ].join('\n')

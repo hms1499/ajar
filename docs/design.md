@@ -195,7 +195,7 @@ The threshold of 3 wallets is a starting proposal and will be tuned with the rep
 ## 6. Key technical decisions
 
 **D1. Check by incident instead of indexing wallet history.** SN19 allows 10,000 blocks per log query, and without a key only the most recent 10,000 blocks. Reading one wallet's full history on four chains would take about 78,000 calls. Asking the reverse question, "does this wallet still approve a contract known to be hacked?", takes 14.
-- *Trade-off for tokens:* we only see tokens on the checklist. It holds about 50 common tokens per chain, plus every token seen in the attack transactions.
+- *Trade-off for tokens:* we only see tokens on the checklist. It holds 21 to 51 common tokens per chain, plus every token seen in the attack transactions of the hacks we added ourselves. Every clear result says this number, on the site, in the bot and in the terminal.
 - *Trade-off for NFTs:* we must know which collections to ask about. An NFT approval leaves an `ApprovalForAll` event that names the approved contract, so we read Ethereum's history once and list the collections that were really approved to each hacked contract. On 25 December 2026 the scan found 130,205 different approvals. We keep up to 3,000 collections per hacked contract, which covers 93% of them. Of those, 86,537 are still open, from 55,004 wallets, and at least 2,938 wallets hold an NFT in such a collection now (5% of the balances could not be read). The first version covers Ethereum only. A keyword search of the dataset finds 7 NFT hacks: all are on Ethereum, and two are also on other chains. The interface says that NFT approvals on other chains are not checked.
 
 **D2. Every result has three states: `exposed`, `clear`, `unknown`.** A failed call is `unknown`, never `clear`. This is the most important safety rule in the product.
@@ -206,6 +206,8 @@ The threshold of 3 wallets is a starting proposal and will be tuned with the rep
 
 **D5. Never ask for a wallet connection.** The revoke button opens `revoke.cash/address/{wallet}?chainId={id}&spenderSearch={contract}`. Their source code reads both parameters. Each message also prints the contract address, so users can open the site themselves and check.
 - *Trade-off:* this sends users to a partly competing product. In return, we never become a template for phishing pages that ask for a signature.
+
+**D5b. An ENS name is looked up on Ethereum only.** `POST /api/name` asks Subnet 19, then PublicNode. Some names answer with "ask this server instead" (EIP-3668). We refuse those, because the owner of a name could then make our server open any address on the web.
 
 **D6. One Next.js app, one PostgreSQL database, one hourly job.** The web page, the Telegram webhook and the job endpoint are parts of the same app. A scheduler calls the job endpoint with a secret. Each run does a small amount of work, saves its state and exits. Research tasks are started in one run and collected in a later one, so no request waits for them.
 - *Changed from the first version,* which used an always-on worker. Hourly polling makes that unnecessary, and serverless hosting has a free tier.
@@ -326,6 +328,6 @@ These figures come from price lists, not from measured spend. Starter credits co
 3. **Done:** Telegram alerts and reminders, on the web page and in the bot.
 4. **Done, and still measured until 17 January 2027:** early detection with an on-chain proof and a review by a person. Its first find was Velo Protocol, on 29 December 2026 ([running.md](running.md#hacks-we-add-ourselves)).
 5. **Done:** Optimism and Polygon, the locked record on Hippius, the status page, and a drill in which each part was taken away ([running.md](running.md#when-a-part-is-down)).
-6. **Next:** NFT approvals outside Ethereum, ENS names, and reading many wallets at once, so the hourly run can grow beyond about 100.
+6. **Next:** NFT approvals outside Ethereum, and reading many wallets at once, so the hourly run can grow beyond about 100.
 
 **Not tested yet:** Permit2 approvals, many visitors at once while Subnet 19 is down, and whether users want this. We have not interviewed any.

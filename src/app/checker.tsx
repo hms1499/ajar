@@ -14,7 +14,7 @@ import { button, label, link, mono, page } from './styles.ts'
 import { WalletForm } from './wallet-form.tsx'
 
 type Found = ExposureView & { chainId: ChainId }
-type Props = { hacks: HackMark[]; notChecked: string; example: Found[]; bot?: string }
+type Props = { hacks: HackMark[]; covers: string; notChecked: string; example: Found[]; bot?: string }
 
 const onHash = (changed: () => void) => {
   addEventListener('hashchange', changed)
@@ -45,7 +45,7 @@ type Views = Partial<Record<ChainId, ChainView>>
 export type Again = Partial<Record<ChainId, 'reading' | 'open' | 'failed'>> // chains read again after a visit to Revoke.cash
 
 // Without a wallet it is the example.
-function Result({ wallet, example, hacks, notChecked, bot }: Props & { wallet: Address | null }) {
+function Result({ wallet, example, hacks, covers, notChecked, bot }: Props & { wallet: Address | null }) {
   const [views, setViews] = useState<Views>({})
   const [gone, setGone] = useState<Found[]>([]) // what the last revoke closed
   const [again, setAgain] = useState<Again>({})
@@ -132,7 +132,15 @@ function Result({ wallet, example, hacks, notChecked, bot }: Props & { wallet: A
   const found: Found[] = heldFirst(done.flatMap(v => v.exposures.map(e => ({ ...e, chainId: v.chainId }))))
   const slugs = [...new Set(found.map(e => e.slug))]
   const unknown = done.filter(v => v.state === 'unknown')
+  const missing = new Intl.ListFormat('en').format(unknown.map(v => CHAINS[v.chainId].name))
   const news = finished && gone.length > 0
+  const title = !finished ? `Checking ${hacks.length} hacks on six chains` : news ? goneText(gone, found, !unknown.length) : summary
+
+  useEffect(() => {
+    const before = document.title
+    document.title = `${title} | Ajar`
+    return () => void (document.title = before)
+  }, [title])
 
   useEffect(() => {
     const shut = closedHacks(gone, found, finished && !unknown.length)
@@ -148,12 +156,19 @@ function Result({ wallet, example, hacks, notChecked, bot }: Props & { wallet: A
           <WalletForm wallet={wallet ?? undefined} again />
           <div className="flex flex-col gap-2">
             {!wallet && <p className={label}>Example, not a real wallet</p>}
-            <h1 ref={heading} tabIndex={-1} aria-live="polite" className="text-title text-balance outline-none [word-spacing:0.06em]">
-              {!finished ? `Checking ${hacks.length} hacks on six chains` : news ? goneText(gone, found, !unknown.length) : summary}
+            <h1 ref={heading} tabIndex={-1} aria-live="polite" className="text-title outline-none [word-spacing:0.06em]">
+              {title}
             </h1>
+            {/* The field above can be changed and is too short on phones, so this is where the result says whose it is. */}
+            {wallet && (
+              <p className={`${mono} flex flex-wrap items-center gap-x-4 text-soft`}><span className="break-all">{wallet}</span><Copy text={wallet} what="the wallet address" /></p>
+            )}
             {news && <p className="text-soft">{summary}.</p>}
             {finished && !slugs.length && !unknown.length && (
-              <p className="animate-enter text-soft">None of the hacked contracts we know about can take the tokens or NFTs we checked. {OTHER_CHAINS} Approvals do not expire, so a future hack could still affect this wallet.</p>
+              <div className="flex animate-enter flex-col items-start gap-1 text-soft">
+                <p>None of the hacked contracts we know about can take the tokens or NFTs we checked. {covers} {OTHER_CHAINS} Approvals do not expire, so a future hack could still affect this wallet.</p>
+                {wallet && <a className={`${link} inline-flex min-h-11 items-center gap-2 font-medium`} href={`https://revoke.cash/address/${wallet}`} target="_blank" rel="noopener noreferrer">See every approval on Revoke.cash<External /></a>}
+              </div>
             )}
             {finished && slugs.length > 0 && found.every(e => e.empty) && (
               <p className="animate-enter text-soft">You hold none of what these contracts can take, so we found nothing to take today. Revoke before you receive any again.</p>
@@ -168,12 +183,12 @@ function Result({ wallet, example, hacks, notChecked, bot }: Props & { wallet: A
             {unknown.length > 0 && (
               <section className="flex animate-enter flex-col items-start gap-3.5 rounded-lg border border-dashed border-ink bg-warn-tint p-5">
                 <h2 className="text-heading">This is not an all-clear</h2>
-                <p className="text-soft">{new Intl.ListFormat('en').format(unknown.map(v => CHAINS[v.chainId].name))} did not answer, so we do not know if this wallet is exposed there. If it fails again, wait a minute.</p>
-                <div className="flex flex-wrap gap-2.5">
-                  {unknown.map(v => (
-                    <button key={v.chainId} type="button" className={button.secondary} onClick={() => retry(v.chainId)}>Check {CHAINS[v.chainId].name} again</button>
-                  ))}
-                </div>
+                <p className="text-soft">
+                  {unknown.some(v => v.limited)
+                    ? `Your network asked for too many checks in the last minute, so we did not read ${missing}. Wait a minute, then check again.`
+                    : `${missing} did not answer, so we do not know if this wallet is exposed there. If it fails again, wait a minute.`}
+                </p>
+                <button type="button" className={button.secondary} onClick={() => unknown.forEach(v => retry(v.chainId))}>Check {unknown.length === 1 ? missing : `${unknown.length} chains`} again</button>
               </section>
             )}
           </div>
@@ -189,12 +204,18 @@ function Result({ wallet, example, hacks, notChecked, bot }: Props & { wallet: A
               <p className="text-sm text-quiet">Each column is one hack, oldest on the left.{found.length > 0 && ' The highlighted marks are still open for this wallet.'}</p>
             </div>
             <Matrix hacks={hacks} rows={rowsOf(views)} label={finished ? summary : 'Checking'} />
-            <p className="max-w-[90ch] text-sm text-quiet">{wallet && finished && `${readSummary(done)} `}Not checked: {notChecked}</p>
+            <p className="text-sm text-quiet">{wallet && finished && `${readSummary(done)} `}Not checked: {notChecked}</p>
           </section>
         </div>
       </div>
     </main>
   )
+}
+
+function Copy({ text, what }: { text: string; what: string }) {
+  const [word, setWord] = useState('Copy')
+  const copy = () => navigator.clipboard.writeText(text).then(() => 'Copied', () => 'Not copied').then(setWord)
+  return <button type="button" onClick={copy} onBlur={() => setWord('Copy')} className={`${link} min-h-11 shrink-0 cursor-pointer font-sans text-sm font-medium`}><span aria-live="polite">{word}</span><span className="sr-only"> {what}</span></button>
 }
 
 const rowsOf = (views: Views) =>
@@ -211,7 +232,7 @@ export function TelegramAlerts({ wallet, bot }: { wallet: Address; bot?: string 
   if (!bot) return null
   return (
     <section className="flex animate-enter flex-wrap items-center justify-between gap-x-10 gap-y-4 rounded-lg border border-line bg-surface p-5 sm:px-6">
-      <div className="max-w-[62ch]">
+      <div>
         <h2 className="text-heading">Hear about the next hack</h2>
         <p className="text-soft">Our Telegram bot writes to you only when a hacked contract can take tokens from this wallet. Free, and you can stop at any time. Our only bot is @{bot}, and it never asks you to sign anything.</p>
       </div>
@@ -238,12 +259,12 @@ export function ChainCard({ id, view, hacks }: { id: ChainId; view?: ChainView; 
   }[state]
   return (
     <li className={`flex flex-col gap-3 rounded-lg border p-3.5 transition-colors duration-300 sm:px-4 ${look[0]}`}>
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+      <div className="flex flex-col gap-1">
         <span className="flex items-center gap-2 font-medium"><ChainLogo id={id} />{CHAINS[id].name}</span>
         <span className={`text-sm ${look[1]}`}>{text}</span>
       </div>
       <div className="mt-auto h-1 overflow-hidden rounded-full bg-cell-off"><div className={`h-full rounded-full ${look[2]}`} /></div>
-      <div className="flex flex-wrap justify-between gap-x-3 font-mono text-xs text-quiet">
+      <div className="flex flex-wrap justify-between gap-x-3 font-mono text-label text-quiet">
         <span>{view && (view.reads || view.state === 'unknown') ? `${view.reads.toLocaleString('en-US')} reads` : ' '}</span>
         <span>{hacks} hacks</span>
       </div>
@@ -261,7 +282,7 @@ function ExposureRow({ exposure: e, example, reading, onRevoke }: { exposure: Fo
     <li className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line px-5 py-4">
       <TokenLogo symbol={e.symbol} />
       <div className="min-w-0 flex-1 basis-60">
-        <p className={`text-lg leading-snug font-medium wrap-anywhere first-letter:uppercase ${e.empty ? '' : 'text-hot'}`}>{e.amount}</p>
+        <p className={`text-amount wrap-anywhere first-letter:uppercase ${e.empty ? '' : 'text-hot'}`}>{e.amount}</p>
         <p className="text-sm text-soft">{e.holding} {e.later}</p>
         <p className={`${mono} mt-1 flex items-start gap-2 text-quiet`}>
           <ChainLogo id={e.chainId} size={18} named />
@@ -299,7 +320,7 @@ export function HackPanel({ found, example = false, again = {}, onRevoke = () =>
       )}
       <div role="status">
         {!example && chains.map(id => (
-          <p key={id} className="flex flex-wrap items-center gap-x-3 border-b border-line bg-surface px-5 py-2.5 text-sm">
+          <p key={id} className="flex max-w-none flex-wrap items-center gap-x-3 border-b border-line bg-surface px-5 py-2.5 text-sm">
             {again[id] === 'reading' && `Reading ${CHAINS[id].name} again. A revoke can take a minute to confirm.`}
             {again[id] === 'open' && `Still open on ${CHAINS[id].name}. A revoke can take a minute to confirm.`}
             {again[id] === 'failed' && `We could not read ${CHAINS[id].name} just now, so this is what we knew before.`}

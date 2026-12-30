@@ -59,21 +59,33 @@ Text reaches at least 4.5:1 on every background it is used on. Tailwind's defaul
 
 **Schibsted Grotesk** for reading, **Geist Mono** for anything a machine produced or a person will press. Both are open source and served from our own domain.
 
-| Style | Size / line | Weight | Letter spacing | Use |
-|---|---|---|---|---|
-| `text-display` | 36–56 / 1.06 | 500 | -0.045em | Home heading |
-| `text-title` | 28–36 / 1.14 | 500 | -0.03em | Page heading, verdict |
-| `text-heading` | 22 / 1.3 | 500 | -0.025em | Sections |
-| body | 15 / 1.625 | 400 | 0 | Text |
-| small | 14 | 400 | 0 | Notes |
-| `label` | 12, mono, capitals | 400 | 0.02em | Table headers, figure names |
-| `mono` | 13 | 400 | 0 | Addresses, counts, amounts |
+These are all the text styles there are. Each is a token in `globals.css` with its line height, letter spacing and, where it says one, its weight. Sizes are shown in pixels at the browser's normal setting, and written in `rem`.
 
-Hierarchy comes from size, not weight. Nothing is heavier than 600, and only the wordmark uses that.
+| Style | Size / line | Weight | Letter spacing | Font | Use |
+|---|---|---|---|---|---|
+| `text-display` | 36–56 / 1.06 | 500 | -0.045em | Sans | Home heading, once |
+| `text-title` | 28–36 / 1.14 | 500 | -0.03em | Sans | Page heading, verdict |
+| `text-figure` | 22–26 / 1.35 | 500 | -0.025em | Sans | The key figures of a page |
+| `text-heading` | 22 / 1.3 | 500 | -0.025em | Sans | Sections, and the name of a panel |
+| `text-wordmark` | 20 / 1.4 | 600 | -0.025em | Sans | "Ajar" in the header, nothing else |
+| `text-amount` | 18 / 1.4 | 500 | -0.01em | Sans | The value a panel is about: what can be taken, a figure of a service |
+| `text-field` | 16 / 1.5 | 400 | 0 | Both | Fields on touch screens. Below 16px, Safari on iPhones zooms in |
+| `text-body` | 15 / 1.625 | 400 | 0 | Sans | Text, and fields with a mouse |
+| `text-sm` | 14 / 1.43 | 400 | 0 | Sans | Notes. Together with `quiet`, because one pixel alone is not a difference |
+| `text-code` | 13 / 1.625 | 400 | 0 | Mono | Addresses, counts and amounts in lists, commands |
+| `text-button` | 13 / 1.5 | 400 | 0.02em | Mono, capitals | Buttons |
+| `text-label` | 12 / 1.5 | 400 | 0.02em | Mono | Table headers and names of figures, in capitals. Counts inside a small card, without |
+
+- **Weight.** 400 is for reading. 500 is for headings, and for the one thing in a row or a field that a visitor looks for: the name of a hack or a chain, a label, a text link that stands alone. 600 is the wordmark. There is no bold.
+- **Never two signals at once for the same step.** Size makes the level, 500 marks a name inside a level, `quiet` marks what can be skipped.
+- **Follows the browser.** A visitor can set a larger font size, and every style grows with it by the same amount. A size in pixels would stay small while the notes around it grow.
+- **Measure.** A paragraph is at most `58ch`, which is about 75 characters in this font. That is set once, for every `p`. A paragraph that is a band or a box says `max-w-none`.
+- **Line breaks.** Headings are balanced and paragraphs avoid a last word alone. Both are set once too.
+- **Locked.** Tailwind's own sizes, weights, line heights and letter spacings are switched off, as with colour, and `test/type.test.ts` refuses a size typed by hand. A new style needs a row here first.
 
 ## Buttons
 
-Geist Mono 13px, capitals, 4px corners, 1px border, colour change in 150 ms.
+`text-button`, 4px corners, 1px border, colour change in 150 ms.
 
 | Style | Look | Use |
 |---|---|---|
@@ -114,7 +126,7 @@ The wallet stands after `#`, because a browser never sends that part to a server
 
 | Component | File | States |
 |---|---|---|
-| Wallet field | `wallet-form.tsx` | Empty, filled, focus, invalid (red border, and the field gets the focus), checking again. A press on Check before the script has loaded is kept. The field has no name, so the wallet cannot get into the URL |
+| Wallet field | `wallet-form.tsx` | Empty, filled, focus, looking up a name, invalid (red border, and the field gets the focus), checking again. Takes an address or an ENS name. 16px on touch screens, because Safari on iPhones zooms in below that. A press on Check before the script has loaded is kept. The field has no name, so the wallet cannot get into the URL |
 | Chain card | `checker.tsx` | Reading, nothing found, could not check, open approvals |
 | Hack panel | `checker.tsx` | One per hack, with one row and one Revoke button per approval. After a visit to Revoke.cash: reading again, still open, could not read |
 | Door, closing door | `door/door.tsx` | Loading and no WebGL: a picture and the words. Ready: the door can be pushed. The place of the door is in `door/frame.ts` and in `globals.css`; change both together |
@@ -124,6 +136,8 @@ The wallet stands after `#`, because a browser never sends that part to a server
 | Example | `checker.tsx`, `example.ts` | The whole way, with real hacks, made-up balances, and a label that says so from the start. Its Revoke opens nothing, and it shows no number of reads. Never a real exposed wallet |
 | Hack matrix | `matrix.tsx` | One column per hack, one row per chain, under a result: reading, done, unknown, open |
 | Hack list | `hack-list.tsx` | Table on wide screens, stacked rows on phones |
+| Hack search | `hack-search.tsx` | All, some, none. Narrows the list by name and chain. An empty answer never says that a project was not hacked |
+| Whose result it is | `checker.tsx` | The whole address under the verdict, with Copy. The field above can be changed and cuts it on phones |
 | Service panel | `status/page.tsx` | Working, or a dashed border with the reason. Never red: red is for exposure |
 | Theme toggle | `theme-toggle.tsx` | Follows the system until used |
 
@@ -143,7 +157,7 @@ With "reduce motion" on, all of it is off. The door is still there, and changes 
 
 ## Words
 
-- Say what was found, never "safe". Clear reads "No exposure found", and names chains we do not read.
+- Say what was found, never "safe". Clear reads "No exposure found", and says at once how many tokens on each chain we ask about and which chains we do not read. The number comes from the data, never from a text.
 - Every Revoke button comes with the warning about fake copies of Revoke.cash.
 - After a revoke, name the hack that "can no longer take your USDC" only when nothing of it is left open and every chain answered.
 - Name the source that answered. If PublicNode answered part of a check, the page says how much.

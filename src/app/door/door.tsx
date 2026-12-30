@@ -66,9 +66,9 @@ export function Door({ hack }: { hack?: Named }) {
       {state === 'ready' && frame && <Grip frame={frame} scene={scene.current!} push={push} tried={() => setTried(true)} />}
       {/* On phones the words stand before the door, on wide screens beside it, like the label of a picture. */}
       {hack && (
-        <div className="absolute right-[calc(30%+94px)] bottom-[calc(var(--floor)+16px)] left-5 text-sm leading-normal text-soft sm:left-6 lg:right-[max(24px,50%-640px)] lg:bottom-[calc(var(--floor)+138px)] lg:left-[calc(var(--foot)+var(--door)*0.295)] lg:max-w-[200px]">
-          <h2 className="font-semibold"><a href={`/hacks/${hack.slug}`} className={`${link} flex min-h-11 items-end`}>{hack.name}</a></h2>
-          <p aria-live="polite" className="mt-1 mb-1.5 lg:min-h-[7.5em]">
+        <div className="absolute right-[calc(30%+var(--door)*0.2714+14px)] bottom-[calc(var(--floor)+16px)] left-5 text-sm text-soft sm:left-6 lg:right-[max(24px,50%-640px)] lg:bottom-[calc(var(--floor)+138px)] lg:left-[calc(var(--foot)+var(--door)*0.295)] lg:max-w-[200px]">
+          <h2 className="font-medium"><a href={`/hacks/${hack.slug}`} className={`${link} flex min-h-11 items-end`}>{hack.name}</a></h2>
+          <p aria-live="polite" className="mt-1 mb-1.5 lg:min-h-[7.15em]">
             {/* Counted with `npm run demo` on 30 December 2026. */}
             {tried
               ? 'It does not stay shut. An old approval stays open until you revoke it.'

@@ -3,7 +3,7 @@ import incidents from '../data/incidents.json' with { type: 'json' }
 import nfts from '../data/nfts.json' with { type: 'json' }
 import own from '../data/own.json' with { type: 'json' }
 import tokens from '../data/tokens.json' with { type: 'json' }
-import type { ChainId } from './chains.ts'
+import { CHAIN_IDS, type ChainId } from './chains.ts'
 
 export type Incident = {
   slug: string
@@ -50,5 +50,12 @@ export function withOwn(list: Dataset, approved: OwnHack[] = [], hidden: string[
     nfts: unique([...list.nfts, ...(own.nfts as NftApproval[]), ...approved.flatMap(h => h.nfts)], n => `${key(n)}:${n.contract.toLowerCase()}`),
   }
 }
+
+// `21 to 51`: a wallet can hold tokens we never ask about, so every all-clear says how many we do.
+export function tokensPerChain({ tokens }: Pick<Dataset, 'tokens'>): string {
+  const counts = CHAIN_IDS.map(id => tokens.filter(t => t.chainId === id).length)
+  return `${Math.min(...counts)} to ${Math.max(...counts)}`
+}
+export const coverage = (data: Pick<Dataset, 'tokens'>) => `Ajar checks ${tokensPerChain(data)} common tokens on each chain, not every token.`
 
 export const loadDataset = (): Dataset => withOwn({ ...publicList, tokens: tokens as Token[], nfts: nfts as NftApproval[] })
