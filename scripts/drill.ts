@@ -1,10 +1,10 @@
 // Runs the built site with some services out of reach, to see what a visitor gets then. Nothing is written: the live database is opened read-only.
 // Usage: BLOCK=blockmachine.io npm run drill
 // BLOCK is a list of parts of host names, such as `blockmachine.io,publicnode.com`, and `database`.
-import { rmSync } from 'node:fs'
+import { existsSync, rmSync } from 'node:fs'
 
 const blocked = (process.env.BLOCK ?? '').split(',').filter(Boolean)
-process.loadEnvFile('.env')
+if (existsSync('.env')) process.loadEnvFile('.env')
 if (blocked.includes('database')) {
   process.env.DATABASE_URL = 'postgres://nobody:nothing@127.0.0.1:1/none'
 } else if (process.env.DATABASE_URL) {

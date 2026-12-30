@@ -1,157 +1,105 @@
 # Ajar
 
-**When a contract you once approved gets hacked, find out if your wallet is still exposed. Free, no wallet connection.**
+**When a contract you once approved gets hacked, Ajar tells you if your wallet is still exposed. Free, no wallet connection.**
 
-*Ajar* means a door left slightly open. An old token approval is one: you let a contract in, and never closed the door. (This project was called StillExposed until 25 December 2026.)
+[Check a wallet](https://ajar-five.vercel.app) · [Telegram bot](https://t.me/ajar_alerts_bot) · [Are the subnets working right now?](https://ajar-five.vercel.app/status)
 
-> **Early stage.** Started on 24 December 2026. The wallet check works, on a web page and in the terminal. A Telegram bot watches wallets and writes when one is exposed. Early detection runs silently while we measure it, and alerts nobody.
+![A result for an example wallet: a hacked PoolTogether contract can take all its USDC, with a button to revoke](docs/images/example-result.png)
+
+*No wallet at hand? The home page has a link to this example.*
+
+*Ajar* means a door left slightly open. An old token approval is one: you let a contract in, and never closed the door.
 
 ## The problem
 
-DeFi users give smart contracts permission to move their tokens. These approvals do not expire. When a contract is hacked, the attacker can use old approvals to take tokens from wallets, sometimes years later.
+To use a DeFi app, you give its contract permission to move your tokens. That approval does not expire. If the contract is hacked years later, the attacker can use it to empty your wallet, without a new signature from you.
 
-Public warnings do not reach everyone. In the PoolTogether hack on 15 December 2026, one transaction moved USDC from 55 addresses to a single receiver. When we checked 9 days later, **54 of them still had an approval to a hacked contract**. USDC they receive can be taken again, up to the amount they approved.
+- **People stay exposed.** One transaction of the PoolTogether hack on 15 December 2026 took USDC from 55 addresses. On 30 December, 53 of them still approved a hacked contract. `npm run demo` counts them again from live data.
+- **It is common.** On 25 December we found 86,537 open NFT approvals to hacked contracts on Ethereum, from 55,004 wallets ([method](docs/design.md#6-key-technical-decisions)).
+- **Few people check.** In [a study of 493 DeFi users](https://arxiv.org/abs/2406.15709), 10.8% of those worried about rug pulls regularly check and revoke approvals. Its authors suggest a reminder.
 
-You can reproduce that number from live chain data with `npm run demo`. It covers one transaction, so it shows that the problem exists, not how common it is.
+Ajar is for people who used DeFi or NFT apps, forgot what they approved, and do not follow security news.
 
-NFT approvals show how common it is. On 25 December 2026 we read every collection-wide NFT approval given on Ethereum since 2018 to the hacked contracts on our list, and checked the 121,469 that fall in the collections we cover. **86,537 of them are still open, from 55,004 wallets.** At least 2,938 of those wallets hold an NFT in such a collection right now; 5% of the balances could not be read. "Open" means the approval was never removed. We did not test whether each one can still be used. One listed contract, with 28 open approvals, was paused after its hack. The one with the most, 71,507, could not be paused, according to [the researcher who reported it](https://x.com/0xQuit/status/2103410682368512505).
+## It found a hack before the public list did
+
+On 26 December 2026, old approvals to Velo Protocol were used to take tokens from 730 wallets. [The project's warning](https://unchainedcrypto.com/crypto-payments-project-velo-says-220-million-of-its-tokens-were-taken-from-users-wallets) named neither the contract nor the network.
+
+On 29 December, the first run of our search found the reports through Desearch. Harnyx named the contracts, and we proved three of them on the chain. Fifteen minutes after the search started, [the hack was on our site](https://ajar-five.vercel.app/incidents/velo-farm-bridge). A day later, the public list we also use still did not have it.
+
+This is one case, not a statistic. We are measuring the speed until 17 January.
+
+## How it works
+
+```mermaid
+flowchart LR
+  X[Posts on X] --> D[Desearch, SN22<br/>finds reports]
+  D --> H[Harnyx, SN67<br/>names the contract]
+  H --> P[blockmachine, SN19<br/>looks for on-chain proof]
+  P --> O{A person<br/>approves}
+  O --> S[Hack list]
+  O --> R[Hippius, SN75<br/>locked record]
+  L[Revoke.cash list] --> S
+  R -. if our database is down .-> S
+  S --> C[blockmachine, SN19<br/>reads the approvals of a wallet]
+  C --> W[Web page]
+  C --> T[Telegram alerts]
+```
+
+| Subnet | What it does here | Without it |
+|---|---|---|
+| [blockmachine, SN19](https://blockmachine.io) | Reads about 30,000 approvals for each wallet on six chains, and the transactions that prove a hack | No proof of new hacks. Checks depend on one public RPC |
+| [Desearch, SN22](https://desearch.ai) | Searches X every hour for reports of new hacks | We wait for the public list. It takes a median of 16.5 hours after the first post it cites |
+| [Harnyx, SN67](https://harnyx.ai) | Researches a report and names the hacked contract, with sources | A report stays a rumour without an address to check |
+| [Hippius, SN75](https://hippius.com) | Keeps a record of the hacks we proved, locked for a year. Not even we can change it | With our database down, an approved hack can be missing |
+
+**AI proposes, and never decides.** In our tests, Desearch found 17 of 18 past hacks. Harnyx named a correct contract in all 14 hacks where it finished, but its sources did not always hold up. So the app looks for proof on the chain, and a person approves every hack that we add.
+
+**A failed check is never good news.** We took each part away to see what a visitor gets. With Subnet 19 down, PublicNode answers and the page says so. With both down, it reads "We could not check this wallet". [All eight cases](docs/running.md#when-a-part-is-down)
+
+**It is fast.** On the live site a check takes 1 to 2 seconds, and about 3 for the first one after a pause. In our test on 30 December, Subnet 19 answered every read.
+
+## Compared with Revoke.cash
+
+Revoke.cash is a good tool. We use its public hack list, and our Revoke button opens it. Prices are from [its site](https://revoke.cash/premium) on 30 December 2026.
+
+| | Ajar | Revoke.cash |
+|---|---|---|
+| Check past hacks on several chains at once | Free, six chains | $99 a year. Free for one chain at a time |
+| Watch a wallet | Free alerts and reminders on Telegram | $199 a year, and it revokes for you |
+| Hacks that are not on its list yet | Yes, after a proof and a review | – |
+| All your approvals, on 70+ networks | No | Yes |
+| Revoke | Opens Revoke.cash | Yes |
 
 ## Try it
 
-**On the web:** https://ajar-five.vercel.app
-
-**Are the subnets working right now?** https://ajar-five.vercel.app/status shows whether each one answers, and how often we really called it.
-
-Or run it yourself.
-
-You need Node.js 22.18 or newer. No API keys are needed.
+You need Node.js 22.18 or newer. The wallet check needs no keys and no account.
 
 ```bash
 npm install
 npm run dev      # the web page, on http://localhost:3000
-npm run demo     # reproduces the finding above
+npm run demo     # counts the PoolTogether wallets that are still exposed
 npm run check -- 0xYourWalletAddress
+npm test         # needs no network
 ```
 
-The check is read-only. It never asks you to connect a wallet or sign anything. The address you enter is sent to Subnet 19's public RPC endpoints to read its approvals. Reads that Subnet 19 does not answer are sent to PublicNode, a public RPC. This tool does not store the address.
+Alerts, early detection and the locked record need a database and keys: see [docs/running.md](docs/running.md).
 
-Output of `npm run demo` on 24 December 2026, shortened:
+**Privacy.** The check is read-only and stores no wallet. To read its approvals, we send the address to Subnet 19, or to PublicNode if Subnet 19 does not answer. The bot stores your chat id, your wallets and what it sent you. `/delete` erases all of it.
 
-```
-In the PoolTogether hack on 15 December 2026, one transaction moved USDC from 55 addresses to a single receiver.
-Right now, 54 of them still allow a hacked contract to take their USDC.
+## What it cannot do
 
-Ethereum   EXPOSED
-  PoolTogether Pod Hack, 2026-12-15
-  Contract 0x6F5587E191C8b222F634C78111F97c4851663ba4 can take all your USDC.
-  You hold 0 USDC now. Any USDC you receive later is at risk.
-Optimism   no exposure found
-BNB Chain  no exposure found
-Polygon    no exposure found
-Base       no exposure found
-Arbitrum   no exposure found
-```
+- It does not prevent a hack, and an alert can come too late for the first theft. It helps against the next one, and protects what you receive later.
+- It reads Ethereum, Optimism, BNB Chain, Polygon, Base and Arbitrum. NFT approvals are checked on Ethereum only.
+- It checks about 50 common tokens per chain, not every token, and no Permit2 approvals.
 
-`npm run check` exits with 1 if an exposure is found, 2 if a chain could not be checked, and 0 otherwise.
+[The full list](docs/running.md#what-it-does-not-check)
 
-## How it uses Bittensor
+## More
 
-| Subnet | Role | Status |
-|---|---|---|
-| [blockmachine, SN19](https://blockmachine.io) | Reads approvals and balances on Ethereum, Optimism, BNB Chain, Polygon, Base and Arbitrum | **Working** |
-| Desearch, SN22 | Finds the first public reports of a new hack | Trial run, a person approves every result |
-| Harnyx, SN67 | Researches a report and proposes the hacked contract, with sources. An on-chain check or a person confirms it | Trial run, a person approves every result |
-| [Hippius, SN75](https://hippius.com) | Keeps a locked record of every hack we proved ourselves. The site reads it when our database is down | **Working** |
+- [docs/design.md](docs/design.md): the measurements and decisions behind it
+- [docs/running.md](docs/running.md): run your own, outages, and all limits
+- [docs/design-system.md](docs/design-system.md): colour, type and words
 
-One wallet check is about 30,000 on-chain reads, in about 18 requests. On 30 December 2026 we ran 6 checks in a row on the live site. The first took 3.5 seconds and the others between 1.1 and 2.0, and Subnet 19 answered every read.
+Everything here was written during the 2026 Bittensor Global Hackathon (Track 3), from 24 December 2026. Until 25 December the project was called StillExposed.
 
-From one computer without a key, SN19 allows 60 requests a minute, which is about 3 wallets. Beyond that it refuses, and PublicNode answers instead for the next 30 seconds. The result always says who answered.
-
-### When a part is down
-
-We took each part away on 30 December 2026, and looked at what a visitor gets. `BLOCK=blockmachine.io npm run drill` repeats this on your computer after a build; `scripts/drill.ts` has the other names. The rows for Desearch and Harnyx come from the hourly job, run against stand-ins for both services.
-
-| Down | What happens |
-|---|---|
-| Subnet 19 | PublicNode answers, and the result says so |
-| Subnet 19 and PublicNode | "We could not check this wallet", with a button for each chain. Never an all-clear |
-| One chain | "No exposure found so far, but Polygon could not be checked" |
-| Desearch, for 3 hours | The public list still works. The first search afterwards reaches back, and found the hack that was reported meanwhile |
-| Harnyx, for 2 hours | The report waits. It was researched once when Harnyx was back, and paid for once |
-| Hippius | The site works, and a decision of the owner still counts. The next hourly run writes what is missing |
-| Our database | Approved hacks come from the record on Hippius. The status page says what it cannot know. Telegram alerts stop until it is back, and the scheduler gets an error |
-| GitHub | The site keeps the list it has, and the scheduler gets an error |
-
-## What it does not check yet
-
-- NFT approvals outside Ethereum
-- Less common NFT collections, beyond the 3,000 most approved to each hacked contract
-- Approvals of one single NFT, and Permit2 approvals
-- Tokens outside a list of about 50 common ones per chain, and the tokens taken in the hacks we added ourselves
-- One incident with more than 6,000 contracts (`arcadia-finance`)
-- Chains other than the six above, such as Avalanche, Unichain and Fantom
-- NFT approvals to a hack added since our last NFT scan. The page names these hacks
-- In the terminal, hacks added to the [public list](https://github.com/RevokeCash/approval-exploit-list) after the date shown in the report. Run `npm run sync`, then `npm run sync:nfts`, to get a newer copy. The website refreshes its list by itself
-- Incidents the public list marks as fixed
-
-If a chain cannot be read, the tool says so. It never treats a failed check as good news.
-
-## Design and roadmap
-
-The full design, with the measurements behind each decision, is in [docs/design.md](docs/design.md). The rules for colour, type, buttons and motion are in [docs/design-system.md](docs/design-system.md).
-
-1. Desearch and Harnyx are tested. Desearch found a report for 17 of 18 hacks from 2025 and 2026, without being told which post to look for. Harnyx is weaker: it named a correct contract in all 14 past hacks where its research completed, but its sources did not always hold up, so it proposes and never confirms
-2. The wallet page and Telegram alerts are done. Next: reading many wallets at once, so the hourly run can grow beyond about 100
-3. Early detection, run silently first and measured against how long the public list takes today (median 16.5 hours after the first cited post, over 18 incidents)
-
-## Development
-
-```bash
-npm test            # unit tests, no network needed
-npm run typecheck
-npm run build && npm start   # production build
-npm run sync        # refresh the incident list, and add tokens to the token list
-npm run sync:nfts   # rebuild the NFT list from Ethereum's history, about 20 minutes
-```
-
-### Keeping the hack list current
-
-The website reads the public list while it runs, so a new hack appears without a deploy. `GET` or `POST /api/refresh` with the header `Authorization: Bearer <CRON_SECRET>` does this now; a scheduler such as [cron-job.org](https://cron-job.org) should call it every hour. Set `CRON_SECRET` to a long random text on the server. Without it the endpoint refuses every call, and visits refresh the list instead, at most once an hour.
-
-If the source is down, has an entry we cannot read, or lost a hack we know, the endpoint answers 502 and the site keeps the list it has.
-
-### Telegram alerts
-
-A person sends the bot a wallet, or presses the button under a check. `POST /api/alerts`, with the same header as above, then checks every watched wallet once an hour. The bot writes when a hacked contract can take tokens, reminds after 24 and 72 hours while there is something to take, and says once when the approval is gone. A chain that did not answer is never reported as clear.
-
-We store the chat id, the wallet and what we sent. `/delete`, or blocking the bot, erases it.
-
-To run your own: create a bot with [@BotFather](https://t.me/BotFather), set `DATABASE_URL`, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_BOT_NAME`, then run `npm run db:setup`. After the site is deployed, run `npm run telegram:setup -- https://your-site`.
-
-### Hacks we add ourselves
-
-Some hacks are on our site before the public list has them. An entry needs an on-chain proof: at least three wallets that approved the contract and lost tokens in transactions that somebody else sent. When the public list gets the same contract, its entry replaces ours. The tokens that were taken go in too, because we only see tokens on our list.
-
-When Harnyx names a contract, the app reads the transactions in its sources through Subnet 19 and counts these wallets. The owner gets the result on Telegram, with the numbers, and decides: **nothing goes on the site without a person's approval**. Tried on 16 past hacks and 9 traps, this proves 5 of the hacks and none of the traps. For the others, the owner can send a transaction with `/proof`.
-
-To use this, send `/id` to your bot and set the number as `TELEGRAM_OWNER_ID`. `npm run sync:own` copies approved hacks from the database into `data/own.json`, so that a build has them too.
-
-The first one is Velo Protocol, on 29 December 2026. Desearch found the posts, Harnyx named the contracts, and we confirmed three of its four on BNB Chain.
-
-### The locked record
-
-A decision of the owner is also written to Hippius, Subnet 75: one file for each hack we proved ourselves. The bucket uses [Object Lock](https://docs.hippius.com/storage/s3/object-lock) in COMPLIANCE mode, so for a year nobody can change or delete a version, not even we. A mistake gets a new version that says `removed`. The time on it comes from Hippius; it is not a proof on a blockchain. The record holds no wallet and no text of a post.
-
-It has two uses. When the database is down, the site reads these hacks from the record, so an exposed wallet is not called clear. And anyone can open the file from the page of the hack and see when we published it.
-
-Set `HIPPIUS_BUCKET`, `HIPPIUS_ACCESS_KEY_ID` and `HIPPIUS_SECRET_ACCESS_KEY`, then run `npm run record:setup -- 365` once. Without these settings the app works as before. `/api/alerts` writes what is missing every hour.
-
-### Early detection, trial run
-
-`GET` or `POST /api/watch`, with the same header, looks for new reports of approval hacks. Every hour it searches X through Desearch, groups the posts it finds by project, asks Harnyx to research at most three of them a day, and saves everything with its time. **It alerts nobody but the owner, who decides what is shown on the site.** We compare its times with the public list first.
-
-It needs a PostgreSQL database and three settings: `DATABASE_URL`, `DESEARCH_API_KEY` and `HARNYX_API_KEY`. `npm run db:setup` creates the tables. The endpoint answers before the work is done, and answers 502 when the run before it failed. At 0:00 and 12:00 UTC it answers without an error even then, so that a scheduler does not switch the job off during a long outage.
-
-## Data and licence
-
-The code is under the [MIT licence](LICENSE). Incident data comes from Revoke.cash's approval-exploit-list, also MIT. See [NOTICE](NOTICE).
+The code is under the [MIT licence](LICENSE). The hack list comes from Revoke.cash's [approval-exploit-list](https://github.com/RevokeCash/approval-exploit-list), also MIT. See [NOTICE](NOTICE).
