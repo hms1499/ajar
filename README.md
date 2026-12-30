@@ -45,7 +45,9 @@ Ethereum   EXPOSED
   PoolTogether Pod Hack, 2026-12-15
   Contract 0x6F5587E191C8b222F634C78111F97c4851663ba4 can take all your USDC.
   You hold 0 USDC now. Any USDC you receive later is at risk.
+Optimism   no exposure found
 BNB Chain  no exposure found
+Polygon    no exposure found
 Base       no exposure found
 Arbitrum   no exposure found
 ```
@@ -56,23 +58,23 @@ Arbitrum   no exposure found
 
 | Subnet | Role | Status |
 |---|---|---|
-| [blockmachine, SN19](https://blockmachine.io) | Reads approvals and balances on Ethereum, BNB Chain, Base and Arbitrum | **Working** |
+| [blockmachine, SN19](https://blockmachine.io) | Reads approvals and balances on Ethereum, Optimism, BNB Chain, Polygon, Base and Arbitrum | **Working** |
 | Desearch, SN22 | Finds the first public reports of a new hack | Trial run, a person approves every result |
 | Harnyx, SN67 | Researches a report and proposes the hacked contract, with sources. An on-chain check or a person confirms it | Trial run, a person approves every result |
 | [Hippius, SN75](https://hippius.com) | Keeps a locked record of every hack we proved ourselves. The site reads it when our database is down | **Working** |
 
-One wallet check is about 25,000 on-chain reads, in about 14 requests. On 25 December 2026 we ran 20 checks in a row through the page's API, twice. The median was 3.2 and 2.5 seconds, and the 95th percentile 4.8 and 3.4 seconds.
+One wallet check is about 30,000 on-chain reads, in about 18 requests. On 30 December 2026 we ran 12 checks in a row through the page's API. The median was 3.4 seconds, the slowest 4.9 seconds, and every chain could be checked.
 
-Without a key, SN19 allows 60 requests a minute, which is about 4 wallets. Beyond that it refuses, and PublicNode answers instead for the next 30 seconds. In those runs, PublicNode answered most of the requests. A free SN19 key raises the limit and is the next step before launch.
+Without a key, SN19 allows 60 requests a minute, which is about 3 wallets. Beyond that it refuses, and PublicNode answers instead for the next 30 seconds. In that run, PublicNode answered two thirds of the reads. A free SN19 key raises the limit and is the next step before launch.
 
 ## What it does not check yet
 
-- NFT approvals on BNB Chain, Base and Arbitrum
+- NFT approvals outside Ethereum
 - Less common NFT collections, beyond the 3,000 most approved to each hacked contract
 - Approvals of one single NFT, and Permit2 approvals
 - Tokens outside a list of up to 50 common ones per chain, and the tokens taken in the hacks we added ourselves
 - One incident with more than 6,000 contracts (`arcadia-finance`)
-- Chains other than Ethereum, BNB Chain, Base and Arbitrum
+- Chains other than the six above, such as Avalanche, Unichain and Fantom
 - NFT approvals to a hack added since our last NFT scan. The page names these hacks
 - In the terminal, hacks added to the [public list](https://github.com/RevokeCash/approval-exploit-list) after the date shown in the report. Run `npm run sync`, then `npm run sync:nfts`, to get a newer copy. The website refreshes its list by itself
 - Incidents the public list marks as fixed

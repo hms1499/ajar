@@ -57,6 +57,26 @@
      "address": "0xccc715f90B31ca93eCEA9FA22F9A70ac02486e12"
     },
     {
+     "chainId": 137,
+     "address": "0xD83d960deBEC397fB149b51F8F37DD3B5CFA8913"
+    },
+    {
+     "chainId": 137,
+     "address": "0x8B85229E40B7ECe4161d640D29760128B524eFF6"
+    },
+    {
+     "chainId": 10,
+     "address": "0xD83d960deBEC397fB149b51F8F37DD3B5CFA8913"
+    },
+    {
+     "chainId": 10,
+     "address": "0x4141A00cEA4C294DfE67e47c75B1c02F6E782dFF"
+    },
+    {
+     "chainId": 10,
+     "address": "0x86C51034949D047175694826B8abBce7b9635D87"
+    },
+    {
      "chainId": 56,
      "address": "0x03BE7eFd24efaD6539931CeaAEEb5E02868bdB63"
     },
@@ -210,6 +230,46 @@
     {
      "chainId": 56,
      "address": "0x6A3EbE48a297a61048ddbeB0eF62da4E35eF11f2"
+    },
+    {
+     "chainId": 137,
+     "address": "0x13047b242dd799340FDC1FF8DF8038A06F5b2A38"
+    },
+    {
+     "chainId": 137,
+     "address": "0x02DED9052B696F9848FA909D8923E02c69625ae5"
+    },
+    {
+     "chainId": 137,
+     "address": "0x8CfC23414d758F7A5eCB922947a19C7380eAc61b"
+    },
+    {
+     "chainId": 137,
+     "address": "0x294C94559C7449B44015CE692E3D2fB75845abFc"
+    },
+    {
+     "chainId": 137,
+     "address": "0xF59aa1208f398a699C31271b036dF30B0BD63149"
+    },
+    {
+     "chainId": 137,
+     "address": "0x1fD991fb6c3102873ba68a4e6e6a87B3a5c10271"
+    },
+    {
+     "chainId": 137,
+     "address": "0x4F9D3EeB422f48Aa71dC553b7f26948f31C8c503"
+    },
+    {
+     "chainId": 137,
+     "address": "0x9f019142f8Fd51f97c8Da95D4f84551860f63117"
+    },
+    {
+     "chainId": 137,
+     "address": "0xA0f88C98578e85AcfaD30cfFABF3932053cb2103"
+    },
+    {
+     "chainId": 137,
+     "address": "0x8F85EE1c0a96734cb76870106DD9C016db6dE09A"
     }
    ]
   },
@@ -448,6 +508,10 @@
     {
      "chainId": 56,
      "address": "0x75eB01BF6E265e2a7dbba1644913b5ADf0cC12DE"
+    },
+    {
+     "chainId": 137,
+     "address": "0xF6463845B0B9D9D33D8E2bcB6C628bc5cB1AD133"
     }
    ]
   },
@@ -548,6 +612,14 @@
      "address": "0xEE030ec6F4307411607E55aCD08e628Ae6655B86"
     },
     {
+     "chainId": 10,
+     "address": "0xEE030ec6F4307411607E55aCD08e628Ae6655B86"
+    },
+    {
+     "chainId": 137,
+     "address": "0xEE030ec6F4307411607E55aCD08e628Ae6655B86"
+    },
+    {
      "chainId": 1,
      "address": "0xEE0319cF0BCa5d09333f9F6277743E8De31bD69A"
     },
@@ -561,6 +633,14 @@
     },
     {
      "chainId": 42161,
+     "address": "0xEE0319cF0BCa5d09333f9F6277743E8De31bD69A"
+    },
+    {
+     "chainId": 10,
+     "address": "0xEE0319cF0BCa5d09333f9F6277743E8De31bD69A"
+    },
+    {
+     "chainId": 137,
      "address": "0xEE0319cF0BCa5d09333f9F6277743E8De31bD69A"
     }
    ]
@@ -626,6 +706,46 @@
     {
      "chainId": 56,
      "address": "0x1FDCA2422668B961E162A8849dc0C2feaDb58915"
+    },
+    {
+     "chainId": 137,
+     "address": "0x97eBF27d40D306aD00bb2922E02c58264b295a95"
+    },
+    {
+     "chainId": 137,
+     "address": "0xf009c28b2D9E13886105714B895f013E2e43EE12"
+    },
+    {
+     "chainId": 137,
+     "address": "0x97dfbEF4eD5a7f63781472Dbc69Ab8e5d7357cB9"
+    },
+    {
+     "chainId": 137,
+     "address": "0xf326b42A237086F1De4E7D68F2d2456fC787bc01"
+    },
+    {
+     "chainId": 137,
+     "address": "0x2E1A74a16e3a9F8e3d825902Ab9fb87c606cB13f"
+    },
+    {
+     "chainId": 137,
+     "address": "0x18D755c981A550B0b8919F1De2CDF882f489c155"
+    },
+    {
+     "chainId": 137,
+     "address": "0x500C3877650c6C08A59D425d27441eAe847EcfDa"
+    },
+    {
+     "chainId": 137,
+     "address": "0x949cc03E43C24A954BAa963A00bfC5ab146c6CE7"
+    },
+    {
+     "chainId": 137,
+     "address": "0xfe4F0eb0A1Ad109185c9AaDE64C48ff8e928e54B"
+    },
+    {
+     "chainId": 137,
+     "address": "0xd39Ff512C3e55373a30E94BB1398651420Ae1D43"
     }
    ]
   },
@@ -651,7 +771,15 @@
      "address": "0x5895da888Cbf3656D8f51E5Df9FD26E8E131e7CF"
     },
     {
+     "chainId": 137,
+     "address": "0x9c8B72f0D43BA23B96B878F1c1F75EdC2Beec9F9"
+    },
+    {
      "chainId": 42161,
+     "address": "0x9c8B72f0D43BA23B96B878F1c1F75EdC2Beec9F9"
+    },
+    {
+     "chainId": 10,
      "address": "0x9c8B72f0D43BA23B96B878F1c1F75EdC2Beec9F9"
     }
    ]
@@ -675,6 +803,10 @@
     {
      "chainId": 1,
      "address": "0xF169BD68ED72B2fdC3C9234833197171AA000580"
+    },
+    {
+     "chainId": 137,
+     "address": "0x7CAEC5E4a3906d0919895d113F7Ed9b3a0cbf826"
     }
    ]
   },
@@ -807,6 +939,14 @@
      "address": "0x1360232dC0461784f7496aA2360Fe7AEE2CA7226"
     },
     {
+     "chainId": 137,
+     "address": "0xAfb2423F447D3e16931164C9970B9741aAb1723E"
+    },
+    {
+     "chainId": 137,
+     "address": "0x20766cEa4f4ff91e389B0FcE9fA89EE5111445CC"
+    },
+    {
      "chainId": 8453,
      "address": "0xAfb2423F447D3e16931164C9970B9741aAb1723E"
     },
@@ -889,6 +1029,14 @@
     {
      "chainId": 42161,
      "address": "0x7222B106ACaC96Dc5DbDBB4Eefa7649Dd1f5d434"
+    },
+    {
+     "chainId": 137,
+     "address": "0x67d35DD5f03f8C9fdaC4056743456aC0C27711Ec"
+    },
+    {
+     "chainId": 10,
+     "address": "0x11976D208e1F86e26c3A8c5C97d1DB42eF5b44b2"
     },
     {
      "chainId": 56,
@@ -1005,11 +1153,27 @@
      "address": "0x00008c6Dc619b0ea53dd8d02B58Bb726aFc40000"
     },
     {
+     "chainId": 137,
+     "address": "0x0000eaab14253e1421aef4F48eE539F2653C0000"
+    },
+    {
+     "chainId": 137,
+     "address": "0x00008c6Dc619b0ea53dd8d02B58Bb726aFc40000"
+    },
+    {
      "chainId": 42161,
      "address": "0x0000eaab14253e1421aef4F48eE539F2653C0000"
     },
     {
      "chainId": 42161,
+     "address": "0x00008c6Dc619b0ea53dd8d02B58Bb726aFc40000"
+    },
+    {
+     "chainId": 10,
+     "address": "0x0000eaab14253e1421aef4F48eE539F2653C0000"
+    },
+    {
+     "chainId": 10,
      "address": "0x00008c6Dc619b0ea53dd8d02B58Bb726aFc40000"
     },
     {
@@ -1075,6 +1239,10 @@
     {
      "chainId": 56,
      "address": "0x250CE5a8d8a8F0345Fb8708E0575C8Ede7710c14"
+    },
+    {
+     "chainId": 137,
+     "address": "0x250CE5a8d8a8F0345Fb8708E0575C8Ede7710c14"
     }
    ]
   },
@@ -1101,6 +1269,10 @@
     {
      "chainId": 56,
      "address": "0x375E05F6e12028e933ce598Ad1BEd7f1194aB071"
+    },
+    {
+     "chainId": 137,
+     "address": "0xACfaAa9Da11e66a8Cc8AF8E3D844673968FFf63f"
     }
    ]
   },
@@ -1372,6 +1544,46 @@
      "address": "0x3ecffc1b9409BdeE2380D2B9A2BD8B0F85d46e80"
     },
     {
+     "chainId": 137,
+     "address": "0x000067464bdCBeC51051ddCcE8551e702F130000"
+    },
+    {
+     "chainId": 137,
+     "address": "0xBD84327e2d59d6aa2CCc416Ca76889776F3625d5"
+    },
+    {
+     "chainId": 137,
+     "address": "0xcEC339E6EcDF55fD201B2eFe5cA1154B2deAF80F"
+    },
+    {
+     "chainId": 137,
+     "address": "0x1A535127C548FFe6672f84bE094165eCcf2f7b39"
+    },
+    {
+     "chainId": 137,
+     "address": "0x3D2f76f9D263Bf8A738cc62900B934eb28eAebf2"
+    },
+    {
+     "chainId": 137,
+     "address": "0x0c860E43D2E5f8DAae0A73380d9e020eDb124689"
+    },
+    {
+     "chainId": 137,
+     "address": "0xD8Bd81c4311d8cE7e8E2047A4c09BeDbd399E026"
+    },
+    {
+     "chainId": 137,
+     "address": "0xEe93bDC52D395A95f72dDe66c1e98B5fA3C3ed53"
+    },
+    {
+     "chainId": 137,
+     "address": "0xf5216fB506dd6a21C03B8Fb339d19Ac3Ae07efAa"
+    },
+    {
+     "chainId": 137,
+     "address": "0xCc09b0E3214cee0A961e0c0a4b1863441c87f951"
+    },
+    {
      "chainId": 42161,
      "address": "0x000067464bdCBeC51051ddCcE8551e702F130000"
     },
@@ -1430,6 +1642,26 @@
     {
      "chainId": 42161,
      "address": "0x62F3793f3df9B32a18A4F8051564E4f6838FAEC2"
+    },
+    {
+     "chainId": 10,
+     "address": "0x000067464bdCBeC51051ddCcE8551e702F130000"
+    },
+    {
+     "chainId": 10,
+     "address": "0x77f5142bD1CBe91Aec8b4f5f18cC02Ee8912AB93"
+    },
+    {
+     "chainId": 10,
+     "address": "0x34e7ecd1C6f60e965988486e138cB26f9A91bFe0"
+    },
+    {
+     "chainId": 10,
+     "address": "0x703439bA4aEe13fD91d617A7c3dBD08c13ea5bE9"
+    },
+    {
+     "chainId": 10,
+     "address": "0xAF5bBc16991959B22b9aBfDbb9d38D6cB5885cb5"
     },
     {
      "chainId": 8453,
@@ -1529,6 +1761,10 @@
      "address": "0x9A1D00bEd7CD04BCDA516d721A596eb22Aac6834"
     },
     {
+     "chainId": 137,
+     "address": "0x9A1D00bEd7CD04BCDA516d721A596eb22Aac6834"
+    },
+    {
      "chainId": 8453,
      "address": "0x9A1D00bEd7CD04BCDA516d721A596eb22Aac6834"
     },
@@ -1538,6 +1774,10 @@
     },
     {
      "chainId": 56,
+     "address": "0x9A1D00bEd7CD04BCDA516d721A596eb22Aac6834"
+    },
+    {
+     "chainId": 10,
      "address": "0x9A1D00bEd7CD04BCDA516d721A596eb22Aac6834"
     },
     {
@@ -1567,11 +1807,19 @@
      "address": "0xCf32c5bB41F7A302298a2D2072155800871BaaD3"
     },
     {
+     "chainId": 137,
+     "address": "0xCf32c5bB41F7A302298a2D2072155800871BaaD3"
+    },
+    {
      "chainId": 56,
      "address": "0xCf32c5bB41F7A302298a2D2072155800871BaaD3"
     },
     {
      "chainId": 42161,
+     "address": "0xCf32c5bB41F7A302298a2D2072155800871BaaD3"
+    },
+    {
+     "chainId": 10,
      "address": "0xCf32c5bB41F7A302298a2D2072155800871BaaD3"
     },
     {
@@ -1596,7 +1844,15 @@
      "address": "0xBf2685d3b22F9E4753aeAcbc8f14fC73965C17f2"
     },
     {
+     "chainId": 137,
+     "address": "0xBf2685d3b22F9E4753aeAcbc8f14fC73965C17f2"
+    },
+    {
      "chainId": 42161,
+     "address": "0xBf2685d3b22F9E4753aeAcbc8f14fC73965C17f2"
+    },
+    {
+     "chainId": 10,
      "address": "0xBf2685d3b22F9E4753aeAcbc8f14fC73965C17f2"
     },
     {
@@ -1675,6 +1931,14 @@
     {
      "chainId": 56,
      "address": "0xae27785B2c91c91c072ba4484D759E0C92D6fae7"
+    },
+    {
+     "chainId": 137,
+     "address": "0x4f3Aff3A747fCADe12598081e80c6605A8be192F"
+    },
+    {
+     "chainId": 137,
+     "address": "0xAFAace7138ab3c2BCb2DB4264F8312e1Bbb80653"
     },
     {
      "chainId": 56,
@@ -2024,6 +2288,10 @@
      "address": "0x00000000FdAC7708D0D360BDDc1bc7d097F47439"
     },
     {
+     "chainId": 10,
+     "address": "0x00000000FdAC7708D0D360BDDc1bc7d097F47439"
+    },
+    {
      "chainId": 8453,
      "address": "0x00000000FdAC7708D0D360BDDc1bc7d097F47439"
     },
@@ -2032,8 +2300,28 @@
      "address": "0x00000000FdAC7708D0D360BDDc1bc7d097F47439"
     },
     {
+     "chainId": 137,
+     "address": "0x00000000FdAC7708D0D360BDDc1bc7d097F47439"
+    },
+    {
      "chainId": 56,
      "address": "0x00000000FdAC7708D0D360BDDc1bc7d097F47439"
+    }
+   ]
+  },
+  {
+   "slug": "polynomial",
+   "name": "Polynomial Protocol Hack",
+   "date": "2022-11-18",
+   "description": "About $7k in USDC was stolen from Polynomial Protocol users on Optimism in November 2022 through a flaw in a deposit helper contract. Polynomial replaced the contract and reimbursed affected users, while vault deposits stayed safe. Anyone who approved the old helper contract should revoke.",
+   "stolen": 0.007,
+   "sources": [
+    "https://x.com/PolynomialFi/status/1602260142870896646"
+   ],
+   "contracts": [
+    {
+     "chainId": 10,
+     "address": "0xB162f01C5BDA7a68292410aaA059E7Ce28D77c82"
     }
    ]
   },
@@ -2179,6 +2467,23 @@
    ]
   },
   {
+   "slug": "quixotic",
+   "name": "Quixotic Hack",
+   "date": "2022-07-01",
+   "description": "Around $100k to $150k in tokens was stolen on 1 July 2022 through a bug in Quixotic, an NFT marketplace on Optimism. An attacker forced wallets with active approvals to buy worthless NFTs, while users' own NFTs stayed safe. Quixotic refunded victims and permanently paused the contract, so it can no longer be used.",
+   "stolen": 0.15,
+   "sources": [
+    "https://cryptoslate.com/optimism-nft-marketplace-quixotic-suffers-exploit-following-contract-update/",
+    "https://x.com/BlockSecTeam/status/1542846129456709633"
+   ],
+   "contracts": [
+    {
+     "chainId": 10,
+     "address": "0x065e8A87b8F11aED6fAcf9447aBe5E8C5D7502b6"
+    }
+   ]
+  },
+  {
    "slug": "rabby",
    "name": "Rabby Swap Hack",
    "date": "2022-10-11",
@@ -2197,8 +2502,16 @@
      "address": "0x6eb211CAF6d304A76efE37D9AbDFAdDC2d4363d1"
     },
     {
+     "chainId": 137,
+     "address": "0xf23B0F5CC2e533283Ea97f7B9245242b8D65b26b"
+    },
+    {
      "chainId": 56,
      "address": "0xf756a77E74954C89351c12da24C84d3c206E5355"
+    },
+    {
+     "chainId": 10,
+     "address": "0xD1a57cb694CF4941360a937d5F5633B363204E18"
     },
     {
      "chainId": 42161,
@@ -2252,6 +2565,14 @@
     {
      "chainId": 1,
      "address": "0x531110418d8591C92e9cBBFC722Db8FFb604FAFD"
+    },
+    {
+     "chainId": 137,
+     "address": "0x8C925768C793e00C095135b8656d6014eE2d07bB"
+    },
+    {
+     "chainId": 10,
+     "address": "0x2A017f2Fb369F4CA061B8D8A922Bb05100e8f8C3"
     },
     {
      "chainId": 42161,
@@ -2368,6 +2689,14 @@
      "address": "0x65c49E9996A877d062085B71E1460fFBe3C4c5Aa"
     },
     {
+     "chainId": 137,
+     "address": "0x65c49E9996A877d062085B71E1460fFBe3C4c5Aa"
+    },
+    {
+     "chainId": 10,
+     "address": "0x65c49E9996A877d062085B71E1460fFBe3C4c5Aa"
+    },
+    {
      "chainId": 42161,
      "address": "0x65c49E9996A877d062085B71E1460fFBe3C4c5Aa"
     },
@@ -2441,6 +2770,14 @@
     {
      "chainId": 1,
      "address": "0x044b75f554b886A065b9567891e45c79542d7357"
+    },
+    {
+     "chainId": 10,
+     "address": "0xF0cBce1942A68BEB3d1b73F0dd86C8DCc363eF49"
+    },
+    {
+     "chainId": 137,
+     "address": "0x5097CBB61D3C75907656DC4e3bbA892Ff136649a"
     }
    ]
   },
@@ -2488,6 +2825,14 @@
      "address": "0x616000e384Ef1C2B52f5f3A88D57a3B64F23757e"
     },
     {
+     "chainId": 137,
+     "address": "0x616000e384Ef1C2B52f5f3A88D57a3B64F23757e"
+    },
+    {
+     "chainId": 10,
+     "address": "0x616000e384Ef1C2B52f5f3A88D57a3B64F23757e"
+    },
+    {
      "chainId": 8453,
      "address": "0x6160006C4AA63Ad1cb8CC075d99127F9D8948BB5"
     },
@@ -2517,7 +2862,15 @@
      "address": "0x81d57DD01a15BC1C19563693902df621500D4d2A"
     },
     {
+     "chainId": 10,
+     "address": "0x81d57DD01a15BC1C19563693902df621500D4d2A"
+    },
+    {
      "chainId": 42161,
+     "address": "0x81d57DD01a15BC1C19563693902df621500D4d2A"
+    },
+    {
+     "chainId": 137,
      "address": "0x81d57DD01a15BC1C19563693902df621500D4d2A"
     },
     {
@@ -2534,6 +2887,14 @@
     },
     {
      "chainId": 42161,
+     "address": "0xA36E052aB76076355b25909c23D5f61D43FE9631"
+    },
+    {
+     "chainId": 137,
+     "address": "0xA36E052aB76076355b25909c23D5f61D43FE9631"
+    },
+    {
+     "chainId": 10,
      "address": "0xA36E052aB76076355b25909c23D5f61D43FE9631"
     }
    ]

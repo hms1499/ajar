@@ -8,7 +8,9 @@ import { fetchList } from '../src/list.ts'
 const TOKENS_PER_CHAIN = 50
 const CORE_SYMBOLS = ['USDC', 'USDT', 'DAI', 'WETH', 'WBTC']
 // Block ranges sized to stay under SN19's 20,000-log cap and viem's 10 MB response cap.
-const APPROVAL_BLOCKS: Record<ChainId, number> = { 1: 200, 56: 120, 8453: 2_000, 42161: 5_000 }
+const APPROVAL_BLOCKS: Record<ChainId, number> = { 1: 200, 10: 1_000, 56: 120, 137: 200, 8453: 2_000, 42161: 5_000 }
+// A quiet chain needs more than one moment. How many blocks ago each sample ends. SN19 has the logs of the last 10,000 blocks.
+const SAMPLES = [0, 1_600, 3_200, 4_800]
 
 // The approvals are a short sample, so a token missing from it is not a token nobody uses. A token we check now is never dropped:
 // a wallet exposed through it would start to read as clear.
@@ -46,21 +48,26 @@ const clientFor = (id: ChainId) =>
   createPublicClient({ chain: CHAINS[id].chain, transport: http(CHAINS[id].rpcUrl, { timeout: 20_000 }) })
 
 async function countApprovals(id: ChainId) {
+  const head = await clientFor(id).getBlockNumber()
+  const counts = new Map<string, number>()
+  for (const ago of SAMPLES) await countBefore(id, head - BigInt(ago), counts)
+  return counts
+}
+
+async function countBefore(id: ChainId, end: bigint, counts: Map<string, number>) {
   const client = clientFor(id)
-  const head = await client.getBlockNumber()
   const topic = toEventSelector('Approval(address,address,uint256)')
   for (let blocks = APPROVAL_BLOCKS[id]; blocks >= 1; blocks = Math.floor(blocks / 2)) {
     try {
       const logs = await client.request({
         method: 'eth_getLogs',
-        params: [{ fromBlock: toHex(head - BigInt(blocks)), toBlock: toHex(head), topics: [topic] }],
+        params: [{ fromBlock: toHex(end - BigInt(blocks)), toBlock: toHex(end), topics: [topic] }],
       })
-      const counts = new Map<string, number>()
       // Three topics means ERC-20. NFT approvals use the same event with a fourth topic.
       for (const log of logs) {
         if (log.topics.length === 3) counts.set(log.address.toLowerCase(), (counts.get(log.address.toLowerCase()) ?? 0) + 1)
       }
-      return counts
+      return
     } catch (error) {
       if (!/max results|exceeded the size limit/.test(String(error))) throw error
     }

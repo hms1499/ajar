@@ -10,7 +10,7 @@ export type Task = {
   note?: string | null
 }
 
-// The prompt and the schema are the ones that were tested.
+// The prompt and the schema are the ones that were tested. Only Optimism and Polygon were added later.
 const prompt = (report: string) => `A security report says that a smart contract was compromised and that users should revoke token approvals to it.
 
 Report: "${report}"
@@ -30,7 +30,7 @@ const schema = object({
     type: 'array',
     items: object({
       address: string,
-      chain: { type: 'string', enum: ['ethereum', 'bnb', 'base', 'arbitrum', 'other'] },
+      chain: { type: 'string', enum: ['ethereum', 'optimism', 'bnb', 'polygon', 'base', 'arbitrum', 'other'] },
       source_marker: { type: 'string', pattern: '\\[\\[\\d+\\]\\]' },
     }),
   },

@@ -117,7 +117,7 @@ function Results({ wallet, hacks, notChecked, bot, onCheck }: { wallet: Address;
       <div className="order-1 flex flex-col gap-6 lg:order-2">
         <div>
           <h1 ref={heading} tabIndex={-1} aria-live="polite" className="text-title text-balance outline-none [word-spacing:0.06em]">
-            {finished ? summary : `Checking ${hacks.length} hacks on four chains`}
+            {finished ? summary : `Checking ${hacks.length} hacks on six chains`}
           </h1>
           {finished && !slugs.length && !unknown.length && (
             <p className="mt-3 max-w-[62ch] animate-enter text-soft">None of the hacked contracts we know about can take the tokens or NFTs we checked. {OTHER_CHAINS} Approvals do not expire, so a future hack could still affect this wallet.</p>
@@ -140,7 +140,7 @@ function Results({ wallet, hacks, notChecked, bot, onCheck }: { wallet: Address;
         )}
         {finished && <TelegramAlerts wallet={wallet} bot={bot} />}
       </div>
-      <ul aria-label="Chains checked" className="order-2 grid grid-cols-2 gap-3 lg:order-1 lg:grid-cols-4">
+      <ul aria-label="Chains checked" className="order-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:order-1 lg:grid-cols-6">
         {CHAIN_IDS.map(id => <ChainCard key={id} id={id} view={views[id]} hacks={hacks.filter(h => h.chains.includes(id)).length} />)}
       </ul>
       <section className="order-3 flex flex-col gap-3.5">

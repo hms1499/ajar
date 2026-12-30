@@ -10,10 +10,10 @@ export const MIN_WALLETS = 3
 const MAX_TRANSACTIONS = 25
 const MAX_READS = 20_000
 
-const CHAIN_NAMES: Record<string, ChainId> = { ethereum: 1, bnb: 56, base: 8453, arbitrum: 42161 }
+const CHAIN_NAMES: Record<string, ChainId> = { ethereum: 1, optimism: 10, bnb: 56, polygon: 137, base: 8453, arbitrum: 42161 }
 
 // Contracts that move tokens for many people as their normal work, so half of all wallets approved them. They can look like part of a drain.
-// Checked on-chain on 29 December 2026.
+// Checked on-chain on 29 and 30 December 2026.
 const SENSITIVE = new Set([
   '0x000000000022d473030f116ddee9f6b43ac78ba3', // Permit2
   '0xc92e8bdf79f0507f65a392b0ab4667716bfe0110', // CoW Protocol vault relayer
@@ -32,6 +32,10 @@ const SENSITIVE = new Set([
   '0x13f4ea83d0bd40e75c8222255bc855a974568dd4',
   '0xd9e1ce17f2641f24ae83637ab66a2cca9c378b9f', // SushiSwap routers
   '0x1b02da8cb0d097eb8d57a175b88c7d8b47997506',
+  '0xa5e0829caced8ffdd4de3c43696c57f7d7a678ff', // QuickSwap routers
+  '0xf5b509bb0909a69b1c207e495f687a596c168e12',
+  '0xa062ae8a9c5e11aaa026fc2670b0d65ccc8b2858', // Velodrome routers
+  '0x9c12939390052919af3155f41bf4160fd3666a6f',
 ])
 export const isSensitive = (address: string) => SENSITIVE.has(address.toLowerCase())
 
@@ -81,7 +85,7 @@ function movedByOthers({ hash, from, logs }: Receipt): Move[] {
 const lower = (...parts: string[]) => parts.join(' ').toLowerCase()
 const wallets = (moves: Move[]) => new Set(moves.map(m => m.owner.toLowerCase())).size
 
-// The contracts Harnyx names on our four chains, each once. None when it says that this is not an approval hack.
+// The contracts Harnyx names on our six chains, each once. None when it says that this is not an approval hack.
 export function namedContracts(task: Task): NamedContract[] {
   if (task.output?.is_approval_incident !== true) return []
   const named = task.output.contracts.flatMap(c => (CHAIN_NAMES[c.chain] && /^0x[0-9a-f]{40}$/i.test(c.address) ? [{ chainId: CHAIN_NAMES[c.chain], address: getAddress(c.address.toLowerCase()) }] : []))

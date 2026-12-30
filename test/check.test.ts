@@ -61,7 +61,7 @@ test('a reader that throws affects only its own chain', async () => {
     if (id === 1) throw new Error('rate limited')
     return calls.map(() => ok(0n))
   })
-  expect(results.map(r => r.state)).toEqual(['unknown', 'clear', 'clear', 'clear'])
+  expect(results.map(r => r.state)).toEqual(CHAIN_IDS.map(id => (id === 1 ? 'unknown' : 'clear')))
   expect(results[0].failed).toBe(1)
 })
 
@@ -72,7 +72,7 @@ test('a reader that returns too few answers is unknown, not clear', async () => 
 
 test('a chain with nothing to check is unknown, not clear', async () => {
   const results = await checkWallet(W, twoTokens, answer(() => ok(0n)))
-  expect(results.map(r => r.state)).toEqual(['clear', 'unknown', 'unknown', 'unknown'])
+  expect(results.map(r => r.state)).toEqual(CHAIN_IDS.map(id => (id === 1 ? 'clear' : 'unknown')))
 })
 
 test('an exposure is still reported when other reads fail', async () => {

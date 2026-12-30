@@ -110,5 +110,6 @@ const rpcReader = (url: 'rpcUrl' | 'fallbackUrl', batchSize: number): Reader => 
   return results.map(r => (r.status === 'success' ? { status: 'success', result: BigInt(r.result as bigint | boolean) } : { status: 'failure' }))
 }
 
-// One approval call is 68 bytes, so these are 2,000 and 1,000 calls per request. SN19 rejects requests over 2 MB.
-export const liveReader = withFallback(rpcReader('rpcUrl', 136_000), rpcReader('fallbackUrl', 68_000))
+// One approval call is 68 bytes, so these are 2,000 and 500 calls per request. SN19 rejects requests over 2 MB,
+// and PublicNode on Polygon rejects answers over 100 kB, which is about 600 calls.
+export const liveReader = withFallback(rpcReader('rpcUrl', 136_000), rpcReader('fallbackUrl', 34_000))

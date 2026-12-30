@@ -4,7 +4,7 @@ import { formatDate, formatStolen } from '../view.ts'
 import { ChainLogos } from './logos.tsx'
 import { label } from './styles.ts'
 
-const columns = 'md:grid md:grid-cols-[110px_minmax(0,1fr)_110px_90px_80px] md:items-center md:gap-4'
+const columns = 'md:grid md:grid-cols-[110px_minmax(0,1fr)_130px_90px_80px] md:items-center md:gap-4'
 
 export const HackList = ({ hacks }: { hacks: Hack[] }) => (
   <div>

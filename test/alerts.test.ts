@@ -25,11 +25,11 @@ const address = (n: number) => `0x${String(n).padStart(40, '0')}` as Address
 const hack = (slug: string, name: string, ...contracts: Incident['contracts']): Incident => ({ slug, name, date: '2026-12-26', description: '', stolen: 1, sources: [], contracts })
 const OLD = { chainId: 56 as const, address: address(1) }
 const NEW = { chainId: 1 as const, address: address(2) }
-const TOKEN = { 56: address(56), 1: address(11), 8453: address(84), 42161: address(42) }
+const TOKEN = { 56: address(56), 1: address(11), 10: address(110), 137: address(137), 8453: address(84), 42161: address(42) }
 const base: Dataset = {
   sourceCommit: '', listDate: '2026-12-29', skipped: [], nfts: [],
-  incidents: [hack('old', 'Old Hack', OLD), hack('b', 'Base Hack', { chainId: 8453, address: address(3) }), hack('a', 'Arbitrum Hack', { chainId: 42161, address: address(4) }), hack('e', 'Ether Hack', { chainId: 1, address: address(5) })],
-  tokens: ([56, 1, 8453, 42161] as const).map(chainId => ({ chainId, address: TOKEN[chainId], symbol: `T${chainId}`, decimals: 0 })),
+  incidents: [hack('old', 'Old Hack', OLD), hack('b', 'Base Hack', { chainId: 8453, address: address(3) }), hack('a', 'Arbitrum Hack', { chainId: 42161, address: address(4) }), hack('e', 'Ether Hack', { chainId: 1, address: address(5) }), hack('p', 'Polygon Hack', { chainId: 137, address: address(6) }), hack('o', 'Optimism Hack', { chainId: 10, address: address(7) })],
+  tokens: ([56, 1, 10, 137, 8453, 42161] as const).map(chainId => ({ chainId, address: TOKEN[chainId], symbol: `T${chainId}`, decimals: 0 })),
 }
 const withNew: Dataset = { ...base, incidents: [...base.incidents, hack('new', 'New Hack', NEW)] }
 
@@ -83,8 +83,8 @@ test('signing up from the web page stores the wallet and tells its state at once
   expect(await all('subscriptions')).toMatchObject([{ wallet: W }])
   const [text] = texts()
   expect(text).toMatch('0xd8dA…6045')
-  expect(text).toMatch('No exposure found on any of the four chains')
-  expect(text).toMatch('does not read other chains yet, such as Polygon')
+  expect(text).toMatch('No exposure found on any of the six chains')
+  expect(text).toMatch('does not read other chains yet, such as Avalanche')
   expect(await hour()).toEqual([])
 })
 
@@ -228,7 +228,7 @@ test('an exposure that was found is told, also when every chain is incomplete', 
 
 test('a run in which no chain answers is an error', async () => {
   await say(W)
-  for (const id of [1, 56, 8453, 42161]) chain.down.add(id)
+  for (const id of [1, 10, 56, 137, 8453, 42161]) chain.down.add(id)
   await hour()
   expect(errors).toEqual([expect.stringMatching('No chain')])
 })
@@ -300,7 +300,7 @@ test('stays silent in groups, and for messages without text', async () => {
 test('one chat cannot start checks without end', async () => {
   await say(W)
   for (let i = 0; i < 20; i++) await say('/check')
-  expect(world.reader.mock.calls.length).toBeLessThanOrEqual(40)
+  expect(world.reader.mock.calls.length).toBeLessThanOrEqual(60)
   expect(texts().at(-1)).toMatch('Try again in a minute')
 })
 

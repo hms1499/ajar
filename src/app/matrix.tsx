@@ -6,6 +6,9 @@ export type HackMark = Pick<Hack, 'slug' | 'name' | 'chains'>
 // open: approvals that are still there. now: those of them that can take something today.
 type Row = { state: 'loading' | 'done' | 'unknown'; open: string[]; now: string[] }
 
+const ROW = 23 // pixels
+const HEIGHT = CHAIN_IDS.length * ROW
+
 // One column per hack, oldest on the left, and one row per chain. With `rows`, each row shows the live state of its chain.
 export function Matrix({ hacks, rows, label }: { hacks: HackMark[]; rows?: Record<ChainId, Row>; label: string }) {
   const cell = (hack: HackMark, id: ChainId) => {
@@ -17,9 +20,9 @@ export function Matrix({ hacks, rows, label }: { hacks: HackMark[]; rows?: Recor
     return row.state === 'done' ? 'fill-cell-done' : row.state === 'loading' ? 'animate-scan fill-cell-done' : 'fill-cell-off stroke-edge'
   }
   return (
-    <div className="flex h-23 gap-3">
-      <div className="grid grid-rows-4 items-center">{CHAIN_IDS.map(id => <ChainLogo key={id} id={id} size={16} />)}</div>
-      <svg role="img" aria-label={label} viewBox={`0 0 ${hacks.length * 8 - 2} 92`} preserveAspectRatio="none" className="h-full min-w-0 flex-1">
+    <div className="flex gap-3" style={{ height: HEIGHT }}>
+      <div className="grid auto-rows-fr items-center">{CHAIN_IDS.map(id => <ChainLogo key={id} id={id} size={16} />)}</div>
+      <svg role="img" aria-label={label} viewBox={`0 0 ${hacks.length * 8 - 2} ${HEIGHT}`} preserveAspectRatio="none" className="h-full min-w-0 flex-1">
         {hacks.toReversed().map((hack, x) => (
           <g key={hack.slug}>
             <title>{hack.name}</title>
@@ -27,7 +30,7 @@ export function Matrix({ hacks, rows, label }: { hacks: HackMark[]; rows?: Recor
               <rect
                 key={id}
                 x={x * 8}
-                y={y * 23 + 3}
+                y={y * ROW + 3}
                 width="6"
                 height="17"
                 rx="1"

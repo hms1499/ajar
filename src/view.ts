@@ -77,7 +77,7 @@ export function summarize(chains: ChainView[]): { tone: ChainView['state']; head
   const hacks = new Set(chains.flatMap(c => c.exposures.map(e => e.slug))).size
   if (hacks) return { tone: 'exposed', heading: `This wallet is still exposed to ${hacks} past hack${hacks === 1 ? '' : 's'}` }
   const unknown = chains.filter(c => c.state === 'unknown').map(c => CHAINS[c.chainId].name)
-  if (!unknown.length) return { tone: 'clear', heading: 'No exposure found on any of the four chains' }
+  if (!unknown.length) return { tone: 'clear', heading: 'No exposure found on any of the six chains' }
   if (unknown.length === chains.length) return { tone: 'unknown', heading: 'We could not check this wallet' }
   const names = new Intl.ListFormat('en').format(unknown)
   return { tone: 'unknown', heading: `No exposure found so far, but ${names} could not be checked` }

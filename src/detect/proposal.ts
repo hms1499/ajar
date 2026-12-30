@@ -13,7 +13,7 @@ export type Lead = { id: string; key: string; protocol: string; posts: { id: str
 type Token = Evidence['tokens'][number]
 export const priceKey = (t: { chainId: ChainId; address: Address }) => `${t.chainId}:${t.address}`
 
-const LLAMA: Record<ChainId, string> = { 1: 'ethereum', 56: 'bsc', 8453: 'base', 42161: 'arbitrum' }
+const LLAMA: Record<ChainId, string> = { 1: 'ethereum', 10: 'optimism', 56: 'bsc', 137: 'polygon', 8453: 'base', 42161: 'arbitrum' }
 const trusted = new Set(ACCOUNTS.map(a => a.toLowerCase()))
 export const explorer = (chainId: ChainId) => CHAINS[chainId].chain.blockExplorers!.default.url
 export const txUrl = (t: Evidence['transactions'][number]) => `${explorer(t.chainId)}/tx/${t.hash}`

@@ -149,3 +149,8 @@ test('finds transactions in the sources, the note and the posts, each once, and 
   expect(txHashes(t, [`post ${tx(4)}`])).toEqual([tx(4), tx(1), tx(2)])
   expect(txHashes(t, [Array.from({ length: 40 }, (_, i) => tx(i + 100)).join(' ')])).toHaveLength(25)
 })
+
+test('knows the names that Harnyx gives to all six chains', () => {
+  const chains = ['ethereum', 'optimism', 'bnb', 'polygon', 'base', 'arbitrum', 'other']
+  expect(namedContracts(task(chains.map(chain => ({ chain, address: HACKED, source_marker: '' })))).map(c => c.chainId)).toEqual([1, 10, 56, 137, 8453, 42161])
+})

@@ -113,13 +113,13 @@ const chain = (chainId: ChainId, state: ChainView['state'], slugs: string[] = []
   backup: 0,
   exposures: slugs.map(slug => ({ ...toView(W, result(5n, 5n)).exposures[0], slug })),
 })
-const rest = [chain(56, 'clear'), chain(8453, 'clear'), chain(42161, 'clear')]
+const rest = [chain(10, 'clear'), chain(56, 'clear'), chain(137, 'clear'), chain(8453, 'clear'), chain(42161, 'clear')]
 
 test.each<[string, ChainView[], ReturnType<typeof summarize>]>([
   ['two approvals of one hack count once', [chain(1, 'exposed', ['a', 'a']), ...rest], { tone: 'exposed', heading: 'This wallet is still exposed to 1 past hack' }],
   ['the same hack on two chains counts once', [chain(1, 'exposed', ['a']), chain(56, 'exposed', ['a'])], { tone: 'exposed', heading: 'This wallet is still exposed to 1 past hack' }],
   ['two hacks', [chain(1, 'exposed', ['a', 'b']), ...rest], { tone: 'exposed', heading: 'This wallet is still exposed to 2 past hacks' }],
-  ['all clear', [chain(1, 'clear'), ...rest], { tone: 'clear', heading: 'No exposure found on any of the four chains' }],
+  ['all clear', [chain(1, 'clear'), ...rest], { tone: 'clear', heading: 'No exposure found on any of the six chains' }],
   ['one chain not checked', [chain(1, 'clear'), chain(56, 'clear'), chain(8453, 'clear'), chain(42161, 'unknown')], { tone: 'unknown', heading: 'No exposure found so far, but Arbitrum could not be checked' }],
   ['two chains not checked', [chain(1, 'clear'), chain(56, 'clear'), chain(8453, 'unknown'), chain(42161, 'unknown')], { tone: 'unknown', heading: 'No exposure found so far, but Base and Arbitrum could not be checked' }],
   ['nothing checked', [chain(1, 'unknown'), chain(56, 'unknown'), chain(8453, 'unknown'), chain(42161, 'unknown')], { tone: 'unknown', heading: 'We could not check this wallet' }],

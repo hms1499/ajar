@@ -21,7 +21,7 @@ const report = (r: ChainResult[], opts?: { maskWallet?: boolean }) => formatRepo
 
 test('prints the full report for one exposed and one failed chain', () => {
   const results = exposed(10n ** 25n, 0n)
-  results[3] = { ...results[3], state: 'unknown', failed: 1 }
+  results[5] = { ...results[5], state: 'unknown', failed: 1 }
   expect(report(results)).toBe(`Ajar (proof of concept)
 Wallet ${W}
 
@@ -30,14 +30,16 @@ Ethereum   EXPOSED
   Contract ${POD} can take all your USDC.
   You hold 0 USDC now. Any USDC you receive later is at risk.
   Revoke: https://revoke.cash/address/${W}?chainId=1&spenderSearch=${POD}
+Optimism   no exposure found
 BNB Chain  no exposure found
+Polygon    no exposure found
 Base       no exposure found
 Arbitrum   COULD NOT CHECK. This is NOT an all-clear.
 
 Incident list: 1 incident, as of 2026-12-18.
 Tokens: up to 50 common ones per chain, read through Bittensor Subnet 19, with a public RPC as backup.
 Not checked: NFT approvals on other chains than Ethereum, less common NFT collections, approvals of a single NFT, Permit2, other tokens, and arcadia-finance (too many contracts).
-Ajar does not read other chains yet, such as Polygon, Optimism and Avalanche.`)
+Ajar does not read other chains yet, such as Avalanche, Unichain and Fantom.`)
 })
 
 test.each([['an empty wallet', 0n, '0'], ['a smaller balance', 5_000_000n, '5'], ['a larger balance', 100_000_000n, '100']])(

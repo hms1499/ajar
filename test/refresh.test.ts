@@ -4,9 +4,9 @@ import type { HackList } from '../src/list.ts'
 import { exploit, github } from './source.ts'
 
 // The cache belongs to Next.js, so it is replaced: `stored` is what it holds, and null means it is empty.
-const cache = vi.hoisted(() => ({ stored: null as HackList | null, expire: vi.fn() }))
+const cache = vi.hoisted(() => ({ stored: null as HackList | null, expire: vi.fn(), keys: [] as string[] }))
 vi.mock('next/cache', () => ({
-  unstable_cache: (read: () => Promise<HackList>) => async () => cache.stored ?? read(),
+  unstable_cache: (read: () => Promise<HackList>, key: string[]) => { cache.keys.push(key.join()); return async () => cache.stored ?? read() },
   revalidateTag: cache.expire,
 }))
 const { liveDataset, withoutNftScan } = await import('../src/live.ts')
@@ -95,3 +95,5 @@ test('only a new hack on Ethereum needs an NFT scan', async () => {
   const on = (slug: string, chainId: 1 | 56) => ({ ...bundled.incidents[0], slug, contracts: [{ chainId, address: bundled.incidents[0].contracts[0].address }] })
   expect(withoutNftScan([bundled.incidents[0], on('eth', 1), on('bnb', 56)]).map(i => i.slug)).toEqual(['eth'])
 })
+
+test('a list that was stored by a build with fewer chains is not used', () => expect(cache.keys).toContain('hack-list,1,10,56,137,8453,42161'))

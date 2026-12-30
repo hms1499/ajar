@@ -61,7 +61,7 @@ export default async function Page() {
               )
             })}
           </ul>
-          <p className="border-t border-line pt-3.5 text-sm text-quiet">A hack can be on several chains. One check covers all four. Amounts are estimates, most of them by the Revoke.cash list.</p>
+          <p className="border-t border-line pt-3.5 text-sm text-quiet">A hack can be on several chains. One check covers all six. Amounts are estimates, most of them by the Revoke.cash list.</p>
         </section>
       </div>
     </Checker>

@@ -67,7 +67,7 @@ export default async function Page() {
 
       <ServicePanel
         subnet={19} name="blockmachine" url="https://blockmachine.io"
-        job="Reads approvals, balances and transactions on four chains."
+        job="Reads approvals, balances and transactions on six chains."
         without="If it does not answer a check, PublicNode does, and the result says so."
         state={state.subnet19} words={state.subnet19 === 'partly' ? `${answering} of ${chains.length} chains answer` : WORDS[state.subnet19]}
         figures={subnet19 ? [
@@ -77,7 +77,7 @@ export default async function Page() {
           ['Counted since', subnet19.since ? formatTime(subnet19.since).split(',')[0] : 'Today'],
         ] : null}
       >
-        <ul aria-label="Chains right now" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <ul aria-label="Chains right now" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {chains.map(({ chainId, ms, block }) => (
             <li key={chainId} className={`flex flex-col gap-1.5 rounded-lg border p-3.5 sm:px-4 ${block === null ? 'border-dashed border-ink bg-warn-tint' : 'border-line'}`}>
               <span className="flex items-center gap-2 font-medium"><ChainLogo id={chainId} />{CHAINS[chainId].name}</span>

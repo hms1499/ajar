@@ -1,4 +1,4 @@
-const LIMIT = 40 // one wallet is four requests, so ten wallets
+const LIMIT = 60 // one wallet is six requests, so ten wallets
 const WINDOW = 60_000
 
 // shortcut: counts live in one server instance, so several instances allow more. Move to the database when it exists.

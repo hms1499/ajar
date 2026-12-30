@@ -1,5 +1,6 @@
 // The hack list of the web site. It is refreshed while the site runs, so a new hack needs no deploy.
 import { revalidateTag, unstable_cache } from 'next/cache'
+import { CHAIN_IDS } from './chains.ts'
 import { type Dataset, type Incident, loadDataset, publicList, withOwn } from './data.ts'
 import { withDb } from './db.ts'
 import { ownerDecisions } from './detect/proposal.ts'
@@ -14,7 +15,8 @@ const known = [...bundled.incidents.map(i => i.slug), ...bundled.skipped]
 export const fetchLive = () => fetchList([...publicList.incidents.map(i => i.slug), ...publicList.skipped])
 
 // /api/refresh keeps this current. The hour is for when nobody calls it: visits then refresh the list, one visit late.
-const stored = unstable_cache(fetchLive, [HACK_LIST], { tags: [HACK_LIST], revalidate: 3600 })
+// The chains are in the key, because a stored list has only the contracts of the chains it was read for, and it outlives a deploy.
+const stored = unstable_cache(fetchLive, [HACK_LIST, ...CHAIN_IDS.map(String)], { tags: [HACK_LIST], revalidate: 3600 })
 
 const OWN_HACKS = 'own-hacks'
 const readDecisions = () => withDb(ownerDecisions).catch(error => {

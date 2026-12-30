@@ -12,15 +12,15 @@ const token = (symbol: string, n: number): Token => ({ chainId: 1, address: `0x$
 test('drops incidents marked fixed', () =>
   expect(toIncidents([{ slug: 'x', raw: raw({ fixed: true }) }])).toEqual({ incidents: [], skipped: [] }))
 
-test('keeps only contracts on our four chains', () => {
-  const addresses = [{ chainId: 1, address: A }, { chainId: 137, address: B }]
+test('keeps only contracts on our six chains', () => {
+  const addresses = [{ chainId: 1, address: A }, { chainId: 43114, address: B }, { chainId: 137, address: B }, { chainId: 10, address: B }]
   expect(toIncidents([{ slug: 'x', raw: raw({ addresses }) }]).incidents).toEqual([
-    { slug: 'x', name: 'X', date: '2026-01-01', description: '', stolen: 1.5, sources: [], contracts: [{ chainId: 1, address: A }] },
+    { slug: 'x', name: 'X', date: '2026-01-01', description: '', stolen: 1.5, sources: [], contracts: [{ chainId: 1, address: A }, { chainId: 137, address: B }, { chainId: 10, address: B }] },
   ])
 })
 
 test('drops incidents that are only on other chains', () =>
-  expect(toIncidents([{ slug: 'x', raw: raw({ addresses: [{ chainId: 137, address: B }] }) }]).incidents).toEqual([]))
+  expect(toIncidents([{ slug: 'x', raw: raw({ addresses: [{ chainId: 43114, address: B }] }) }]).incidents).toEqual([]))
 
 test('lists incidents with over 500 contracts as skipped, not silently dropped', () => {
   const addresses = Array(501).fill({ chainId: 8453, address: A })

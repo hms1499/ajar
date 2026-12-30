@@ -21,10 +21,10 @@ beforeEach(() => {
   live.list.mockReset().mockResolvedValue({})
 })
 
-test('allows 40 requests a minute per key, then refuses until the minute has passed', () => {
-  const first = Array.from({ length: 41 }, () => allow('a', 1_000))
-  expect(first.filter(Boolean)).toHaveLength(40)
-  expect(first[40]).toBe(false)
+test('allows 60 requests a minute per key, then refuses until the minute has passed', () => {
+  const first = Array.from({ length: 61 }, () => allow('a', 1_000))
+  expect(first.filter(Boolean)).toHaveLength(60)
+  expect(first[60]).toBe(false)
   expect(allow('b', 1_000)).toBe(true)
   expect(allow('a', 60_999)).toBe(false)
   expect(allow('a', 61_000)).toBe(true)
@@ -42,7 +42,7 @@ test.each([
   ['a missing wallet', { chainId: 1 }],
   ['a wallet that is not text', { wallet: 5, chainId: 1 }],
   ['a mistyped wallet', { wallet: W.replace('37', '73'), chainId: 1 }],
-  ['an unsupported chain', { wallet: W, chainId: 10 }],
+  ['an unsupported chain', { wallet: W, chainId: 43114 }],
   ['a chain that is a property name', { wallet: W, chainId: 'toString' }],
 ])('%s is refused before anything is read', async (_label, body) => {
   const res = await post(body)
@@ -75,7 +75,7 @@ test('a reader that throws gives unknown, not an error page and not clear', asyn
 })
 
 test('too many requests from one address get 429, and other addresses are not affected', async () => {
-  for (let i = 0; i < 40; i++) await post({ wallet: W, chainId: 1 }, '10.1.1.1')
+  for (let i = 0; i < 60; i++) await post({ wallet: W, chainId: 1 }, '10.1.1.1')
   const res = await post({ wallet: W, chainId: 1 }, '10.1.1.1')
   expect(res.status).toBe(429)
   expect(res.headers.get('retry-after')).toBe('60')

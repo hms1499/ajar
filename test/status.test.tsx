@@ -88,7 +88,7 @@ test('the probe times each chain, and a chain that refuses has no block', async 
     return Response.json({ result: '0x10' })
   })
   const chains = await probe()
-  expect(chains.map(c => [c.chainId, c.block, c.ms === null])).toEqual([[1, 16, false], [56, null, true], [8453, null, true], [42161, 16, false]])
+  expect(chains.map(c => [c.chainId, c.block, c.ms === null])).toEqual([[1, 16, false], [10, 16, false], [56, null, true], [137, 16, false], [8453, null, true], [42161, 16, false]])
   expect(states(chains, null).subnet19).toBe('partly')
 })
 

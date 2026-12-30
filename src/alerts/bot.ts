@@ -85,7 +85,7 @@ async function answer(db: Db, chatId: string, text: string): Promise<Message | u
 const TOO_MANY: Message = { text: 'Too many checks. Try again in a minute.' }
 
 async function tell(db: Db, chatId: string, wallet: Parameters<typeof tellStatus>[3], isNew: boolean): Promise<boolean> {
-  // One wallet is four requests, as on the web page.
+  // One wallet is six requests, as on the web page.
   if (!CHAIN_IDS.every(() => allow(`telegram:${chatId}`))) return false
   await callTelegram('sendChatAction', { chat_id: chatId, action: 'typing' })
   await tellStatus(db, await liveDataset(), chatId, wallet, isNew)
