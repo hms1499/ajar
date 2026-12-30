@@ -1,7 +1,10 @@
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { fetchList } from '../src/list.ts'
 import { COMMIT, exploit, github, HACKED } from './source.ts'
 
+beforeEach(() => {
+  vi.stubGlobal('setTimeout', (work: () => void) => setImmediate(work)) // no test waits a second for the second try
+})
 afterEach(() => vi.unstubAllGlobals())
 const serve = (...args: Parameters<typeof github>) => vi.stubGlobal('fetch', github(...args))
 
@@ -60,4 +63,27 @@ test('refuses a list with a file that cannot be read', async () => {
 test('refuses a commit feed it cannot read', async () => {
   vi.stubGlobal('fetch', async () => new Response('<html>Try again later</html>'))
   await expect(fetchList()).rejects.toThrow('newest commit')
+})
+
+const cut = () => new Response(new ReadableStream({ start: body => body.error(new Error('cut off')) }))
+test.each([
+  ['cannot connect', () => { throw new TypeError('fetch failed') }],
+  ['gets a 503', () => new Response('', { status: 503 })],
+  ['is cut off halfway', cut],
+])('one request that %s does not stop the update', async (_label, broken) => {
+  const works = github({ x: exploit(), y: exploit() })
+  const asked: string[] = []
+  vi.stubGlobal('fetch', async (url: string) => {
+    asked.push(url)
+    return asked.filter(u => u === url).length === 1 ? broken() : works(url)
+  })
+  expect((await fetchList()).incidents.map(i => i.slug)).toEqual(['x', 'y'])
+  expect(asked).toHaveLength(8) // the feed, the index and two files, each twice
+})
+
+test('gives up after the second try, so the scheduler gets its answer in time', async () => {
+  const down = vi.fn(async () => new Response('', { status: 503 }))
+  vi.stubGlobal('fetch', down)
+  await expect(fetchList()).rejects.toThrow('503')
+  expect(down).toHaveBeenCalledTimes(2)
 })

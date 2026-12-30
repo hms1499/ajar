@@ -36,10 +36,18 @@ export function toIncidents(files: { slug: string; raw: RawExploit }[]) {
   return { incidents, skipped }
 }
 
-async function get(url: string): Promise<Response> {
-  const res = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(5_000) })
-  if (!res.ok) throw new Error(`${res.status} for ${url}`)
-  return res
+// An update is about 80 requests, and one that fails stops it. So each gets a second try, also when its text was cut off.
+// Not a third: with GitHub down, /api/refresh has to answer within 30 seconds.
+async function get(url: string, tries = 2): Promise<string> {
+  try {
+    const res = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(5_000) })
+    if (!res.ok) throw new Error(`${res.status} for ${url}`)
+    return await res.text()
+  } catch (error) {
+    if (tries === 1) throw error
+    await new Promise(done => setTimeout(done, 1_000))
+    return get(url, tries - 1)
+  }
 }
 
 const isText = (value: unknown) => typeof value === 'string'
@@ -59,7 +67,7 @@ function readEntry(slug: string, raw: RawExploit): { slug: string; raw: RawExplo
 
 export async function newestCommit(): Promise<{ sourceCommit: string; listDate: string }> {
   // The GitHub API also gives the newest commit, but allows 60 calls an hour per IP address, and hosts share addresses.
-  const feed = await (await get(`https://github.com/${REPO}/commits/main.atom`)).text()
+  const feed = await get(`https://github.com/${REPO}/commits/main.atom`)
   const [, sourceCommit, listDate] = feed.match(/Commit\/([0-9a-f]{40})<[\s\S]*?<updated>(\d{4}-\d\d-\d\d)T/) ?? []
   if (!sourceCommit) throw new Error('The newest commit of the hack list could not be read.')
   return { sourceCommit, listDate }
@@ -69,11 +77,11 @@ export async function newestCommit(): Promise<{ sourceCommit: string; listDate: 
 export async function fetchList(mustHave: string[] = []): Promise<HackList> {
   const { sourceCommit, listDate } = await newestCommit()
   const root = `https://raw.githubusercontent.com/${REPO}/${sourceCommit}`
-  const slugs: string[] = await (await get(`${root}/index.json`)).json()
+  const slugs: string[] = JSON.parse(await get(`${root}/index.json`))
   if (!Array.isArray(slugs) || !slugs.every(s => isText(s) && /^[a-z0-9-]+$/.test(s))) throw new Error('The index of the hack list has an unexpected shape.')
   const lost = mustHave.filter(slug => !slugs.includes(slug))
   if (lost.length) throw new Error(`The hack list no longer has: ${lost.join(', ')}`)
 
-  const files = await Promise.all(slugs.map(async slug => readEntry(slug, await (await get(`${root}/exploits/${slug}.json`)).json())))
+  const files = await Promise.all(slugs.map(async slug => readEntry(slug, JSON.parse(await get(`${root}/exploits/${slug}.json`)))))
   return { sourceCommit, listDate, ...toIncidents(files) }
 }

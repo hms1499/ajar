@@ -21,6 +21,7 @@ beforeEach(() => {
   cache.stored = OLD
   cache.expire.mockReset()
   vi.stubEnv('CRON_SECRET', 's3cret')
+  vi.stubGlobal('setTimeout', (work: () => void) => setImmediate(work)) // no test waits a second for the second try
   vi.stubGlobal('fetch', github({ ...known, fresh: exploit({ name: 'Fresh Hack' }) }))
   vi.spyOn(console, 'error').mockImplementation(() => {})
 })
