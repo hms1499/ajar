@@ -1,8 +1,8 @@
 // Every message of the bot. The texts are fixed here, and links go only to Revoke.cash and our own site.
 import type { Address } from 'viem'
-import { CHAINS, type ChainId } from '../chains.ts'
+import { CHAINS, type ChainId, OTHER_CHAINS } from '../chains.ts'
 import { shortAddress } from '../report.ts'
-import { type ChainView, type ExposureView, formatDate, heldFirst, summarize } from '../view.ts'
+import { type ChainView, type ExposureView, formatDate, heldFirst, REVOKE_NOTE, summarize } from '../view.ts'
 import type { Message } from './telegram.ts'
 
 export const SITE = 'https://ajar-five.vercel.app'
@@ -38,7 +38,7 @@ function describe(found: Found[]): Required<Message> {
   })
   if (contracts.length > CONTRACTS) parts.push(`And ${contracts.length - CONTRACTS} more contracts. Check the wallet on ${SITE} to see all of them.`)
   return {
-    text: `${parts.join('\n\n')}\n\nRevoke opens Revoke.cash. You connect your wallet there and pay a small network fee.`,
+    text: `${parts.join('\n\n')}\n\n${REVOKE_NOTE}\n\nAjar never asks for a signature, a seed phrase or a private key.`,
     buttons: hacks.flatMap(hack =>
       hack.map(([e], i) => [
         { text: `Revoke ${shortAddress(e.contract)}`, url: e.revokeUrl },
@@ -55,6 +55,7 @@ export function status(wallet: Address, views: ChainView[], found: Found[], isNe
     text: [
       `${isNew ? 'Watching ' : ''}${shortAddress(wallet)}\n${summarize(views).heading}.`,
       text,
+      found.length ? '' : OTHER_CHAINS,
       unread.length ? `${names(unread)} could not be checked completely. This is not an all-clear. I will try again within the hour.` : '',
       isNew ? 'From now on I only write when something affects this wallet. /list shows your wallets, /delete erases everything.' : '',
     ].filter(Boolean).join('\n\n'),

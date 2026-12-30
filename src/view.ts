@@ -19,6 +19,10 @@ export type ExposureView = {
 }
 export type ChainView = { chainId: ChainId; state: ChainResult['state']; incomplete: boolean; reads: number; backup: number; exposures: ExposureView[] }
 
+// A copy of Revoke.cash is the usual trap after a hack, so this goes with every Revoke button.
+export const REVOKE_NOTE =
+  'Revoke opens Revoke.cash. You connect your wallet there and pay a small network fee. Fake copies appear after big hacks: before you connect, check that the address is revoke.cash, or type it yourself.'
+
 // Digits are cut, never rounded up, and a small amount keeps four digits so it cannot read as zero.
 export function formatAmount(raw: bigint, decimals: number): string {
   const [whole, fraction = ''] = formatUnits(raw, decimals).split('.')

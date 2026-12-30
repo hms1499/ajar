@@ -1,8 +1,8 @@
 'use client'
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 import type { Address } from 'viem'
-import { CHAIN_IDS, CHAINS, type ChainId } from '../chains.ts'
-import { type ChainView, type ExposureView, formatDate, heldFirst, readSummary, stolenText, summarize } from '../view.ts'
+import { CHAIN_IDS, CHAINS, type ChainId, OTHER_CHAINS } from '../chains.ts'
+import { type ChainView, type ExposureView, formatDate, heldFirst, readSummary, REVOKE_NOTE, stolenText, summarize } from '../view.ts'
 import { INVALID_WALLET, parseWallet } from '../wallet.ts'
 import { Arrow, External } from './icons.tsx'
 import { ChainLogo, TokenLogo } from './logos.tsx'
@@ -10,21 +10,23 @@ import { type HackMark, Matrix } from './matrix.tsx'
 import { requestCheck } from './request-check.ts'
 import { button, label, link, mono, page } from './styles.ts'
 
-type Props = { hacks: HackMark[]; notChecked: string; bot?: string; figure: ReactNode; children: ReactNode }
+type Props = { hacks: HackMark[]; notChecked: string; example: Found[]; bot?: string; figure: ReactNode; children: ReactNode }
 
-export function Checker({ hacks, notChecked, bot, figure, children }: Props) {
+export function Checker({ hacks, notChecked, example, bot, figure, children }: Props) {
   const [run, setRun] = useState<{ wallet: Address; id: number } | null>(null)
+  const [showExample, setShowExample] = useState(false)
   const check = (wallet: Address) => setRun(previous => ({ wallet, id: (previous?.id ?? 0) + 1 }))
 
   // A new key starts from nothing, so answers for an earlier wallet can never appear under this one.
   if (run) return <Results key={run.id} wallet={run.wallet} hacks={hacks} notChecked={notChecked} bot={bot} onCheck={check} />
+  if (showExample) return <Example found={example} onCheck={check} />
 
   return (
     <main className={`${page} flex flex-col gap-11 pt-9 pb-16 sm:pt-14`}>
       <div className="flex flex-wrap items-center gap-x-18 gap-y-11">
         <div className="flex min-w-0 flex-[1_1_min(560px,100%)] flex-col gap-6">
           <h1 className="text-display text-balance">Find out if a hacked contract can still take your tokens or NFTs</h1>
-          <WalletForm onCheck={check} />
+          <WalletForm onCheck={check} onExample={example.length ? () => setShowExample(true) : undefined} />
         </div>
         {figure}
       </div>
@@ -33,7 +35,7 @@ export function Checker({ hacks, notChecked, bot, figure, children }: Props) {
   )
 }
 
-function WalletForm({ wallet, onCheck }: { wallet?: Address; onCheck: (wallet: Address) => void }) {
+function WalletForm({ wallet, onCheck, onExample }: { wallet?: Address; onCheck: (wallet: Address) => void; onExample?: () => void }) {
   const [invalid, setInvalid] = useState(false)
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -63,6 +65,7 @@ function WalletForm({ wallet, onCheck }: { wallet?: Address; onCheck: (wallet: A
       </div>
       {invalid && <p id="wallet-error" role="alert" className="font-medium text-hot">{INVALID_WALLET}</p>}
       {!wallet && <p className="text-quiet">Free and read-only. We never ask you to connect or sign.</p>}
+      {onExample && <button type="button" onClick={onExample} className={`${link} min-h-11 cursor-pointer self-start font-medium`}>See an example result</button>}
     </form>
   )
 }
@@ -103,9 +106,10 @@ function Results({ wallet, hacks, notChecked, bot, onCheck }: { wallet: Address;
     CHAIN_IDS.map(id => {
       const view = views[id]
       const state = !view ? 'loading' : view.state === 'unknown' ? 'unknown' : 'done'
-      return [id, { state, open: view?.exposures.map(e => e.slug) ?? [] }]
+      const exposures = view?.exposures ?? []
+      return [id, { state, open: exposures.map(e => e.slug), now: exposures.filter(e => !e.empty).map(e => e.slug) }]
     }),
-  ) as Record<ChainId, { state: 'loading' | 'done' | 'unknown'; open: string[] }>
+  ) as Record<ChainId, { state: 'loading' | 'done' | 'unknown'; open: string[]; now: string[] }>
 
   return (
     <main className={`${page} flex flex-col gap-8 py-6 sm:py-8`}>
@@ -116,7 +120,10 @@ function Results({ wallet, hacks, notChecked, bot, onCheck }: { wallet: Address;
             {finished ? summary : `Checking ${hacks.length} hacks on four chains`}
           </h1>
           {finished && !slugs.length && !unknown.length && (
-            <p className="mt-3 max-w-[62ch] animate-enter text-soft">None of the hacked contracts we know about can take the tokens or NFTs we checked. Approvals do not expire, so a future hack could still affect this wallet.</p>
+            <p className="mt-3 max-w-[62ch] animate-enter text-soft">None of the hacked contracts we know about can take the tokens or NFTs we checked. {OTHER_CHAINS} Approvals do not expire, so a future hack could still affect this wallet.</p>
+          )}
+          {finished && slugs.length > 0 && found.every(e => e.empty) && (
+            <p className="mt-3 max-w-[62ch] animate-enter text-soft">You hold none of what these contracts can take, so we found nothing to take today. Revoke before you receive any again.</p>
           )}
         </div>
         {slugs.map(slug => <HackPanel key={slug} found={found.filter(e => e.slug === slug)} />)}
@@ -148,22 +155,43 @@ function Results({ wallet, hacks, notChecked, bot, onCheck }: { wallet: Address;
   )
 }
 
+// Looks like a real result, and says that it is not one.
+export function Example({ found, onCheck }: { found: Found[]; onCheck: (wallet: Address) => void }) {
+  const heading = useRef<HTMLHeadingElement>(null)
+  useEffect(() => heading.current?.focus(), [])
+  const slugs = [...new Set(found.map(e => e.slug))]
+  return (
+    <main className={`${page} flex flex-col gap-8 py-6 sm:py-8`}>
+      <WalletForm onCheck={onCheck} />
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <p className={label}>Example, not a real wallet</p>
+          <h1 ref={heading} tabIndex={-1} className="text-title text-balance outline-none [word-spacing:0.06em]">This wallet is still exposed to {slugs.length} past hacks</h1>
+          <p className="max-w-[62ch] text-soft">The hacks are real, the balances are made up. Red means that something can be taken now. Without red, only what the wallet receives later is at risk.</p>
+        </div>
+        {slugs.map(slug => <HackPanel key={slug} found={found.filter(e => e.slug === slug)} />)}
+      </div>
+    </main>
+  )
+}
+
 export function TelegramAlerts({ wallet, bot }: { wallet: Address; bot?: string }) {
   if (!bot) return null
   return (
     <section className="flex animate-enter flex-wrap items-center justify-between gap-x-10 gap-y-4 rounded-lg border border-line bg-surface p-5 sm:px-6">
       <div className="max-w-[62ch]">
         <h2 className="text-heading">Hear about the next hack</h2>
-        <p className="text-soft">Our Telegram bot writes to you only when a hacked contract can take tokens from this wallet. Free, and you can stop at any time.</p>
+        <p className="text-soft">Our Telegram bot writes to you only when a hacked contract can take tokens from this wallet. Free, and you can stop at any time. Our only bot is @{bot}, and it never asks you to sign anything.</p>
       </div>
       <a className={button.secondary} href={`https://t.me/${bot}?start=${wallet}`} target="_blank" rel="noopener noreferrer">Telegram alerts<External /><span className="sr-only">. Opens Telegram in a new tab, with this wallet filled in</span></a>
     </section>
   )
 }
 
-function ChainCard({ id, view, hacks }: { id: ChainId; view?: ChainView; hacks: number }) {
+export function ChainCard({ id, view, hacks }: { id: ChainId; view?: ChainView; hacks: number }) {
   const state = view?.state ?? 'loading'
   const count = view?.exposures.length ?? 0
+  const later = state === 'exposed' && view!.exposures.every(e => e.empty)
   const text = {
     loading: 'Reading…',
     clear: 'Nothing found',
@@ -174,7 +202,7 @@ function ChainCard({ id, view, hacks }: { id: ChainId; view?: ChainView; hacks: 
     loading: ['border-line bg-surface', 'text-quiet', 'w-1/3 animate-slide bg-bar'],
     clear: ['border-line bg-surface', 'text-quiet', 'w-full bg-bar'],
     unknown: ['border-dashed border-ink bg-warn-tint', 'font-medium', 'w-0'],
-    exposed: ['border-hot bg-surface', 'font-medium text-hot', 'w-full bg-hot'],
+    exposed: later ? ['border-edge bg-surface', 'font-medium', 'w-full bg-ink'] : ['border-hot bg-surface', 'font-medium text-hot', 'w-full bg-hot'],
   }[state]
   return (
     <li className={`flex flex-col gap-3 rounded-lg border p-3.5 transition-colors duration-300 sm:px-4 ${look[0]}`}>
@@ -198,23 +226,24 @@ function ExposureRow({ exposure: e }: { exposure: Found }) {
   return (
     <li className={`flex flex-col gap-3 border-b border-line px-5 py-4 sm:px-6 ${columns}`}>
       <span className="flex min-w-0 items-center gap-2.5 font-medium"><TokenLogo symbol={e.symbol} /><span className="min-w-0 wrap-anywhere">{e.symbol}</span></span>
-      <span className="min-w-0 text-lg font-medium wrap-anywhere text-hot first-letter:uppercase lg:text-base">{e.amount}</span>
+      <span className={`min-w-0 text-lg font-medium wrap-anywhere first-letter:uppercase lg:text-base ${e.empty ? '' : 'text-hot'}`}>{e.amount}</span>
       <span className="text-sm text-soft">{e.holding} {e.later}</span>
       <span className={`${mono} flex items-start gap-2 text-quiet`}>
         <ChainLogo id={e.chainId} size={18} named />
         <a className={`${link} break-all`} href={`${CHAINS[e.chainId].chain.blockExplorers?.default.url}/address/${e.contract}`} target="_blank" rel="noopener noreferrer">{e.contract}</a>
       </span>
-      <a className={`${button.danger} sm:self-start lg:self-auto`} href={e.revokeUrl} target="_blank" rel="noopener noreferrer">Revoke<External /><span className="sr-only"> {e.symbol} on {CHAINS[e.chainId].name}. Opens Revoke.cash in a new tab</span></a>
+      <a className={`${e.empty ? button.dense : button.danger} sm:self-start lg:self-auto`} href={e.revokeUrl} target="_blank" rel="noopener noreferrer">Revoke<External /><span className="sr-only"> {e.symbol} on {CHAINS[e.chainId].name}. Opens Revoke.cash in a new tab</span></a>
     </li>
   )
 }
 
 function HackPanel({ found }: { found: Found[] }) {
   const { slug, name, date, stolen, description } = found[0]
+  const now = found.some(e => !e.empty) // red is only for what can be taken today
   return (
     <section className="grid animate-enter items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6">
-      <div className="overflow-hidden rounded-lg border border-hot">
-        <div className="bg-hot-tint px-5 py-4 sm:px-6">
+      <div className={`overflow-hidden rounded-lg border ${now ? 'border-hot' : 'border-edge'}`}>
+        <div className={`px-5 py-4 sm:px-6 ${now ? 'bg-hot-tint' : 'bg-surface'}`}>
           <h2 className="text-heading">{name}</h2>
           <p className="text-soft">Hacked {formatDate(date)}, {stolenText(stolen)}</p>
         </div>
@@ -228,7 +257,7 @@ function HackPanel({ found }: { found: Found[] }) {
             <ul>{found.slice(SHOWN).map(e => <ExposureRow key={`${e.chainId}${e.contract}${e.asset}`} exposure={e} />)}</ul>
           </details>
         )}
-        <p className="px-5 py-3.5 text-sm text-quiet sm:px-6">Revoke opens Revoke.cash. You connect your wallet there and pay a small network fee.</p>
+        <p className="px-5 py-3.5 text-sm text-quiet sm:px-6">{REVOKE_NOTE}</p>
       </div>
       <aside className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5">
         <h3 className="font-medium">What happened</h3>

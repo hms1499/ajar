@@ -142,4 +142,5 @@ test('the page of a hack we proved says since when it is on the record, and link
   expect(html).toContain('30 Dec 2027')
   expect(html).toContain(`href="/api/record/${velo.slug}"`)
   expect(await page('sifi')).not.toContain('/api/record/')
+  expect(await page('sifi')).toContain('does not read other chains yet, such as Polygon')
 })

@@ -84,6 +84,7 @@ test('signing up from the web page stores the wallet and tells its state at once
   const [text] = texts()
   expect(text).toMatch('0xd8dA…6045')
   expect(text).toMatch('No exposure found on any of the four chains')
+  expect(text).toMatch('does not read other chains yet, such as Polygon')
   expect(await hour()).toEqual([])
 })
 
@@ -95,6 +96,7 @@ test('old exposures come in one message at sign-up, and are not repeated by the 
   expect(sent[0].text).toMatch('still exposed to 2 past hacks')
   expect(sent[0].text).toMatch(`Contract ${OLD.address} can take`)
   expect(sent[0].text).toMatch('Base Hack')
+  expect(sent[0].text).toMatch(/Fake copies appear after big hacks.*Ajar never asks for a signature/s)
   expect(sent[0].reply_markup!.inline_keyboard.flat().map(b => new URL(b.url).host)).toEqual(['revoke.cash', 'ajar-five.vercel.app', 'revoke.cash', 'ajar-five.vercel.app'])
   texts()
   expect(await hour()).toEqual([])

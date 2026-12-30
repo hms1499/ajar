@@ -7,7 +7,7 @@ The tokens live in `src/app/globals.css`, the button styles in `src/app/styles.t
 A public record, not a poster. A visitor should see real hacks, real amounts and dated sources before any claim we make about ourselves.
 
 1. **Data first.** Every screen shows something true about a hack, a chain or a wallet. No slogans, testimonials or numbers we did not measure.
-2. **Red means one thing.** The hot colour appears only when a wallet is exposed. It is never decoration, and never used for "new" or "popular".
+2. **Red means one thing.** The hot colour appears only when a hacked contract can take something from the wallet now. An approval that is open while the wallet holds none of the token is `ink`: it still has to go, but nothing is lost today. It is never decoration, and never used for "new" or "popular".
 3. **Unknown is loud.** A chain that could not be read gets a dashed border and its own tint. It must never look like good news.
 4. **Motion reports work.** Something moves because the system is reading or has just answered.
 
@@ -31,8 +31,8 @@ Both themes use the same names. The page follows the visitor's system setting un
 | `line` | `#dde3e2` | `#27312f` | Dividers |
 | `edge` | `#84928f` | `#647572` | Borders of fields and buttons |
 | `brand` | `#0f5c5a` | `#7cc4be` | Main button, links, focus |
-| `hot` | `#c8321b` | `#ff7d60` | Exposure only |
-| `hot-tint` | `#fbede9` | `#291814` | Header of an exposed hack |
+| `hot` | `#c8321b` | `#ff7d60` | Can be taken now, and form errors |
+| `hot-tint` | `#fbede9` | `#291814` | Header of a hack that can take something now |
 | `warn-tint` | `#faf0cf` | `#2b2512` | Could not check |
 | `cell-off`, `cell-on`, `cell-done`, `bar` | | | Hack matrix and progress bars |
 
@@ -62,8 +62,8 @@ Geist Mono 13px, capitals, 4px corners, 1px border, colour change in 150 ms.
 |---|---|---|
 | `primary` | Solid brand | One per screen: check a wallet |
 | `secondary` | Outline | Next best step, retry |
-| `dense` | Outline, 36px on wide screens | Header |
-| `danger` | Solid hot, 36px on wide screens | Revoke, and nothing else |
+| `dense` | Outline, 36px on wide screens | Header, and Revoke when there is nothing to take now |
+| `danger` | Solid hot, 36px on wide screens | Revoke when something can be taken now, and nothing else |
 
 - 44px high. The two dense styles drop to 36px from 768px up.
 - Labels are one to three words. Capitals are for buttons and labels only, never for sentences.
@@ -84,7 +84,8 @@ Geist Mono 13px, capitals, 4px corners, 1px border, colour change in 150 ms.
 | Wallet field | `checker.tsx` | Empty, filled, invalid, checking again |
 | Chain card | `checker.tsx` | Reading, nothing found, could not check, open approvals |
 | Hack panel | `checker.tsx` | One per hack, with one row and one Revoke button per approval |
-| Telegram alerts | `checker.tsx` | Under a finished check, only when a bot is set |
+| Telegram alerts | `checker.tsx` | Under a finished check, only when a bot is set. Names our only bot |
+| Example | `checker.tsx`, `example.ts` | Real hacks with made-up balances, and a label that says so. Never a real exposed wallet |
 | Hack matrix | `matrix.tsx` | Still (home), reading, done, unknown, open |
 | Hack list | `hack-list.tsx` | Table on wide screens, stacked rows on phones |
 | Service panel | `status/page.tsx` | Working, or a dashed border with the reason. Never red: red is for exposure |
@@ -106,6 +107,7 @@ With "reduce motion" on, all of it is off.
 
 ## Words
 
-- Say what was found, never "safe". Clear reads "No exposure found".
+- Say what was found, never "safe". Clear reads "No exposure found", and names chains we do not read.
+- Every Revoke button comes with the warning about fake copies of Revoke.cash.
 - Name the source that answered. If PublicNode answered part of a check, the page says how much.
 - Dates are written `24 Dec 2026`. Amounts are `$165k` or `$3.2M`, and are the list's estimates.

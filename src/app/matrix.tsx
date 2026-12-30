@@ -3,7 +3,8 @@ import type { Hack } from '../hacks.ts'
 import { ChainLogo } from './logos.tsx'
 
 export type HackMark = Pick<Hack, 'slug' | 'name' | 'chains'>
-type Row = { state: 'loading' | 'done' | 'unknown'; open: string[] }
+// open: approvals that are still there. now: those of them that can take something today.
+type Row = { state: 'loading' | 'done' | 'unknown'; open: string[]; now: string[] }
 
 // One column per hack, oldest on the left, and one row per chain. With `rows`, each row shows the live state of its chain.
 export function Matrix({ hacks, rows, label }: { hacks: HackMark[]; rows?: Record<ChainId, Row>; label: string }) {
@@ -11,7 +12,8 @@ export function Matrix({ hacks, rows, label }: { hacks: HackMark[]; rows?: Recor
     if (!hack.chains.includes(id)) return 'fill-cell-off'
     const row = rows?.[id]
     if (!row) return 'fill-cell-on'
-    if (row.open.includes(hack.slug)) return 'fill-hot'
+    if (row.now.includes(hack.slug)) return 'fill-hot'
+    if (row.open.includes(hack.slug)) return 'fill-cell-on'
     return row.state === 'done' ? 'fill-cell-done' : row.state === 'loading' ? 'animate-scan fill-cell-done' : 'fill-cell-off stroke-edge'
   }
   return (

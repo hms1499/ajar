@@ -13,3 +13,6 @@ export const CHAINS: Record<ChainId, { name: string; rpcUrl: string; fallbackUrl
 
 export const CHAIN_IDS = Object.keys(CHAINS).map(Number) as ChainId[]
 export const isChainId = (id: number): id is ChainId => id in CHAINS
+
+// Said wherever a result could be read as an all-clear for every chain.
+export const OTHER_CHAINS = 'Ajar does not read other chains yet, such as Polygon, Optimism and Avalanche.'

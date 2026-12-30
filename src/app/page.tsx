@@ -1,4 +1,5 @@
-import { CHAIN_IDS, CHAINS } from '../chains.ts'
+import { CHAIN_IDS, CHAINS, OTHER_CHAINS } from '../chains.ts'
+import { exampleResult } from '../example.ts'
 import { toHacks } from '../hacks.ts'
 import { liveDataset, withoutNftScan } from '../live.ts'
 import { formatDate, formatStolen } from '../view.ts'
@@ -10,7 +11,8 @@ import { Matrix } from './matrix.tsx'
 import { button, label } from './styles.ts'
 
 export default async function Page() {
-  const { incidents, skipped, listDate } = await liveDataset()
+  const data = await liveDataset()
+  const { incidents, skipped, listDate } = data
   const hacks = toHacks(incidents)
   const marks = hacks.map(({ slug, name, chains }) => ({ slug, name, chains }))
   const tooNew = withoutNftScan(incidents).map(i => i.name)
@@ -31,7 +33,7 @@ export default async function Page() {
     </figure>
   )
   return (
-    <Checker hacks={marks} notChecked={`NFT approvals outside Ethereum, less common NFT collections, approvals of a single NFT, Permit2 approvals, less common tokens${newest}${tooLarge}.`} bot={process.env.TELEGRAM_BOT_NAME} figure={figure}>
+    <Checker hacks={marks} notChecked={`NFT approvals outside Ethereum, less common NFT collections, approvals of a single NFT, Permit2 approvals, less common tokens${newest}${tooLarge}. ${OTHER_CHAINS}`} example={exampleResult(data)} bot={process.env.TELEGRAM_BOT_NAME} figure={figure}>
       <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-y border-line py-5 lg:grid-cols-4">
         {stats.map(([value, name]) => (
           <div key={name} className="flex flex-col-reverse">
