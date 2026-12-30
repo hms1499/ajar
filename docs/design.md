@@ -69,6 +69,8 @@ Everything below was measured on 24 December 2026 with public data and no API ke
 ## 4. User experience
 
 ### 4.1 Paste a wallet (web, no login)
+The result has an address of its own, `/check#0x…`. A browser never sends what stands after `#`, so the wallet is not in our access log.
+
 ```
 ┌───────────────────────────────────────────────────────────┐
 │ Are you still exposed to a past hack?                     │
@@ -99,9 +101,10 @@ Everything below was measured on 24 December 2026 with public data and no API ke
 
 People who are not affected receive nothing. Message text comes from **fixed templates in code**. No AI-written text is inserted.
 
-### 4.3 Two other public pages
-- **Incident page:** contracts, chains, what happened, transactions and posts, and since when a hack of ours is on the locked record.
-- **`/status` page:** whether each subnet is up, its latency, and the number of real calls. Anyone can see that the integrations are real.
+### 4.3 Other public pages
+- **`/hacks` and `/hacks/[slug]`:** all hacks, and for each one the wallet field, contracts, chains, what happened, transactions and posts, and since when a hack of ours is on the locked record.
+- **`/alerts`:** when the bot writes, what a message looks like, what we store, and the name of our only bot.
+- **`/status`:** whether each subnet is up, its latency, and the number of real calls. Anyone can see that the integrations are real.
 
 ---
 
@@ -217,7 +220,7 @@ The threshold of 3 wallets is a starting proposal and will be tuned with the rep
 
 | Part | Choice | Notes |
 |---|---|---|
-| App | Next.js 16.5, React 19.3, Tailwind CSS 4.3 | Wallet page, incident pages, `/status`, Telegram webhook, job endpoints |
+| App | Next.js 16.5, React 19.3, Tailwind CSS 4.3 | Wallet check, pages of hacks, `/alerts`, `/status`, Telegram webhook, job endpoints |
 | Chain access | viem 2.58 | Multicall3 support included |
 | Database | PostgreSQL, with `pg` and plain SQL | Eight tables do not need an ORM |
 | Telegram, Harnyx, Desearch | `fetch` | Plain REST, a few calls each |

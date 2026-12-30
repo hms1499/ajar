@@ -4,9 +4,9 @@
 
 [Check a wallet](https://ajar-five.vercel.app) · [Telegram bot](https://t.me/ajar_alerts_bot) · [Are the subnets working right now?](https://ajar-five.vercel.app/status)
 
-![A result for an example wallet: a hacked PoolTogether contract can take all its USDC, with a button to revoke. Beside it a door stands ajar, with red light behind it](docs/images/example-result.jpg)
+![After a revoke in the example: a hacked PoolTogether contract can no longer take the USDC, and a door with red light behind it is about to shut. Below it, the second open approval with its Revoke button](docs/images/example-result.jpg)
 
-*No wallet at hand? The home page has a link to this example.*
+*No wallet at hand? [Open this example](https://ajar-five.vercel.app/check#example) and press Revoke.*
 
 *Ajar* means a door left slightly open. An old token approval is one: you let a contract in, and never closed the door.
 
@@ -24,7 +24,7 @@ Ajar is for people who used DeFi or NFT apps, forgot what they approved, and do 
 
 On 26 December 2026, old approvals to Velo Protocol were used to take tokens from 730 wallets. [The project's warning](https://unchainedcrypto.com/crypto-payments-project-velo-says-220-million-of-its-tokens-were-taken-from-users-wallets) named neither the contract nor the network.
 
-On 29 December, the first run of our search found the reports through Desearch. Harnyx named the contracts, and we proved three of them on the chain. Fifteen minutes after the search started, [the hack was on our site](https://ajar-five.vercel.app/incidents/velo-farm-bridge). A day later, the public list we also use still did not have it.
+On 29 December, the first run of our search found the reports through Desearch. Harnyx named the contracts, and we proved three of them on the chain. Fifteen minutes after the search started, [the hack was on our site](https://ajar-five.vercel.app/hacks/velo-farm-bridge). A day later, the public list we also use still did not have it.
 
 This is one case, not a statistic. We are measuring the speed until 17 January.
 

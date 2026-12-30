@@ -8,7 +8,7 @@ A public record with one door in it. A visitor should see real hacks, real amoun
 
 1. **Data first.** Every screen shows something true about a hack, a chain or a wallet. No slogans, testimonials or numbers we did not measure.
 2. **Red means one thing.** The hot colour appears only when a hacked contract can take something from the wallet now. An approval that is open while the wallet holds none of the token is `ink`: it still has to go, but nothing is lost today. It is never decoration, and never used for "new" or "popular". The light behind the door follows the same rule: red, or warm white when nothing can be taken today.
-3. **Unknown is loud.** A chain that could not be read gets a dashed border and its own tint, and its row on the wall goes dark. It must never look like good news, and never like a row of shut doors.
+3. **Unknown is loud.** A chain that could not be read gets a dashed border and its own tint. It must never look like good news, and while one is missing no door shuts.
 4. **Motion tells the story or reports work.** The door shows what an old approval is. Everything else moves because the system is reading or has just answered. A result never waits for it.
 5. **A shut door is not "safe".** One door is one hack on one chain, never the whole wallet. No locks, no shields, no check marks.
 
@@ -20,19 +20,19 @@ The mark is that door: an `ink` frame with a solid door standing open. The gap s
 
 ## The door
 
-On `/` the page is a wall, and there is a door in it. It is our signature.
+The door is our signature. It is in two places, and nowhere else.
 
 | Moment | What happens |
 |---|---|
 | Home | The door of a real hack stands ajar. It can be pushed shut, and opens again: an old approval does not close by itself |
-| Check | The camera moves back. The wall is the hack matrix: one column per hack, oldest on the left, one row per chain, drawn from the real list. A torch tries the doors while we read |
-| Result | It goes to the first door that is open, and to a red one before a warm one. Without one it stays at the wall |
-| After a revoke | We read the chain again. When the approval is gone, the door shuts and its light goes out |
+| A revoke is confirmed | A wall comes in behind the headline. The door stands open for a second, red if something could be taken and warm if not. Then it shuts, and its light goes out |
 
-- **Day and night** follow the theme. By day the room behind the door is dark. By night its light falls into ours.
-- **One place only.** The door belongs to the home page and its result. Other pages stay plain.
-- **It never carries the message alone.** Everything it shows is also in words next to it. Without WebGL there is a picture, and the words stay the same.
-- **It costs 152 kB**, loaded after the text. It stops drawing after 8 seconds without a visitor's hand, and draws fewer pixels on a slow machine.
+- **One loud moment.** It is good news, and rare. A result with open approvals is plain, because bad news needs facts and a button. We looked at how other products carry one idea before we decided this.
+- **It shuts only when it is true.** Nothing of that hack may be left open, and every chain must have answered. If only a part is gone, the headline says so and no door shuts.
+- **Never scenery.** No houses, no doors as icons for other things, no controls that look like parts of a door.
+- **Day and night** follow the theme. By day the room behind the front door is dark. By night its light falls into ours.
+- **It never carries the message alone.** Everything it shows is also in words, and the words never wait. Without WebGL the home page has a picture, and after a revoke there is only the headline.
+- **It costs 150 kB**, loaded after the text: on the home page, after a press on Revoke, and with the example. No other page loads it. It stops drawing after 8 seconds without a visitor's hand, and draws fewer pixels on a slow machine.
 
 ## Colour
 
@@ -92,20 +92,36 @@ Geist Mono 13px, capitals, 4px corners, 1px border, colour change in 150 ms.
 - Content is at most 1280px wide, with 20px at the sides on phones and 24px above that.
 - Lines, not shadows, separate things. Corners: 4px for buttons and logos, 6px for the wallet field, 8px for cards.
 - Below 1024px, tables become stacked rows with every value still visible. Nothing scrolls sideways.
-- On `/` the text stands on the wall. From 1024px it takes the left side, at most 620px wide, and the door stays in view while it scrolls. Below that the order is headline, door, details.
-- The verdict comes first, then the hacks, then the chain cards.
+- On `/` and after a revoke, the text stands on the wall. From 1024px it takes the left side, at most 620px wide. Below that the order is headline, door, details.
+- A result: the field and the verdict, then the hacks on the left and the six chain cards on the right, then alerts and the matrix. On phones it is one column: verdict, hacks, chain cards, alerts, matrix.
+- The menu has the three things a visitor comes for. The page they are on is `ink`, the others are `quiet`.
+
+## Addresses
+
+Every state a visitor can be in has an address, so Back, reload and a copied link work.
+
+| Address | Question it answers |
+|---|---|
+| `/` | Am I exposed? |
+| `/check#0x…`, `/check#example` | What is open in this wallet, and how do I close it? |
+| `/hacks`, `/hacks/[slug]` | What happened, and does it concern me? |
+| `/alerts` | How do I hear about the next one, and is this bot real? |
+| `/status` | Do the subnets work? |
+
+The wallet stands after `#`, because a browser never sends that part to a server. Never put a wallet into a path or a query. `/incidents/…` was the address of a hack until December 2026, and redirects for good.
 
 ## Components
 
 | Component | File | States |
 |---|---|---|
-| Wallet field | `checker.tsx` | Empty, filled, invalid, checking again |
+| Wallet field | `wallet-form.tsx` | Empty, filled, invalid, checking again. Leads to the result from any page |
 | Chain card | `checker.tsx` | Reading, nothing found, could not check, open approvals |
 | Hack panel | `checker.tsx` | One per hack, with one row and one Revoke button per approval. After a visit to Revoke.cash: reading again, still open, could not read |
-| Door | `door/door.tsx` | Loading, ready, no WebGL |
+| Door, closing door | `door/door.tsx` | Loading, ready, no WebGL |
+| Menu | `nav.tsx` | With Alerts only when a bot is set |
 | Telegram alerts | `checker.tsx` | Under a finished check, only when a bot is set. Names our only bot |
-| Example | `checker.tsx`, `example.ts` | The whole way, with real hacks, made-up balances, and a label that says so from the start. Its Revoke opens nothing. Never a real exposed wallet |
-| Hack matrix | `matrix.tsx` | The plan of the wall, under a result: reading, done, unknown, open |
+| Example | `checker.tsx`, `example.ts` | The whole way, with real hacks, made-up balances, and a label that says so from the start. Its Revoke opens nothing, and it shows no number of reads. Never a real exposed wallet |
+| Hack matrix | `matrix.tsx` | One column per hack, one row per chain, under a result: reading, done, unknown, open |
 | Hack list | `hack-list.tsx` | Table on wide screens, stacked rows on phones |
 | Service panel | `status/page.tsx` | Working, or a dashed border with the reason. Never red: red is for exposure |
 | Theme toggle | `theme-toggle.tsx` | Follows the system until used |
@@ -117,8 +133,8 @@ Geist Mono 13px, capitals, 4px corners, 1px border, colour change in 150 ms.
 | Hover | Colour, 150 ms | Shows what can be pressed |
 | Arrow | 3px, 180 ms | Points at the next step |
 | Door | Swings on its hinge, passes its goal a little, and bumps on the frame | It has weight |
-| Camera | 1.15 s from the wall to a door | Shows that the door is one of many |
-| Reading | A torch over the wall, a wave over the matrix and a sliding bar in each chain card, until that chain answers | The bar has no percentage, because we do not know one |
+| Closing door | The wall opens in 500 ms, the door is seen open for 1 s, then it shuts | The one reward we give |
+| Reading | A wave over the matrix and a sliding bar in each chain card, until that chain answers | The bar has no percentage, because we do not know one |
 | Answer | Each row settles from left to right, 300 ms per mark | Shows which chain just finished |
 | Result | Fades in and rises 10px, 300 ms | Draws the eye once |
 
