@@ -116,6 +116,36 @@
     border-color: transparent;
   }
 }
+/* The wall that comes in after a revoke. On wide screens it stands behind the headline, on phones below it. */
+.closing-wall {
+  height: 0;
+  overflow: hidden;
+}
+.closing[data-shown='true'] > .closing-wall {
+  height: 20rem;
+}
+@media (width >= 64rem) {
+  .closing {
+    position: relative;
+    min-height: 0;
+  }
+  .closing[data-shown='true'] {
+    min-height: var(--tall);
+  }
+  .closing-wall {
+    position: absolute;
+    inset: 0 0 auto;
+  }
+  .closing[data-shown='true'] > .closing-wall {
+    height: var(--tall);
+  }
+}
+.closing,
+.closing-wall {
+  transition-property: min-height, height;
+  transition-duration: 500ms;
+  transition-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+}
 @utility wall-edges {
   mask-image: linear-gradient(transparent, #000 40px calc(100% - 44px), transparent);
   @media (width >= 64rem) {

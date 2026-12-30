@@ -1,59 +1,20 @@
 'use client'
-import { type FormEvent, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { Address } from 'viem'
 import { CHAIN_IDS, CHAINS, type ChainId, OTHER_CHAINS } from '../chains.ts'
-import { type ChainView, type ExposureView, formatDate, goneText, heldFirst, readSummary, REVOKE_NOTE, stolenText, summarize } from '../view.ts'
-import { INVALID_WALLET, parseWallet } from '../wallet.ts'
+import { type ChainView, closedHacks, type ExposureView, formatDate, goneSince, goneText, heldFirst, readSummary, REVOKE_NOTE, stolenText, summarize } from '../view.ts'
 import { asked } from './check/asked.ts'
-import { goneSince } from './door/look.ts'
+import { ClosingDoor } from './door/door.tsx'
 import { Arrow, External } from './icons.tsx'
 import { ChainLogo, TokenLogo } from './logos.tsx'
 import { type HackMark, Matrix } from './matrix.tsx'
 import { readAgain } from './read-again.ts'
 import { requestCheck } from './request-check.ts'
 import { button, label, link, mono, page } from './styles.ts'
+import { WalletForm } from './wallet-form.tsx'
 
 type Found = ExposureView & { chainId: ChainId }
 type Props = { hacks: HackMark[]; notChecked: string; example: Found[]; bot?: string }
-
-// Leads to the result of a wallet, from any page.
-export function WalletForm({ wallet, again, invalid: wrong = false, example }: { wallet?: Address; again?: boolean; invalid?: boolean; example?: boolean }) {
-  const [invalid, setInvalid] = useState(wrong)
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const parsed = parseWallet((event.currentTarget.elements.namedItem('wallet') as HTMLInputElement).value)
-    setInvalid(!parsed)
-    if (!parsed) return
-    const to = `/check#${parsed}`
-    if (location.pathname + location.hash === to) location.reload() // the same wallet again
-    else location.assign(to)
-  }
-
-  return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-2.5">
-      <label htmlFor="wallet" className={again ? 'sr-only' : 'font-medium'}>Wallet address</label>
-      <div className="flex rounded-md border border-edge bg-ground/85 p-1 transition-colors duration-150 focus-within:border-brand hover:border-ink">
-        <input
-          id="wallet"
-          type="text"
-          placeholder={again ? 'Your own wallet, 0x…' : '0x…'}
-          defaultValue={wallet}
-          autoComplete="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          aria-invalid={invalid}
-          aria-describedby={invalid ? 'wallet-error' : undefined}
-          className="h-11 min-w-0 flex-1 bg-transparent px-3 font-mono text-[15px] text-ellipsis outline-none"
-        />
-        <button type="submit" className={button.primary}>{wallet ? 'Check again' : <>Check <Arrow /></>}</button>
-      </div>
-      {invalid && <p id="wallet-error" role="alert" className="font-medium text-hot">{INVALID_WALLET}</p>}
-      {!again && <p className="text-quiet">Free and read-only. We never ask you to connect or sign.</p>}
-      {example && <a href="/check#example" className={`${link} flex min-h-11 items-center self-start font-medium`}>See an example result</a>}
-    </form>
-  )
-}
 
 const onHash = (changed: () => void) => {
   addEventListener('hashchange', changed)
@@ -88,6 +49,8 @@ function Result({ wallet, example, hacks, notChecked, bot }: Props & { wallet: A
   const [views, setViews] = useState<Views>({})
   const [gone, setGone] = useState<Found[]>([]) // what the last revoke closed
   const [again, setAgain] = useState<Again>({})
+  const [closed, setClosed] = useState<{ now: boolean } | null>(null) // the door that shuts for it
+  const [revoked, setRevoked] = useState(false) // a Revoke button was used, so there may soon be a door to show
   const heading = useRef<HTMLHeadingElement>(null)
   const controller = useRef<AbortController>(null)
   const known = useRef(views)
@@ -102,6 +65,7 @@ function Result({ wallet, example, hacks, notChecked, bot }: Props & { wallet: A
   async function check(chainId: ChainId, signal: AbortSignal) {
     if (!wallet) return
     setGone([])
+    setClosed(null)
     setViews(v => ({ ...v, [chainId]: undefined }))
     const view = await requestCheck(wallet, chainId, signal)
     if (!signal.aborted) setViews(v => ({ ...v, [chainId]: view }))
@@ -126,6 +90,7 @@ function Result({ wallet, example, hacks, notChecked, bot }: Props & { wallet: A
   }
 
   function revoke(e: Found) {
+    setRevoked(true)
     if (wallet) return void pressed.current.set(e.chainId, [...(pressed.current.get(e.chainId) ?? []), e])
     setAgain(a => ({ ...a, [e.chainId]: 'reading' }))
     setTimeout(() => {
@@ -169,24 +134,33 @@ function Result({ wallet, example, hacks, notChecked, bot }: Props & { wallet: A
   const unknown = done.filter(v => v.state === 'unknown')
   const news = finished && gone.length > 0
 
+  useEffect(() => {
+    const shut = closedHacks(gone, found, finished && !unknown.length)
+    if (!shut.length) return
+    setClosed({ now: gone.some(g => shut.includes(g.slug) && !g.empty) })
+    scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) // the news is up there
+  }, [gone])
+
   return (
     <main className="pb-16">
-      <div className={`${page} flex flex-col gap-6 pt-9 sm:pt-12 lg:*:max-w-[min(620px,52vw)]`}>
-        <WalletForm wallet={wallet ?? undefined} again />
-        <div className="flex flex-col gap-2">
-          {!wallet && <p className={label}>Example, not a real wallet</p>}
-          <h1 ref={heading} tabIndex={-1} aria-live="polite" className="text-title text-balance outline-none [word-spacing:0.06em]">
-            {!finished ? `Checking ${hacks.length} hacks on six chains` : news ? goneText(gone, found, !unknown.length) : summary}
-          </h1>
-          {news && <p className="text-soft">{summary}.</p>}
-          {finished && !slugs.length && !unknown.length && (
-            <p className="animate-enter text-soft">None of the hacked contracts we know about can take the tokens or NFTs we checked. {OTHER_CHAINS} Approvals do not expire, so a future hack could still affect this wallet.</p>
-          )}
-          {finished && slugs.length > 0 && found.every(e => e.empty) && (
-            <p className="animate-enter text-soft">You hold none of what these contracts can take, so we found nothing to take today. Revoke before you receive any again.</p>
-          )}
+      <ClosingDoor load={revoked || (!wallet && finished)} closed={closed}>
+        <div className={`${page} flex flex-col gap-6 pt-9 sm:pt-12 lg:*:max-w-[min(620px,52vw)]`}>
+          <WalletForm wallet={wallet ?? undefined} again />
+          <div className="flex flex-col gap-2">
+            {!wallet && <p className={label}>Example, not a real wallet</p>}
+            <h1 ref={heading} tabIndex={-1} aria-live="polite" className="text-title text-balance outline-none [word-spacing:0.06em]">
+              {!finished ? `Checking ${hacks.length} hacks on six chains` : news ? goneText(gone, found, !unknown.length) : summary}
+            </h1>
+            {news && <p className="text-soft">{summary}.</p>}
+            {finished && !slugs.length && !unknown.length && (
+              <p className="animate-enter text-soft">None of the hacked contracts we know about can take the tokens or NFTs we checked. {OTHER_CHAINS} Approvals do not expire, so a future hack could still affect this wallet.</p>
+            )}
+            {finished && slugs.length > 0 && found.every(e => e.empty) && (
+              <p className="animate-enter text-soft">You hold none of what these contracts can take, so we found nothing to take today. Revoke before you receive any again.</p>
+            )}
+          </div>
         </div>
-      </div>
+      </ClosingDoor>
       <div className={`${page} grid grid-cols-[minmax(0,1fr)] items-start gap-x-14 gap-y-8 pt-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[auto_1fr]`}>
         {(slugs.length > 0 || unknown.length > 0) && (
           <div className="flex flex-col gap-4">

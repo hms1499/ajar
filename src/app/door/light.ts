@@ -1,30 +1,23 @@
 // The light of the scene. A door and its frame leave an upright gap, and simple geometry says how much light a point sees
-// through it. So the beam, its soft edges and the haze always match the angle of the door, without a shadow map.
-import { Color, type MeshStandardMaterial, Vector2, Vector4 } from 'three'
-import { DEPTH, H, ROW, ROWS, W } from './frame.ts'
+// through it. The hinge stands at zero. So the beam, its soft edges and the haze always match the angle of the door, without a shadow map.
+import { Color, type MeshStandardMaterial, Vector2 } from 'three'
+import { DEPTH, H, W } from './frame.ts'
 
 export const uniforms = {
-  uDoor: { value: new Vector4() }, // the big door: hinge x, floor y, angle, light behind it
+  uDoor: { value: new Vector2() }, // the angle of the door, and the light behind it
   uEdge: { value: new Vector2() }, // its free edge, x and z from the hinge
   uGlow: { value: new Color() }, // the colour of the light behind it
   uRoom: { value: new Color() }, // light from all around, on our side
-  uTorch: { value: new Vector4() }, // x, y, radius, strength
-  uRows: { value: Array<number>(ROWS).fill(1) }, // how bright each row is. A chain that could not be read is dark
-  uFar: { value: 0 },
 }
 
 export const GLSL = /* glsl */ `
 #define W ${W.toFixed(2)}
 #define H ${H.toFixed(2)}
 #define TW ${DEPTH.toFixed(2)}
-#define ROW ${ROW.toFixed(2)}
-uniform vec4 uDoor;
+uniform vec2 uDoor;
 uniform vec2 uEdge;
 uniform vec3 uGlow;
 uniform vec3 uRoom;
-uniform vec4 uTorch;
-uniform float uRows[${ROWS}];
-uniform float uFar;
 
 // A lamp behind the wall, to the right of the door: x range, y range, distance.
 const vec2 LX = vec2(1.86, 2.06);
@@ -73,9 +66,9 @@ float lamp(vec3 p) {
 }
 vec3 toLamp(vec3 p) { return vec3(.5 * (LX.x + LX.y), .5 * (LY.x + LY.y), LZ) - p; }
 
-// Everything that comes through the big door onto a surface. p is measured from its hinge.
+// Everything that comes through the door onto a surface.
 vec3 fromDoor(vec3 p, vec3 n) {
-  if (uDoor.w < .001 || uDoor.z < .001 || abs(p.x) > 7. || p.y < -.05 || p.y > 2.9 || p.z < -.9) return vec3(0);
+  if (uDoor.y < .001 || uDoor.x < .001 || abs(p.x) > 7. || p.y < -.05 || p.y > 2.9 || p.z < -.9) return vec3(0);
   vec2 az = gapEdges(p);
   float sky = az.y > az.x ? slot(n, az, heights(p, .5 * (az.x + az.y))) : 0.;
   vec3 l = toLamp(p);
@@ -83,16 +76,15 @@ vec3 fromDoor(vec3 p, vec3 n) {
   float beam = lamp(p) * max(dot(n, l), 0.) * max(-l.z, 0.) / (r2 * r2);
   // The lit boards and the lit frame throw some of it back at the door and the wall.
   vec3 b = vec3(.38, .05, .55) - p, j = vec3(W - .02, clamp(p.y, .1, 2.), -.05) - p;
-  float back = .055 * smoothstep(0., .45, uDoor.z) * max(dot(n, normalize(b)), 0.) / (dot(b, b) + .18);
-  float side = .02 * smoothstep(0., .3, uDoor.z) * max(dot(n, normalize(j)), 0.) / (dot(j, j) + .03);
-  return uGlow * uDoor.w * (sky * 1.5 + beam * 190. + back + side);
+  float back = .055 * smoothstep(0., .45, uDoor.x) * max(dot(n, normalize(b)), 0.) / (dot(b, b) + .18);
+  float side = .02 * smoothstep(0., .3, uDoor.x) * max(dot(n, normalize(j)), 0.) / (dot(j, j) + .03);
+  return uGlow * uDoor.y * (sky * 1.5 + beam * 190. + back + side);
 }
 
 // Light from our own room. Inside the opening only the part that comes in from the front is left.
-vec3 fromRoom(vec3 world, vec3 p, vec3 n) {
-  if (world.z >= -.0005) {
-    float y = uFar < .5 ? p.y : world.y > 0. ? world.y : mod(world.y, ROW); // height above the floor
-    float corner = n.y > .5 ? 1. - .42 * exp(-p.z * 2.2) : 1. - .3 * exp(-max(y, 0.) * 2.6);
+vec3 fromRoom(vec3 p, vec3 n) {
+  if (p.z >= -.0005) {
+    float corner = n.y > .5 ? 1. - .42 * exp(-p.z * 2.2) : 1. - .3 * exp(-max(p.y, 0.) * 2.6);
     return uRoom * PI * corner;
   }
   float dz = max(-p.z, 1e-3);
@@ -100,11 +92,6 @@ vec3 fromRoom(vec3 world, vec3 p, vec3 n) {
   float far = dz / max(cos(.5 * (az.x + az.y)), .05);
   vec2 el = vec2(atan(-p.y, far), atan(H - p.y, far));
   return uRoom * (slot(vec3(n.xy, -n.z), az, el) * 1.05 + .06);
-}
-vec3 fromTorch(vec3 world, vec3 n) {
-  if (uTorch.w < .001) return vec3(0);
-  float d = length(world.xy - uTorch.xy) / uTorch.z;
-  return vec3(1., .93, .8) * uTorch.w * exp(-d * d * 2.2) * (.35 + .65 * max(n.z, 0.));
 }
 `
 
@@ -115,25 +102,17 @@ export function lit(material: MeshStandardMaterial, key: string, { before = '', 
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld;').replace(
       '#include <worldpos_vertex>',
       `#include <worldpos_vertex>
-      vec4 lit_ = vec4(transformed, 1.);
-      #ifdef USE_INSTANCING
-        lit_ = instanceMatrix * lit_;
-      #endif
-      vWorld = (modelMatrix * lit_).xyz;`,
+      vWorld = (modelMatrix * vec4(transformed, 1.)).xyz;`,
     )
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vWorld;\n${GLSL}`)
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\nvec3 fromHinge = vWorld - vec3(uDoor.xy, 0);\n${before}`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${before}`)
       // The camera never turns, so a normal in view space is also a normal in the world.
       .replace(
         '#include <lights_fragment_end>',
         `#include <lights_fragment_end>
-        reflectedLight.directDiffuse += (fromRoom(vWorld, fromHinge, normal) + fromDoor(fromHinge, normal) + fromTorch(vWorld, normal)) * BRDF_Lambert(material.diffuseContribution);
-        ${after}
-        float level = uRows[int(clamp(ceil(-vWorld.y / ROW), 0., ${(ROWS - 1).toFixed(1)}))];
-        reflectedLight.directDiffuse *= level;
-        reflectedLight.directSpecular *= level;
-        reflectedLight.indirectSpecular *= level;`,
+        reflectedLight.directDiffuse += (fromRoom(vWorld, normal) + fromDoor(vWorld, normal)) * BRDF_Lambert(material.diffuseContribution);
+        ${after}`,
       )
   }
   material.customProgramCacheKey = () => key

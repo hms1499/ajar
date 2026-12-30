@@ -1,32 +1,29 @@
 'use client'
-import { type CSSProperties, useEffect, useRef, useState } from 'react'
-import { CHAIN_IDS } from '../../chains.ts'
-import { ChainLogo } from '../logos.tsx'
-import type { HackMark } from '../matrix.tsx'
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react'
 import { link } from '../styles.ts'
-import { type Frame, H, ROW, W } from './frame.ts'
-import { homeCell, type Look, wallOf } from './look.ts'
+import { closingHeight, type Frame, H, type Place, W } from './frame.ts'
 import type { DoorScene } from './scene.ts'
 
-// The wall behind the page, with the door in it. On wide screens the text stands on it, on phones it comes after the headline.
-// It repeats in a picture what the page says in words, so screen readers skip it, except for the door that can be pushed.
-export function Door({ hacks, look = { act: 'home', focus: homeCell(hacks) ?? { col: 0, row: 0 }, open: [], dark: [] } }: { hacks: HackMark[]; look?: Look }) {
+type Named = { slug: string; name: string }
+
+// three.js comes after the text, and only when it is wanted.
+function useScene(place: Place, wanted: boolean) {
   const box = useRef<HTMLDivElement>(null)
   const scene = useRef<DoorScene>(null)
-  const latest = useRef(look)
   const [frame, setFrame] = useState<Frame | null>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'none'>('loading')
 
   useEffect(() => {
+    if (!wanted) return
     let gone = false
     const drop = () => {
       scene.current?.dispose()
       scene.current = null
     }
     const load = async () => {
-      const { createScene } = await import('./scene.ts') // three.js, after the text
+      const { createScene } = await import('./scene.ts')
       if (gone) return
-      const made = await createScene(box.current!, wallOf(hacks), latest.current.focus, {
+      const made = await createScene(box.current!, place, {
         onFrame: setFrame,
         onLost: () => {
           drop()
@@ -35,7 +32,6 @@ export function Door({ hacks, look = { act: 'home', focus: homeCell(hacks) ?? { 
       })
       if (gone) return made.dispose()
       scene.current = made
-      if (latest.current.act !== 'home') void made.show(latest.current)
       setState('ready')
     }
     load().catch(error => {
@@ -46,51 +42,61 @@ export function Door({ hacks, look = { act: 'home', focus: homeCell(hacks) ?? { 
       gone = true
       drop()
     }
-  }, [])
+  }, [wanted])
+  return { box, scene, frame, state }
+}
 
-  const key = JSON.stringify(look)
-  useEffect(() => {
-    if (latest.current === look) return
-    latest.current = look
-    void scene.current?.show(look)
-  }, [key])
+const fade = 'opacity-0 transition-opacity duration-700 group-data-[state=ready]/door:opacity-100'
 
-  const home = look.act === 'home'
-  const wall = look.act === 'checking' || look.act === 'wall'
+// The wall behind the home page, with the front door in it. On wide screens the text stands on it, on phones it comes after the headline.
+// It repeats in a picture what the page says in words, so screen readers skip it, except for the door that can be pushed.
+export function Door({ hack }: { hack?: Named }) {
+  const { box, scene, frame, state } = useScene('home', true)
   return (
-    // The outer box is as tall as the text on the wall. Without it the door would stick to the window down to the end of the page.
-    <div className="row-start-2 lg:row-span-2 lg:row-start-1">
-      <div data-state={state} className="group/door relative h-(--wall) overflow-hidden lg:sticky lg:top-0">
-        <div ref={box} aria-hidden="true" className="wall-edges absolute inset-0 opacity-0 transition-opacity duration-700 group-data-[state=ready]/door:opacity-100" />
-        {state === 'none' && home && (
-          <div aria-hidden="true" className="wall-edges absolute inset-0">
-            <img src="/door/day.webp" alt="" className="size-full object-cover object-[74%_100%] dark:hidden" />
-            <img src="/door/night.webp" alt="" className="hidden size-full object-cover object-[74%_100%] dark:block" />
-          </div>
-        )}
-        {state === 'ready' && frame && home && <HomeDoor hacks={hacks} look={look} frame={frame} scene={scene.current!} />}
-        {state === 'ready' && frame && (
-          <ul aria-hidden="true" className={`pointer-events-none transition-opacity ${wall ? 'opacity-100 delay-700 duration-500' : 'opacity-0 duration-200'}`}>
-            {CHAIN_IDS.map((id, row) => (
-              <li key={id} className="absolute flex -translate-y-1/2 items-center gap-2.5" style={{ left: frame.left, top: frame.far.y + (row * ROW - H / 2) * frame.far.scale }}>
-                <ChainLogo id={id} size={18} />
-                {look.dark.includes(row) && <span className="rounded-sm border border-dashed border-ink bg-warn-tint px-2 font-mono text-xs leading-5">Could not check</span>}
-              </li>
-            ))}
-          </ul>
-        )}
+    <div data-state={state} className="group/door relative row-start-2 h-(--wall) overflow-hidden lg:row-span-2 lg:row-start-1">
+      <div ref={box} aria-hidden="true" className={`wall-edges absolute inset-0 ${fade}`} />
+      {state === 'none' && (
+        <div aria-hidden="true" className="wall-edges absolute inset-0">
+          <img src="/door/day.webp" alt="" className="size-full object-cover object-[74%_100%] dark:hidden" />
+          <img src="/door/night.webp" alt="" className="hidden size-full object-cover object-[74%_100%] dark:block" />
+        </div>
+      )}
+      {state === 'ready' && frame && hack && <Grip hack={hack} frame={frame} scene={scene.current!} />}
+    </div>
+  )
+}
+
+const LOOK = 1000 // milliseconds to see that the door was open
+
+// The wall that comes in after a revoke, with a door that shuts. now: something could still be taken through it.
+// On wide screens it stands behind the text, on phones below it. Without WebGL, or when the scene is not ready yet,
+// nothing comes. The text says it all, and never waits.
+export function ClosingDoor({ load, closed, children }: { load: boolean; closed: { now: boolean } | null; children: ReactNode }) {
+  const { box, scene, state } = useScene('closing', load)
+  const text = useRef<HTMLDivElement>(null)
+  const [height, setHeight] = useState(0) // 0: no wall
+  useEffect(() => {
+    if (!closed || !scene.current) return setHeight(0)
+    scene.current.meet(closed.now)
+    setHeight(closingHeight(text.current!.offsetHeight))
+    const timer = setTimeout(() => scene.current?.shut(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : LOOK)
+    return () => clearTimeout(timer)
+  }, [closed])
+  return (
+    <div data-shown={height > 0 && state === 'ready'} className="closing" style={{ '--tall': `${height || 460}px` } as CSSProperties}>
+      <div ref={text} className="relative z-10">{children}</div>
+      <div aria-hidden="true" data-state={state} className="closing-wall group/door">
+        <div ref={box} className={`wall-edges h-80 lg:h-(--tall) ${fade}`} />
       </div>
     </div>
   )
 }
 
 // The door of the home page. It can be pushed shut with the mouse, a finger or a key, and never stays shut.
-function HomeDoor({ hacks, look, frame, scene }: { hacks: HackMark[]; look: Look; frame: Frame; scene: DoorScene }) {
+function Grip({ hack, frame, scene }: { hack: Named; frame: Frame; scene: DoorScene }) {
   const grip = useRef<{ x: number; angle: number; moved: boolean }>(null)
   const [tried, setTried] = useState(false)
-  const hack = hacks[hacks.length - 1 - look.focus.col]
-  if (!hack) return null
-  const { x, y, scale } = frame.near
+  const { x, y, scale } = frame
   const door = { left: x - (W / 2) * scale, top: y - H * scale, width: W * scale, height: H * scale }
   const beside = door.left + door.width + 0.17 * scale
   const push = () => {

@@ -5,14 +5,10 @@ export type Motion = ReturnType<typeof createMotion>
 
 export function createMotion(still: () => boolean) {
   const s = {
-    angle: REST, // of the big door
+    angle: REST, // of the door
     light: 0, // how bright it is behind it
     red: 0, // 1 when something can be taken through it now
     day: 0, // 0 night, 1 day
-    far: 0, // 0 in front of one door, 1 the whole wall
-    doors: 0, // 0 a bare wall, 1 all other doors stand in it
-    beam: 0, // how bright the torch is
-    pan: 1, // on phones: 0 the left end of the wall, 1 the right end
   }
   const tweens = new Map<keyof typeof s, { from: number; value: number; ms: number; t: number }>()
   const hinge = { goal: REST, speed: 0, stiff: 16, drag: 3.4, held: false }

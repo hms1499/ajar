@@ -3,9 +3,9 @@ import { notFound } from 'next/navigation'
 import { CHAIN_IDS, CHAINS, OTHER_CHAINS } from '../../../chains.ts'
 import { liveDataset, recordOf } from '../../../live.ts'
 import { formatDate, formatTime, stolenText } from '../../../view.ts'
-import { WalletForm } from '../../checker.tsx'
 import { ChainLogo } from '../../logos.tsx'
 import { link, mono, page } from '../../styles.ts'
+import { WalletForm } from '../../wallet-form.tsx'
 
 type Props = { params: Promise<{ slug: string }> }
 

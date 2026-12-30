@@ -1,4 +1,4 @@
-import { BackSide, Color, CustomBlending, MeshBasicMaterial, MeshStandardMaterial, OneFactor, OneMinusSrcAlphaFactor, ShaderChunk, ShaderMaterial, type Texture } from 'three'
+import { BackSide, Color, CustomBlending, MeshStandardMaterial, OneFactor, OneMinusSrcAlphaFactor, ShaderChunk, ShaderMaterial, type Texture } from 'three'
 import { GLSL, lit, uniforms } from './light.ts'
 
 // Colours stay as they are up to 72% and then roll off to white. Dark parts are left alone, so the night does not turn into flat black.
@@ -47,11 +47,11 @@ export const boards = lit(new MeshStandardMaterial({ dithering: true }), 'boards
   // The bright gap mirrors in the varnish. Long and soft, because the boards are not a mirror.
   after: `
     vec3 v = normalize(cameraPosition - vWorld), r = reflect(-v, normal);
-    if (normal.y > .5 && uDoor.w > .001 && uDoor.z > .001 && fromHinge.z > 0. && abs(fromHinge.x) < 4. && abs(fromHinge.y) < .1 && r.z < -.02) {
-      vec2 az = gapEdges(fromHinge), el = heights(fromHinge, .5 * (az.x + az.y));
+    if (normal.y > .5 && uDoor.y > .001 && uDoor.x > .001 && vWorld.z > 0. && abs(vWorld.x) < 4. && abs(vWorld.y) < .1 && r.z < -.02) {
+      vec2 az = gapEdges(vWorld), el = heights(vWorld, .5 * (az.x + az.y));
       float a = atan(r.x, -r.z), up = atan(r.y, length(r.xz)), b = .035 + .05 * grain;
       float cover = max(smoothstep(az.x - b, az.x + b, a) - smoothstep(az.y - b, az.y + b, a), 0.) * (1. - smoothstep(el.y - .12, el.y + .12, up));
-      reflectedLight.directSpecular += uGlow * uDoor.w * cover * (.04 + .96 * pow(1. - max(dot(v, normal), 0.), 5.)) * 2.6;
+      reflectedLight.directSpecular += uGlow * uDoor.y * cover * (.04 + .96 * pow(1. - max(dot(v, normal), 0.), 5.)) * 2.6;
     }`,
 })
 
@@ -64,15 +64,15 @@ export const metal = new MeshStandardMaterial({ color: '#cfae74', metalness: 1, 
 // The room behind the door. By day it only gets what falls in from our side, so it is dark.
 export const beyond = lit(new MeshStandardMaterial({ color: '#7c8280', roughness: 1, side: BackSide }), 'beyond', {
   after: `
-    vec3 lampAt = fromHinge - vec3(1.35, 1.75, -3.3);
-    totalEmissiveRadiance += uGlow * uDoor.w * (.3 + 1.05 * exp(-dot(lampAt, lampAt) * .42)) * (normal.y > .5 ? .55 : 1.);`,
+    vec3 lampAt = vWorld - vec3(1.35, 1.75, -3.3);
+    totalEmissiveRadiance += uGlow * uDoor.y * (.3 + 1.05 * exp(-dot(lampAt, lampAt) * .42)) * (normal.y > .5 ? .55 : 1.);`,
 })
 export const invisible = new MeshStandardMaterial({ colorWrite: false, depthWrite: false }) // it only throws a shadow
 
 // Laid over the picture instead of added to it, so red light also shows on a white wall by day.
 const over = { transparent: true, depthWrite: false, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor } as const
 
-// Light in the air in front of the big door, and the glare around its gap, as in a lens.
+// Light in the air in front of the door, and the glare around its gap, as in a lens.
 export const haze = new ShaderMaterial({
   ...over,
   uniforms,
@@ -81,7 +81,7 @@ export const haze = new ShaderMaterial({
     #include <common>
     varying vec3 vWorld; ${GLSL}
     void main() {
-      vec3 hinge = vec3(uDoor.xy, 0), dir = normalize(vWorld - cameraPosition), p0 = vWorld - hinge;
+      vec3 dir = normalize(vWorld - cameraPosition), p0 = vWorld;
       float wall = p0.z / -dir.z, end = wall, acc = 0.;
       if (abs(p0.x) < 3.8 && p0.y > -.6 && p0.y < 3.4) {
         if (dir.y < 0.) end = min(end, max(p0.y, 0.) / -dir.y); // the floor
@@ -94,29 +94,15 @@ export const haze = new ShaderMaterial({
         }
         acc *= .34 * stp;
       }
-      vec3 cam = cameraPosition - hinge, q = p0 + dir * wall;
+      vec3 cam = cameraPosition, q = p0 + dir * wall;
       float x0 = min(cam.x + (uEdge.x - cam.x) * cam.z / (cam.z - uEdge.y), W);
       float d = length(max(abs(q.xy - vec2(.5 * (x0 + W), .5 * H)) - vec2(.5 * (W - x0), .5 * H), 0.));
       float glare = (.26 * exp(-d * 12.) + .05 * exp(-d * 2.4)) * smoothstep(0., .1, W - x0) * (1. - smoothstep(2.5, 6., abs(p0.x - .45)));
-      vec3 g = 1. - exp(-pow(uGlow, vec3(.4545)) * uDoor.w * (acc + glare) * (1. - uFar));
+      vec3 g = 1. - exp(-pow(uGlow, vec3(.4545)) * uDoor.y * (acc + glare));
       gl_FragColor = vec4(g, max(g.r, max(g.g, g.b)));
       gl_FragColor.rgb += (hash(gl_FragCoord.xy) - .5) / 255. * step(.001, gl_FragColor.a);
     }`,
 })
-
-// Seen from far away, this is what makes an open door stand out.
-export const glow = new ShaderMaterial({
-  ...over,
-  vertexShader: `varying vec2 vAt; varying vec3 vTint;
-    void main() { vAt = position.xy - vec2(.67, 1.05); vTint = instanceColor; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }`,
-  fragmentShader: `varying vec2 vAt; varying vec3 vTint;
-    void main() {
-      float d = length(max(abs(vAt) - vec2(.22, 1.05), 0.)), edge = 1. - smoothstep(4., 5.6, max(abs(vAt.x), abs(vAt.y)));
-      vec3 g = 1. - exp(-vTint * (.85 * exp(-d * 1.5) + .4 * exp(-d * .75)) * edge);
-      gl_FragColor = vec4(g, max(g.r, max(g.g, g.b)));
-    }`,
-})
-export const opening = new MeshBasicMaterial()
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 const tones = [[wall, '#2a3534', '#eceeec'], [trim, '#303c3a', '#f3f4f2'], [paint, '#1a6662', '#0f5c5a'], [boards, '#6d5442', '#d2bc9f']].map(([material, night, day]) => ({

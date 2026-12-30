@@ -3,18 +3,17 @@ import { exampleResult } from '../example.ts'
 import { toHacks } from '../hacks.ts'
 import { liveDataset } from '../live.ts'
 import { formatDate, formatStolen } from '../view.ts'
-import { WalletForm } from './checker.tsx'
 import { Door } from './door/door.tsx'
 import { HackList } from './hack-list.tsx'
 import { Arrow } from './icons.tsx'
 import { ChainLogo } from './logos.tsx'
 import { button, label, page } from './styles.ts'
+import { WalletForm } from './wallet-form.tsx'
 
 export default async function Page() {
   const data = await liveDataset()
   const { incidents, listDate } = data
   const hacks = toHacks(incidents)
-  const marks = hacks.map(({ slug, name, chains }) => ({ slug, name, chains }))
   const bot = process.env.TELEGRAM_BOT_NAME
   const stats = [
     [hacks.length, 'Known hacks'],
@@ -29,7 +28,7 @@ export default async function Page() {
         <h1 className="text-display text-balance">Find out if a hacked contract can still take your tokens or NFTs</h1>
         <WalletForm example={exampleResult(data).length > 0} />
       </div>
-      <Door hacks={marks} />
+      <Door hack={hacks.find(h => h.slug === 'pooltogether') ?? hacks[0]} />
       <div className={`${page} row-start-4 flex flex-col gap-11 pt-6 pb-16 lg:row-start-3`}>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-b border-line pb-5 lg:grid-cols-4">
           {stats.map(([value, name]) => (

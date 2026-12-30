@@ -1,5 +1,5 @@
-import { BoxGeometry, ExtrudeGeometry, LatheGeometry, Path, PlaneGeometry, Shape, SphereGeometry, Vector2 } from 'three'
-import { DEPTH, H, PITCH, ROW, ROWS, W } from './frame.ts'
+import { BoxGeometry, ExtrudeGeometry, LatheGeometry, Path, Shape, Vector2 } from 'three'
+import { DEPTH, H, W } from './frame.ts'
 
 export const THICK = 0.045 // of the door leaf
 export const CASING = 0.091 // how far the casing reaches beside the opening
@@ -24,8 +24,7 @@ const casing = (outer: number, inner = 0) =>
   draw(new Shape(), [[-outer, 0], [-outer, H + outer], [W + outer, H + outer], [W + outer, 0], [W + inner, 0], [W + inner, H + inner], [-inner, H + inner], [-inner, 0]])
 const knob = [[0, 0], [0.027, 0], [0.027, 0.004], [0.024, 0.008], [0.011, 0.01], [0.0095, 0.03], [0.014, 0.036], [0.024, 0.043], [0.0275, 0.054], [0.025, 0.064], [0.016, 0.071], [0, 0.073]]
 
-// The door in front of the camera.
-export const big = () => ({
+export const door = () => ({
   painted: [
     extrude(leaf(), THICK, 0.004),
     ...PANELS.flatMap(([x0, y0, x1, y1]) => [
@@ -45,23 +44,16 @@ export const big = () => ({
   haze: new BoxGeometry(13, 8, 2.6).translate(W / 2, 1.1, 1.3),
 })
 
-// All the others. They are seen from far away, so they are simple.
-export const small = () => ({
-  leaf: extrude(leaf(), 0.03),
-  panel: new BoxGeometry(W - 0.1, H - 0.1, 0.01).translate(W / 2, H / 2, 0.006),
-  knob: new SphereGeometry(0.036, 8, 6).translate(W - 0.07, 0.95, 0.06),
-  casing: extrude(casing(CASING - 0.006), 0.05),
-  opening: new PlaneGeometry(W, H).translate(W / 2, H / 2, 0.004),
-  glow: new PlaneGeometry(12, 12).translate(W / 2, H / 2, 0.3),
-})
-
-// The wall for so many hacks, with one real opening whose corner is at x, y.
-export function wall(hacks: number, x: number, y: number) {
-  const shape = rect(new Shape(), -40, -(ROWS - 1) * ROW - 1.4, hacks * PITCH + 40, H + 1.5)
-  shape.holes.push(rect(new Path(), x, y, x + W, y + H))
+// The wall, with one real opening.
+export function wall() {
+  const shape = rect(new Shape(), -40, -1.4, 40, H + 1.5)
+  shape.holes.push(rect(new Path(), 0, 0, W, H))
   return extrude(shape, DEPTH).translate(0, 0, -DEPTH)
 }
-export const slab = (hacks: number) => new BoxGeometry(hacks * PITCH + 80, 0.18, 4.12).translate((hacks * PITCH) / 2, -0.09, 1.9)
+export const floor = () => new BoxGeometry(80, 0.18, 4.12).translate(0, -0.09, 1.9)
+
+// Keeps the sun off the wall to the left of the side window. The light of the window passes in front of it.
+export const sideWall = () => new BoxGeometry(0.04, 50, 43).translate(-16, 5, -8.5)
 
 // A window in a side wall, out of the picture. Only its light shows, as a slanted patch on the wall and the floor.
 export function sideWindow() {
