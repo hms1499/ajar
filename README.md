@@ -4,7 +4,7 @@
 
 [Check a wallet](https://ajar-five.vercel.app) · [Telegram bot](https://t.me/ajar_alerts_bot) · [Are the subnets working right now?](https://ajar-five.vercel.app/status)
 
-![A result for an example wallet: a hacked PoolTogether contract can take all its USDC, with a button to revoke](docs/images/example-result.png)
+![A result for an example wallet: a hacked PoolTogether contract can take all its USDC, with a button to revoke. Beside it a door stands ajar, with red light behind it](docs/images/example-result.jpg)
 
 *No wallet at hand? The home page has a link to this example.*
 

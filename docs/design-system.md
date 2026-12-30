@@ -1,21 +1,38 @@
 # Ajar design system
 
-The tokens live in `src/app/globals.css`, the button styles in `src/app/styles.ts`, and the components next to the pages that use them. This page explains the rules behind them.
+The tokens live in `src/app/globals.css`, the button styles in `src/app/styles.ts`, the door in `src/app/door/`, and the other components next to the pages that use them. This page explains the rules behind them.
 
 ## Character
 
-A public record, not a poster. A visitor should see real hacks, real amounts and dated sources before any claim we make about ourselves.
+A public record with one door in it. A visitor should see real hacks, real amounts and dated sources before any claim we make about ourselves.
 
 1. **Data first.** Every screen shows something true about a hack, a chain or a wallet. No slogans, testimonials or numbers we did not measure.
-2. **Red means one thing.** The hot colour appears only when a hacked contract can take something from the wallet now. An approval that is open while the wallet holds none of the token is `ink`: it still has to go, but nothing is lost today. It is never decoration, and never used for "new" or "popular".
-3. **Unknown is loud.** A chain that could not be read gets a dashed border and its own tint. It must never look like good news.
-4. **Motion reports work.** Something moves because the system is reading or has just answered.
+2. **Red means one thing.** The hot colour appears only when a hacked contract can take something from the wallet now. An approval that is open while the wallet holds none of the token is `ink`: it still has to go, but nothing is lost today. It is never decoration, and never used for "new" or "popular". The light behind the door follows the same rule: red, or warm white when nothing can be taken today.
+3. **Unknown is loud.** A chain that could not be read gets a dashed border and its own tint, and its row on the wall goes dark. It must never look like good news, and never like a row of shut doors.
+4. **Motion tells the story or reports work.** The door shows what an old approval is. Everything else moves because the system is reading or has just answered. A result never waits for it.
+5. **A shut door is not "safe".** One door is one hack on one chain, never the whole wallet. No locks, no shields, no check marks.
 
 ## Name and mark
 
 **Ajar** is a door left slightly open, which is what an old approval is. Write it with a capital A in text, never in all capitals.
 
 The mark is that door: an `ink` frame with a solid door standing open. The gap stays empty. It never uses the hot colour. Keep it at least 20px wide, so the gap stays visible. The browser icon is the same door in white on `brand`.
+
+## The door
+
+On `/` the page is a wall, and there is a door in it. It is our signature.
+
+| Moment | What happens |
+|---|---|
+| Home | The door of a real hack stands ajar. It can be pushed shut, and opens again: an old approval does not close by itself |
+| Check | The camera moves back. The wall is the hack matrix: one column per hack, oldest on the left, one row per chain, drawn from the real list. A torch tries the doors while we read |
+| Result | It goes to the first door that is open, and to a red one before a warm one. Without one it stays at the wall |
+| After a revoke | We read the chain again. When the approval is gone, the door shuts and its light goes out |
+
+- **Day and night** follow the theme. By day the room behind the door is dark. By night its light falls into ours.
+- **One place only.** The door belongs to the home page and its result. Other pages stay plain.
+- **It never carries the message alone.** Everything it shows is also in words next to it. Without WebGL there is a picture, and the words stay the same.
+- **It costs 152 kB**, loaded after the text. It stops drawing after 8 seconds without a visitor's hand, and draws fewer pixels on a slow machine.
 
 ## Colour
 
@@ -75,7 +92,8 @@ Geist Mono 13px, capitals, 4px corners, 1px border, colour change in 150 ms.
 - Content is at most 1280px wide, with 20px at the sides on phones and 24px above that.
 - Lines, not shadows, separate things. Corners: 4px for buttons and logos, 6px for the wallet field, 8px for cards.
 - Below 1024px, tables become stacked rows with every value still visible. Nothing scrolls sideways.
-- On phones the verdict comes before the chain cards. On wide screens the chain cards come first, because they show the reading in progress.
+- On `/` the text stands on the wall. From 1024px it takes the left side, at most 620px wide, and the door stays in view while it scrolls. Below that the order is headline, door, details.
+- The verdict comes first, then the hacks, then the chain cards.
 
 ## Components
 
@@ -83,15 +101,14 @@ Geist Mono 13px, capitals, 4px corners, 1px border, colour change in 150 ms.
 |---|---|---|
 | Wallet field | `checker.tsx` | Empty, filled, invalid, checking again |
 | Chain card | `checker.tsx` | Reading, nothing found, could not check, open approvals |
-| Hack panel | `checker.tsx` | One per hack, with one row and one Revoke button per approval |
+| Hack panel | `checker.tsx` | One per hack, with one row and one Revoke button per approval. After a visit to Revoke.cash: reading again, still open, could not read |
+| Door | `door/door.tsx` | Loading, ready, no WebGL |
 | Telegram alerts | `checker.tsx` | Under a finished check, only when a bot is set. Names our only bot |
-| Example | `checker.tsx`, `example.ts` | Real hacks with made-up balances, and a label that says so. Never a real exposed wallet |
-| Hack matrix | `matrix.tsx` | Still (home), reading, done, unknown, open |
+| Example | `checker.tsx`, `example.ts` | The whole way, with real hacks, made-up balances, and a label that says so from the start. Its Revoke opens nothing. Never a real exposed wallet |
+| Hack matrix | `matrix.tsx` | The plan of the wall, under a result: reading, done, unknown, open |
 | Hack list | `hack-list.tsx` | Table on wide screens, stacked rows on phones |
 | Service panel | `status/page.tsx` | Working, or a dashed border with the reason. Never red: red is for exposure |
 | Theme toggle | `theme-toggle.tsx` | Follows the system until used |
-
-**The hack matrix is our signature.** One column per hack, one row per chain, oldest on the left. It is drawn from the real list, so it changes when the list does.
 
 ## Motion
 
@@ -99,15 +116,18 @@ Geist Mono 13px, capitals, 4px corners, 1px border, colour change in 150 ms.
 |---|---|---|
 | Hover | Colour, 150 ms | Shows what can be pressed |
 | Arrow | 3px, 180 ms | Points at the next step |
-| Reading | A wave over the matrix and a sliding bar in each chain card, until that chain answers | The bar has no percentage, because we do not know one |
+| Door | Swings on its hinge, passes its goal a little, and bumps on the frame | It has weight |
+| Camera | 1.15 s from the wall to a door | Shows that the door is one of many |
+| Reading | A torch over the wall, a wave over the matrix and a sliding bar in each chain card, until that chain answers | The bar has no percentage, because we do not know one |
 | Answer | Each row settles from left to right, 300 ms per mark | Shows which chain just finished |
 | Result | Fades in and rises 10px, 300 ms | Draws the eye once |
 
-With "reduce motion" on, all of it is off.
+With "reduce motion" on, all of it is off. The door is still there, and changes at once.
 
 ## Words
 
 - Say what was found, never "safe". Clear reads "No exposure found", and names chains we do not read.
 - Every Revoke button comes with the warning about fake copies of Revoke.cash.
+- After a revoke, name the hack that "can no longer take your USDC" only when nothing of it is left open and every chain answered.
 - Name the source that answered. If PublicNode answered part of a check, the page says how much.
 - Dates are written `24 Dec 2026`. Amounts are `$165k` or `$3.2M`, and are the list's estimates.
