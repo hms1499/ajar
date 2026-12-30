@@ -83,6 +83,15 @@ export function summarize(chains: ChainView[]): { tone: ChainView['state']; head
   return { tone: 'unknown', heading: `No exposure found so far, but ${names} could not be checked` }
 }
 
+// After a revoke. The hack is named only when nothing of it is left open, on chains that all answered.
+export function goneText(gone: ExposureView[], left: ExposureView[], complete: boolean): string {
+  const [{ slug, name }] = gone
+  if (complete && gone.every(g => g.slug === slug) && !left.some(l => l.slug === slug)) {
+    return `The ${name} can no longer take your ${new Intl.ListFormat('en').format(new Set(gone.map(g => g.symbol)))}`
+  }
+  return gone.length === 1 ? 'One open approval is gone' : `${gone.length} open approvals are gone`
+}
+
 export function formatDate(date: string): string {
   const d = new Date(date)
   return `${d.getUTCDate()} ${d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' })} ${d.getUTCFullYear()}`

@@ -1,13 +1,13 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vitest'
-import { ChainCard, Checker, Example, TelegramAlerts } from '../src/app/checker.tsx'
+import { ChainCard, Checker, HackPanel, TelegramAlerts } from '../src/app/checker.tsx'
 import { loadDataset } from '../src/data.ts'
 import { exampleResult } from '../src/example.ts'
 import type { ChainView } from '../src/view.ts'
 
 // A named field is sent in the URL when the form is submitted before the script has loaded.
 test('the wallet field has no name, so the browser cannot put the wallet in the URL', () => {
-  const html = renderToStaticMarkup(<Checker hacks={[]} notChecked="" example={[]} figure={null}>{null}</Checker>)
+  const html = renderToStaticMarkup(<Checker hacks={[]} notChecked="" example={[]}>{null}</Checker>)
   expect(html).toContain('<input id="wallet"')
   expect(html).not.toMatch(/<input[^>]*\sname=/)
 })
@@ -23,26 +23,45 @@ test('the page names our only bot, so a copy can be recognised', () => {
 })
 
 const example = exampleResult(loadDataset())
-const shown = (found: typeof example) => renderToStaticMarkup(<Example found={found} onCheck={() => {}} />).replaceAll('<!-- -->', '')
+type Panel = Parameters<typeof HackPanel>[0]
+const shown = (o: Partial<Panel> = {}) => renderToStaticMarkup(<HackPanel found={example.slice(0, 1)} {...o} />).replaceAll('<!-- -->', '')
 
-test('the example shows a token that can be taken now and one that cannot, from hacks on our list', () => {
+test('the example has a token that can be taken now and one that cannot, from hacks on our list', () => {
   expect(example.map(e => [e.slug, e.symbol, e.empty])).toEqual([['pooltogether', 'USDC', false], ['butter-network', 'USDT', true]])
-  const html = shown(example)
-  expect(html).toContain('Example, not a real wallet')
-  expect(html).toContain('This wallet is still exposed to 2 past hacks')
+})
+
+test('the example opens nothing and says so, and still warns about fake pages', () => {
+  const html = shown({ example: true })
+  expect(html).toContain('This is an example, so nothing opens')
   expect(html).toContain('Fake copies appear after big hacks')
-  expect(html).not.toMatch(/reads|Subnet 19|t\.me/) // nothing was read for it
-  expect(new Set(html.match(/https:\/\/revoke\.cash[^"]*/g))).toEqual(new Set(['https://revoke.cash/']))
+  expect(html).not.toMatch(/href="https:\/\/revoke\.cash|reads|Subnet 19/) // nothing was read for it
+  expect(html).toMatch(/<button[^>]*>Revoke/)
+})
+
+test('for a real wallet, Revoke opens Revoke.cash in a new tab, next to the warning about fake pages', () => {
+  const revokeUrl = 'https://revoke.cash/address/0x1?chainId=1&spenderSearch=0x2'
+  const html = shown({ found: [{ ...example[0], revokeUrl }] })
+  expect(html).toMatch(/<a [^>]*href="https:\/\/revoke\.cash\/address\/0x1\?chainId=1&amp;spenderSearch=0x2" target="_blank" rel="noopener noreferrer"[^>]*>Revoke/)
+  expect(html).toContain('Fake copies appear after big hacks')
+  expect(html).toContain(example[0].contract) // the whole address, to compare
+  expect(html).not.toContain('This is an example')
 })
 
 test('red is only for what can be taken now', () => {
-  expect(shown(example.filter(e => !e.empty))).toMatch(/border-hot.*bg-hot-tint.*text-hot.*bg-hot/s)
-  expect(shown(example.filter(e => e.empty))).not.toMatch(/-hot/)
+  expect(shown()).toMatch(/border-hot.*bg-hot-tint.*text-hot.*bg-hot/s)
+  expect(shown({ found: example.slice(1) })).not.toMatch(/-hot/)
+})
+
+test('after a visit to Revoke.cash the page says what it knows, and never that a failed read is good news', () => {
+  expect(shown({ again: { 1: 'reading' } })).toContain('Reading Ethereum again')
+  expect(shown({ again: { 1: 'open' } })).toContain('Still open on Ethereum')
+  expect(shown({ again: { 1: 'failed' } })).toContain('We could not read Ethereum just now')
+  expect(shown({ again: { 56: 'open' } })).not.toContain('Still open') // another chain
 })
 
 test('a list without the hacks of the example has no example', () => {
   expect(exampleResult({ ...loadDataset(), incidents: [] })).toEqual([])
-  const home = (found: typeof example) => renderToStaticMarkup(<Checker hacks={[]} notChecked="" example={found} figure={null}>{null}</Checker>)
+  const home = (found: typeof example) => renderToStaticMarkup(<Checker hacks={[]} notChecked="" example={found}>{null}</Checker>)
   expect(home([])).not.toContain('example')
   expect(home(example)).toContain('See an example')
 })

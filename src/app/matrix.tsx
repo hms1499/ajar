@@ -9,12 +9,11 @@ type Row = { state: 'loading' | 'done' | 'unknown'; open: string[]; now: string[
 const ROW = 23 // pixels
 const HEIGHT = CHAIN_IDS.length * ROW
 
-// One column per hack, oldest on the left, and one row per chain. With `rows`, each row shows the live state of its chain.
-export function Matrix({ hacks, rows, label }: { hacks: HackMark[]; rows?: Record<ChainId, Row>; label: string }) {
+// The plan of the wall of doors: one column per hack, oldest on the left, and one row per chain with its live state.
+export function Matrix({ hacks, rows, label }: { hacks: HackMark[]; rows: Record<ChainId, Row>; label: string }) {
   const cell = (hack: HackMark, id: ChainId) => {
     if (!hack.chains.includes(id)) return 'fill-cell-off'
-    const row = rows?.[id]
-    if (!row) return 'fill-cell-on'
+    const row = rows[id]
     if (row.now.includes(hack.slug)) return 'fill-hot'
     if (row.open.includes(hack.slug)) return 'fill-cell-on'
     return row.state === 'done' ? 'fill-cell-done' : row.state === 'loading' ? 'animate-scan fill-cell-done' : 'fill-cell-off stroke-edge'
@@ -36,7 +35,7 @@ export function Matrix({ hacks, rows, label }: { hacks: HackMark[]; rows?: Recor
                 rx="1"
                 vectorEffect="non-scaling-stroke"
                 className={`transition-[fill] duration-300 ${cell(hack, id)}`}
-                style={rows && { transitionDelay: `${x * 8}ms`, animationDelay: `${x * 22}ms` }}
+                style={{ transitionDelay: `${x * 8}ms`, animationDelay: `${x * 22}ms` }}
               />
             ))}
           </g>

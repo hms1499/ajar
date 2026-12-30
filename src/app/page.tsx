@@ -7,7 +7,6 @@ import { Checker } from './checker.tsx'
 import { HackList } from './hack-list.tsx'
 import { Arrow } from './icons.tsx'
 import { ChainLogo } from './logos.tsx'
-import { Matrix } from './matrix.tsx'
 import { button, label } from './styles.ts'
 
 export default async function Page() {
@@ -24,17 +23,9 @@ export default async function Page() {
     [hacks.reduce((sum, h) => sum + h.contracts, 0), 'Hacked contracts'],
     [formatDate(listDate), 'List updated'],
   ]
-  const figure = (
-    <figure className="flex min-w-0 flex-[1_1_min(460px,100%)] flex-col gap-3.5">
-      <Matrix hacks={marks} label={`${hacks.length} hacks by chain, oldest on the left`} />
-      <figcaption className="text-sm text-quiet">
-        Every approval hack we know of since {hacks.at(-1)?.date.slice(0, 4)}, oldest on the left. A solid mark means its contracts are on that chain. We check your wallet against all of them.
-      </figcaption>
-    </figure>
-  )
   return (
-    <Checker hacks={marks} notChecked={`NFT approvals outside Ethereum, less common NFT collections, approvals of a single NFT, Permit2 approvals, less common tokens${newest}${tooLarge}. ${OTHER_CHAINS}`} example={exampleResult(data)} bot={process.env.TELEGRAM_BOT_NAME} figure={figure}>
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-y border-line py-5 lg:grid-cols-4">
+    <Checker hacks={marks} notChecked={`NFT approvals outside Ethereum, less common NFT collections, approvals of a single NFT, Permit2 approvals, less common tokens${newest}${tooLarge}. ${OTHER_CHAINS}`} example={exampleResult(data)} bot={process.env.TELEGRAM_BOT_NAME}>
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-b border-line pb-5 lg:grid-cols-4">
         {stats.map(([value, name]) => (
           <div key={name} className="flex flex-col-reverse">
             <dt className={label}>{name}</dt>

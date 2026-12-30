@@ -25,7 +25,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
     <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
       <body className="flex min-h-screen flex-col bg-ground font-sans text-[15px] leading-relaxed text-ink antialiased">
-        <header className="border-b border-line">
+        <header className="relative z-20 border-b border-line">
           <div className="mx-auto flex min-h-16 max-w-[1328px] items-center gap-x-6 px-5 sm:gap-x-7 sm:px-6">
             {/* Plain links: a full load also clears a finished check, which lives only in the page. */}
             <a href="/" className="flex min-h-11 items-center gap-2.5 text-xl font-semibold tracking-tight"><Mark />Ajar</a>

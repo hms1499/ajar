@@ -104,6 +104,25 @@
   }
 }
 
+/* The wall of the home page. On wide screens it fills the window and reaches up behind the header, which then needs no line. */
+:root {
+  --wall: 420px;
+}
+@media (width >= 64rem) {
+  :root {
+    --wall: clamp(680px, 100svh, 940px);
+  }
+  header:has(+ [data-wall]) {
+    border-color: transparent;
+  }
+}
+@utility wall-edges {
+  mask-image: linear-gradient(transparent, #000 40px calc(100% - 44px), transparent);
+  @media (width >= 64rem) {
+    mask-image: linear-gradient(#000 calc(100% - 44px), transparent);
+  }
+}
+
 @layer base {
   :focus-visible {
     outline: 2px solid var(--brand);
