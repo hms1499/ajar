@@ -2,6 +2,7 @@
 import { after } from 'next/server'
 import { CHAIN_IDS, CHAINS, type ChainId } from './chains.ts'
 import { type Db, withDb } from './db.ts'
+import { hasRecord, type Lock, locks } from './record.ts'
 import type { ChainView } from './view.ts'
 
 export type Probe = { chainId: ChainId; ms: number | null; block: number | null }
@@ -12,7 +13,8 @@ export type History = {
   jobs: { name: string; good: number; due: number; lastGood: string | null }[]
 }
 export type State = 'working' | 'partly' | 'silent' | 'unused' | 'unknown'
-export type Status = { at: string; chains: Probe[]; history: History | null }
+// record: one lock for each hack on the record. null: Hippius did not answer. undefined: not set up.
+export type Status = { at: string; chains: Probe[]; history: History | null; record?: Lock[] | null }
 
 type Reads = Pick<ChainView, 'chainId' | 'reads' | 'backup'>
 
@@ -93,7 +95,7 @@ export async function readHistory(db: Db): Promise<History> {
 
 const TWO_HOURS = 2 * 36e5
 
-export function states(chains: Probe[], history: History | null): Record<'subnet19' | 'desearch' | 'harnyx', State> {
+export function states(chains: Probe[], history: History | null, record?: Lock[] | null): Record<'subnet19' | 'desearch' | 'harnyx' | 'hippius', State> {
   const answering = chains.filter(c => c.block !== null).length
   const desearch = history?.desearch
   const harnyx = history?.harnyx
@@ -103,18 +105,23 @@ export function states(chains: Probe[], history: History | null): Record<'subnet
     desearch: !desearch ? 'unknown' : !desearch.calls ? 'unused' : desearch.lastGood && Date.now() - Date.parse(desearch.lastGood) < TWO_HOURS ? 'working' : 'silent',
     // It is asked only when there is a report to research, so its last answer is all we know.
     harnyx: !harnyx ? 'unknown' : harnyx.lastOk === null ? 'unused' : harnyx.lastOk ? 'working' : 'silent',
+    hippius: record === undefined ? 'unused' : record ? 'working' : 'silent',
   }
 }
 
 export async function readStatus(): Promise<Status> {
-  const [chains, history] = await Promise.all([
+  const [chains, history, record] = await Promise.all([
     probe(),
     withDb(readHistory).catch(error => {
       console.error('The history could not be read.', error)
       return null
     }),
+    hasRecord() ? locks().catch(error => {
+      console.error('The record could not be read.', error)
+      return null
+    }) : undefined,
   ])
-  return { at: new Date().toISOString(), chains, history }
+  return { at: new Date().toISOString(), chains, history, record }
 }
 
 // shortcut: kept for 30 seconds in one server instance, so that reloading does not use up our free calls. Use a shared cache with many visitors.

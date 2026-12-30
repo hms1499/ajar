@@ -3,7 +3,7 @@ import { connection } from 'next/server'
 import type { ReactNode } from 'react'
 import { CHAINS } from '../../chains.ts'
 import { currentStatus, type State, states } from '../../status.ts'
-import { formatDuration, formatTime } from '../../view.ts'
+import { formatDate, formatDuration, formatTime } from '../../view.ts'
 import { ChainLogo } from '../logos.tsx'
 import { label, link, page } from '../styles.ts'
 
@@ -13,9 +13,9 @@ const count = (n: number) => n.toLocaleString('en-US')
 const time = (at: string | null) => (at ? formatTime(at) : 'Never yet')
 
 function verdict(working: number): string {
-  if (working === 3) return 'All three Bittensor subnets are working'
+  if (working === 4) return 'All four Bittensor subnets are working'
   if (!working) return 'No Bittensor subnet is confirmed working'
-  return `${working} of 3 Bittensor subnets ${working === 1 ? 'is' : 'are'} confirmed working`
+  return `${working} of 4 Bittensor subnets ${working === 1 ? 'is' : 'are'} confirmed working`
 }
 
 type Service = { subnet: number; name: string; url: string; job: string; without: string; state: State; words: string; figures: [string, string][] | null; children?: ReactNode }
@@ -52,9 +52,10 @@ const WORDS: Record<State, string> = { working: 'Working', partly: '', silent: '
 
 export default async function Page() {
   await connection() // a status from an earlier visit would be worth nothing
-  const { at, chains, history } = await currentStatus()
-  const state = states(chains, history)
+  const { at, chains, history, record } = await currentStatus()
+  const state = states(chains, history, record)
   const { subnet19, desearch, harnyx, jobs } = history ?? {}
+  const newest = record?.toSorted((a, b) => a.writtenAt.localeCompare(b.writtenAt)).at(-1)
   const answering = chains.filter(c => c.block !== null).length
 
   return (
@@ -111,6 +112,17 @@ export default async function Page() {
           ['Usual time', harnyx.medianSeconds === null ? 'None yet' : formatDuration(harnyx.medianSeconds)],
           ['Last answer', time(harnyx.lastAnswer)],
         ] : null}
+      />
+
+      <ServicePanel
+        subnet={75} name="Hippius" url="https://hippius.com"
+        job="Keeps a locked record of every hack that we proved ourselves. Nobody can change it before its date, not even we."
+        without="If our database is down, the site reads these hacks from the record."
+        state={state.hippius} words={WORDS[state.hippius]}
+        figures={[
+          ['Hacks on record', record ? count(record.length) : state.hippius === 'unused' ? 'None yet' : 'Could not be read'],
+          ...(newest ? [['Last written', time(newest.writtenAt)], ['Locked until', formatDate(newest.lockedUntil)]] as [string, string][] : []),
+        ]}
       />
 
       <section className="flex flex-col gap-4">

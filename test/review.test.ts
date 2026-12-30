@@ -3,6 +3,7 @@ import { beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import type { Db } from '../src/db.ts'
 import type { Evidence } from '../src/detect/prove.ts'
 import { testDb } from './db.ts'
+import { BUCKET, hippius, setUpHippius } from './hippius.ts'
 
 // Replaced: the chain, prices and Telegram. The proof itself is tested in prove.test.ts.
 const world = vi.hoisted(() => ({ db: null as unknown, prove: vi.fn(), prices: vi.fn(), refresh: vi.fn(), listed: [] as string[] }))
@@ -109,6 +110,42 @@ test('approving puts it on the site, and it can be taken off and put back', asyn
   expect(world.refresh).toHaveBeenCalledTimes(2)
   expect(await slugs()).toEqual([])
   await press('approve:1')
+  expect(await slugs()).toHaveLength(1)
+})
+
+const withHippius = () => {
+  const store = hippius()
+  const telegram = globalThis.fetch
+  setUpHippius()
+  vi.stubGlobal('fetch', (input: Request | string, init?: RequestInit) => (input instanceof Request && input.url.startsWith(BUCKET) ? store.fetch(input) : telegram(input, init)))
+  return store
+}
+
+test('each decision goes on the locked record, and then the page is read again', async () => {
+  const store = withHippius()
+  await run()
+  await press('approve:1')
+  expect(store.read('fooswap-2026-12-26-1')).toMatchObject({ state: 'published', hack: { incident: { name: 'Foo Swap Hack' } } })
+  expect(world.refresh).toHaveBeenCalledTimes(2)
+  await press('remove:1')
+  expect(store.read('fooswap-2026-12-26-1').state).toBe('removed')
+})
+
+test('the record never has a wallet or the text of a post', async () => {
+  const store = withHippius()
+  await run()
+  await press('approve:1')
+  const written = store.files.get('hacks/fooswap-2026-12-26-1.json')!.join()
+  expect(written).not.toMatch(/see 0x|Drained|report|wallets"/)
+  expect(Object.keys(JSON.parse(written).hack)).toEqual(['nfts', 'tokens', 'incident'])
+})
+
+test('Hippius being down does not stop a decision', async () => {
+  withHippius().down = true
+  await run()
+  const [edit, toast] = await press('approve:1')
+  expect(edit.text).toMatch('On the site')
+  expect(toast.text).toBe('This hack is approved.')
   expect(await slugs()).toHaveLength(1)
 })
 

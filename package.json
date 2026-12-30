@@ -16,6 +16,7 @@
     "demo": "node scripts/demo.ts",
     "db:setup": "node --env-file=.env scripts/db-setup.ts",
     "telegram:setup": "node --env-file=.env scripts/telegram-setup.ts",
+    "record:setup": "node --env-file=.env scripts/record-setup.ts",
     "sync": "node scripts/sync-data.ts",
     "sync:nfts": "node scripts/sync-nfts.ts",
     "sync:own": "node --env-file=.env scripts/sync-own.ts",
@@ -23,6 +24,7 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "aws4fetch": "1.0.20",
     "next": "16.5.3",
     "pg": "8.23.1",
     "react": "19.3.1",

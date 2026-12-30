@@ -3,11 +3,12 @@ import { CHAINS } from '../chains.ts'
 import type { OwnHack } from '../data.ts'
 import { type Db, transaction } from '../db.ts'
 import type { Task } from '../detect/harnyx.ts'
-import { explorer, priceKey, prices, toHack, txUrl } from '../detect/proposal.ts'
+import { explorer, ownerDecisions, priceKey, prices, toHack, txUrl } from '../detect/proposal.ts'
 import { type Evidence, isSensitive, liveChains, type NamedContract, namedContracts, prove, txHashes } from '../detect/prove.ts'
 import type { Attempt } from '../hourly.ts'
 import { liveDataset, refreshOwnHacks } from '../live.ts'
 import { cleanName } from '../names.ts'
+import { hasRecord, writeRecord } from '../record.ts'
 import { shortAddress } from '../report.ts'
 import { formatAmount, formatDate, stolenText } from '../view.ts'
 import { contractKey, plain, SITE } from './messages.ts'
@@ -137,5 +138,7 @@ export async function decide(db: Db, chatId: string, messageId: number, data: st
   await callTelegram('editMessageText', { chat_id: chatId, message_id: messageId, text, reply_markup: { inline_keyboard: buttons } }).catch(error => {
     if (!String(error).includes('not modified')) throw error // the second of two taps
   })
+  // Last, because the decision counts without it. The hourly job writes what is missing.
+  if (hasRecord()) await writeRecord(await ownerDecisions(db)).then(refreshOwnHacks).catch(error => console.error('The record on Hippius was not written.', error))
   return `This hack is ${decision}.`
 }

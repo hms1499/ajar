@@ -165,7 +165,7 @@ Combining A and C gives the product a **floor**. Even if AI detection fails comp
 | **Desearch (22)** | Finds new X posts about approval hacks | No early signal | Fall back to the public list |
 | **Harnyx (67)** | Researches one lead and proposes which contract, on which chain, according to which sources. It never confirms one | A lead stays a rumour with no address to check (E6) | Harnyx's own hosted copy takes over, then the lead goes to REVIEW |
 | **blockmachine (19)** | Verifies the hack, checks wallets, confirms revocation | The product stops working | Public RPC fallback in batches of 200 (tested on all 4 chains) |
-| **Hippius (75)** | Stores evidence snapshots and hashes, because posts can be deleted | No proof of what was known, and when | Keep in PostgreSQL and upload later |
+| **Hippius (75)** | Keeps a locked record of every hack we proved ourselves | With the database down, an approved hack can be missing from the site; and nobody can check when we published it | The database answers, and the hourly job writes what is missing |
 
 **Why Harnyx instead of Chutes:** a chat model can only label the text it is given, and a cited post has a correct address in only 11 of 17 incidents. Harnyx searches for the missing address and returns the sources with it. It also has starter credits, and Chutes has no free tier that we could find.
 
@@ -221,7 +221,7 @@ The threshold of 3 wallets is a starting proposal and will be tuned with the rep
 | Telegram | grammY 1.48 | |
 | Validation | Zod 4.6 | Shared by the API and the AI output |
 | Harnyx and Desearch clients | `fetch` | Plain REST. The Harnyx SDK is still v0.1.0 |
-| Evidence storage | `@aws-sdk/client-s3` | Hippius is S3-compatible |
+| Locked record | `aws4fetch` | Hippius is S3-compatible, and we need four kinds of request |
 | Tests | Vitest 5.1 | Needs Node 22.12 or newer |
 
 ---
@@ -322,4 +322,4 @@ These figures come from price lists, not from measured spend. Starter credits co
 3. **Alongside:** Telegram alerts and reminders, running on the public list.
 4. **After that:** early detection, first run silently and compared with the public list.
 
-**Not tested yet:** Desearch on live events, Hippius, the hosting setup, Permit2 approvals, the Telegram flow, and whether users want this.
+**Not tested yet:** Desearch on live events, the hosting setup, Permit2 approvals, the Telegram flow, and whether users want this.

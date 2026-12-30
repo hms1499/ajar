@@ -59,7 +59,7 @@ Arbitrum   no exposure found
 | [blockmachine, SN19](https://blockmachine.io) | Reads approvals and balances on Ethereum, BNB Chain, Base and Arbitrum | **Working** |
 | Desearch, SN22 | Finds the first public reports of a new hack | Trial run, a person approves every result |
 | Harnyx, SN67 | Researches a report and proposes the hacked contract, with sources. An on-chain check or a person confirms it | Trial run, a person approves every result |
-| Hippius, SN75 | Stores the evidence behind each alert | Planned |
+| [Hippius, SN75](https://hippius.com) | Keeps a locked record of every hack we proved ourselves. The site reads it when our database is down | **Working** |
 
 One wallet check is about 25,000 on-chain reads, in about 14 requests. On 25 December 2026 we ran 20 checks in a row through the page's API, twice. The median was 3.2 and 2.5 seconds, and the 95th percentile 4.8 and 3.4 seconds.
 
@@ -117,9 +117,17 @@ Some hacks are on our site before the public list has them. An entry needs an on
 
 When Harnyx names a contract, the app reads the transactions in its sources through Subnet 19 and counts these wallets. The owner gets the result on Telegram, with the numbers, and decides: **nothing goes on the site without a person's approval**. Tried on 16 past hacks and 9 traps, this proves 5 of the hacks and none of the traps. For the others, the owner can send a transaction with `/proof`.
 
-To use this, send `/id` to your bot and set the number as `TELEGRAM_OWNER_ID`. `npm run sync:own` copies approved hacks from the database into `data/own.json`, so that a build has them even when the database is down.
+To use this, send `/id` to your bot and set the number as `TELEGRAM_OWNER_ID`. `npm run sync:own` copies approved hacks from the database into `data/own.json`, so that a build has them too.
 
 The first one is Velo Protocol, on 29 December 2026. Desearch found the posts, Harnyx named the contracts, and we confirmed three of its four on BNB Chain.
+
+### The locked record
+
+A decision of the owner is also written to Hippius, Subnet 75: one file for each hack we proved ourselves. The bucket uses [Object Lock](https://docs.hippius.com/storage/s3/object-lock) in COMPLIANCE mode, so for a year nobody can change or delete a version, not even we. A mistake gets a new version that says `removed`. The time on it comes from Hippius; it is not a proof on a blockchain. The record holds no wallet and no text of a post.
+
+It has two uses. When the database is down, the site reads these hacks from the record, so an exposed wallet is not called clear. And anyone can open the file from the page of the hack and see when we published it.
+
+Set `HIPPIUS_BUCKET`, `HIPPIUS_ACCESS_KEY_ID` and `HIPPIUS_SECRET_ACCESS_KEY`, then run `npm run record:setup -- 365` once. Without these settings the app works as before. `/api/alerts` writes what is missing every hour.
 
 ### Early detection, trial run
 

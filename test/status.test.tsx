@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import type { Db } from '../src/db.ts'
 import { testDb } from './db.ts'
+import { BUCKET, hippius, setUpHippius } from './hippius.ts'
 
 const world = vi.hoisted(() => ({ db: null as unknown, later: [] as (() => Promise<unknown>)[] }))
 vi.mock('../src/db.ts', async original => ({ ...(await original<object>()), withDb: async (work: (db: unknown) => unknown) => { if (!world.db) throw new Error('down'); return work(world.db) } }))
@@ -93,21 +94,37 @@ test('the probe times each chain, and a chain that refuses has no block', async 
 
 test('without a database the state is unknown, never working', async () => {
   world.db = null
-  const { history, chains } = await readStatus()
+  const { history, chains, record } = await readStatus()
   expect(history).toBeNull()
-  expect(states(chains, history)).toEqual({ subnet19: 'working', desearch: 'unknown', harnyx: 'unknown' })
+  expect(states(chains, history, record)).toEqual({ subnet19: 'working', desearch: 'unknown', harnyx: 'unknown', hippius: 'unused' })
 })
 
 const page = async () => renderToStaticMarkup(await Page()).replace(/<!-- -->/g, '')
 const forget = () => vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 3600_000 * Math.ceil(Math.random() * 1e6)) // past the 30 seconds a result is kept
 
+const withHippius = () => {
+  const store = hippius()
+  const chain = globalThis.fetch
+  setUpHippius()
+  vi.stubGlobal('fetch', (input: Request | string, init?: RequestInit) => (input instanceof Request && input.url.startsWith(BUCKET) ? store.fetch(input) : chain(input, init)))
+  return store
+}
+
+test('a record that cannot be read is never called working', async () => {
+  withHippius().down = true
+  const { history, chains, record } = await readStatus()
+  expect(states(chains, history, record).hippius).toBe('silent')
+})
+
 test('the page says what works, with the numbers behind it', async () => {
   await run(1)
   await task('completed', 186)
   await countReads(db, [{ chainId: 1, reads: 1200, backup: 300 }])
+  const store = withHippius()
+  store.files.set('hacks/foo.json', ['{}'])
   const html = await page()
-  expect(html).toContain('All three Bittensor subnets are working')
-  for (const text of ['76,631,108', '1,200', '75%', '3 min 6 s', '1 of 1']) expect(html).toContain(text)
+  expect(html).toContain('All four Bittensor subnets are working')
+  for (const text of ['Hippius', '30 Dec 2026, 10:00 UTC', '30 Dec 2027', '76,631,108', '1,200', '75%', '3 min 6 s', '1 of 1']) expect(html).toContain(text)
   expect(html).not.toMatch(/NaN|undefined|null|text-hot|bg-hot/)
 })
 
@@ -115,7 +132,7 @@ test('the page is plain about what does not work or could not be read', async ()
   world.db = null
   forget()
   const html = await page()
-  expect(html).toContain('1 of 3 Bittensor subnets is confirmed working')
+  expect(html).toContain('1 of 4 Bittensor subnets is confirmed working')
   expect(html).toContain('Could not be read')
   expect(html).toContain('border-dashed')
   expect(html).not.toMatch(/NaN|undefined|null/)

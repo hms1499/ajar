@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { CHAIN_IDS, CHAINS } from '../../../chains.ts'
-import { liveDataset } from '../../../live.ts'
-import { formatDate, stolenText } from '../../../view.ts'
+import { liveDataset, recordOf } from '../../../live.ts'
+import { formatDate, formatTime, stolenText } from '../../../view.ts'
 import { Arrow } from '../../icons.tsx'
 import { ChainLogo } from '../../logos.tsx'
 import { button, link, mono, page } from '../../styles.ts'
@@ -24,6 +24,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function Page(props: Props) {
   const incident = await find(props)
   if (!incident) notFound()
+  const record = incident.checked ? await recordOf(incident.slug) : null
   const chains = CHAIN_IDS.flatMap(id => {
     const contracts = incident.contracts.filter(c => c.chainId === id)
     return contracts.length ? [{ id, ...CHAINS[id], contracts }] : []
@@ -56,6 +57,12 @@ export default async function Page(props: Props) {
               <a className={link} href="https://github.com/RevokeCash/approval-exploit-list" {...external}>Revoke.cash exploit list</a>
               {incident.checked ? ' that day.' : ', MIT licence. We do not verify each entry ourselves yet.'}
             </p>
+            {record && (
+              <p className="max-w-[65ch] text-sm text-quiet">
+                This entry has been on our locked record since {formatTime(record.writtenAt)}. Until {formatDate(record.lockedUntil)} nobody can change or delete it, not even Ajar.{' '}
+                <a className={link} href={`/api/record/${incident.slug}`} {...external}>Open it on Hippius, Bittensor Subnet 75</a>
+              </p>
+            )}
           </section>
           <a className={button.primary} href="/">Check a wallet <Arrow /></a>
         </div>

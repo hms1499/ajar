@@ -4,6 +4,7 @@ import type { Call, Read, Reader } from '../src/check.ts'
 import type { Dataset, Incident } from '../src/data.ts'
 import type { Db } from '../src/db.ts'
 import { testDb } from './db.ts'
+import { hippius, setUpHippius } from './hippius.ts'
 
 // Replaced: the chain and Telegram. The checks, the wording and the SQL are real.
 const world = vi.hoisted(() => ({ reader: vi.fn(), db: null as unknown, data: null as unknown, later: [] as (() => Promise<unknown>)[] }))
@@ -370,4 +371,21 @@ test('the hourly endpoint needs the secret, and records its run', async () => {
   expect((await call('Bearer s3cret')).status).toBe(202)
   await Promise.all(world.later.map(work => work()))
   expect(await all('alert_runs')).toMatchObject([{ error: null, finished_at: expect.any(Date) }])
+})
+
+test('the hourly run writes what is missing on the locked record, and says when it could not', async () => {
+  const store = hippius()
+  setUpHippius()
+  vi.stubGlobal('fetch', store.fetch)
+  const run = async () => {
+    await db.query('truncate alert_runs')
+    world.later.length = 0
+    await hourly(new Request('http://localhost/api/alerts', { method: 'POST', headers: { authorization: 'Bearer s3cret' } }))
+    await Promise.all(world.later.map(work => work()))
+    return (await all('alert_runs'))[0].error
+  }
+  expect(await run()).toBeNull()
+  expect([...store.files.keys()]).toEqual(['hacks/velo-farm-bridge.json'])
+  store.down = true
+  expect(await run()).toMatch(/record.*400/i)
 })
