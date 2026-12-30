@@ -132,7 +132,7 @@ export async function decide(db: Db, chatId: string, messageId: number, data: st
   const { incident }: OwnHack = row.hack
   const live = decision === 'approved'
   const buttons: Button[][] = live
-    ? [[{ text: 'Open the page', url: `${SITE}/incidents/${incident.slug}` }, { text: 'Remove', callback_data: `remove:${id}` }]]
+    ? [[{ text: 'Open the page', url: `${SITE}/hacks/${incident.slug}` }, { text: 'Remove', callback_data: `remove:${id}` }]]
     : [[{ text: 'Approve', callback_data: `approve:${id}` }]]
   const text = `${plain(incident.name)}\n${live ? 'On the site. People who are exposed get their alert within the hour.' : 'Not on the site.'}`
   await callTelegram('editMessageText', { chat_id: chatId, message_id: messageId, text, reply_markup: { inline_keyboard: buttons } }).catch(error => {

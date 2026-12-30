@@ -2,6 +2,8 @@ import type { NextConfig } from 'next'
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // Messages of the bot that people already have link there.
+  redirects: async () => [{ source: '/incidents/:slug', destination: '/hacks/:slug', permanent: true }],
   headers: async () => [
     {
       source: '/:path*',

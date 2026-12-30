@@ -1,0 +1,62 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import type { Address } from 'viem'
+import { afterEach, expect, test, vi } from 'vitest'
+import config from '../next.config.ts'
+import { alert } from '../src/alerts/messages.ts'
+import { loadDataset } from '../src/data.ts'
+import { exampleResult } from '../src/example.ts'
+
+const world = vi.hoisted(() => ({ path: '/' }))
+vi.mock('next/navigation', () => ({ usePathname: () => world.path, notFound: () => { throw new Error('not found') } }))
+vi.mock('../src/live.ts', () => ({ liveDataset: async () => loadDataset(), recordOf: async () => null }))
+const { Nav } = await import('../src/app/nav.tsx')
+const { default: Alerts } = await import('../src/app/alerts/page.tsx')
+const { default: Hack } = await import('../src/app/hacks/[slug]/page.tsx')
+const { HackList } = await import('../src/app/hack-list.tsx')
+const { toHacks } = await import('../src/hacks.ts')
+afterEach(() => vi.unstubAllEnvs())
+
+const example = exampleResult(loadDataset())
+
+// Messages of the bot that people already have link to the old address.
+test('an old link to a hack leads to its new address for good', async () => {
+  expect(await config.redirects!()).toEqual([{ source: '/incidents/:slug', destination: '/hacks/:slug', permanent: true }])
+})
+
+test('the list, the page of a hack and the bot use one address for a hack', async () => {
+  expect(renderToStaticMarkup(<HackList hacks={toHacks(loadDataset().incidents).slice(0, 1)} />)).toMatch(/href="\/hacks\/[a-z0-9-]+"/)
+  expect(renderToStaticMarkup(await Hack({ params: Promise.resolve({ slug: 'pooltogether' }) }))).toContain('href="/hacks"')
+  const urls = alert(example[0].contract, example).buttons!.flat().flatMap(b => ('url' in b ? [b.url] : []))
+  expect(urls).toContain('https://ajar-five.vercel.app/hacks/pooltogether')
+  expect(urls.join()).not.toContain('/incidents/')
+})
+
+test('a message that cannot name every contract links to the check of that wallet', () => {
+  const wallet = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045'
+  const six = Array.from({ length: 6 }, (_, i) => ({ ...example[0], contract: `0x${String(i + 1).padStart(40, '0')}` as Address }))
+  expect(alert(wallet, six).text).toContain(`https://ajar-five.vercel.app/check#${wallet}`)
+})
+
+test('the menu shows where the visitor is, and has alerts only while there is a bot', () => {
+  const current = (path: string) => {
+    world.path = path
+    return [...renderToStaticMarkup(<Nav alerts />).matchAll(/aria-current="page"[^>]*>([^<]+)</g)].map(m => m[1])
+  }
+  expect(['/', '/check', '/hacks', '/hacks/pooltogether', '/alerts', '/status'].map(current)).toEqual([['Check a wallet'], ['Check a wallet'], ['Hacks'], ['Hacks'], ['Alerts'], []])
+  expect(renderToStaticMarkup(<Nav alerts={false} />)).not.toContain('/alerts')
+})
+
+test('the alerts page names our only bot, and shows a message exactly as the bot writes it', async () => {
+  vi.stubEnv('TELEGRAM_BOT_NAME', 'some_bot')
+  const html = renderToStaticMarkup(await Alerts()).replaceAll('<!-- -->', '')
+  expect(html).toContain('Our only bot is @some_bot')
+  expect(html).toContain('href="https://t.me/some_bot"')
+  expect(html).toContain('A hacked contract can take tokens from 0x1234…7890.')
+  expect(html).toContain('- all your USDC. You hold 1,250 USDC now.')
+  expect(html).toContain('The wallet is made up')
+})
+
+test('without a bot there is no alerts page', async () => {
+  vi.stubEnv('TELEGRAM_BOT_NAME', '')
+  await expect(Alerts()).rejects.toThrow('not found')
+})

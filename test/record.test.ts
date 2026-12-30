@@ -10,7 +10,7 @@ vi.mock('../src/db.ts', async original => ({ ...(await original<object>()), with
 vi.mock('next/cache', () => ({ unstable_cache: (read: (...args: unknown[]) => Promise<unknown>) => read, revalidateTag: () => {} }))
 const { hasRecord, lockOf, locks, readRecord, recordUrl, writeRecord } = await import('../src/record.ts')
 const { liveDataset, recordOf } = await import('../src/live.ts')
-const { default: Page } = await import('../src/app/incidents/[slug]/page.tsx')
+const { default: Page } = await import('../src/app/hacks/[slug]/page.tsx')
 const { GET } = await import('../src/app/api/record/[slug]/route.ts')
 
 const [velo] = own.incidents

@@ -29,20 +29,20 @@ function takes(tokens: Found[]): string {
   ].join('\n')
 }
 
-function describe(found: Found[]): Required<Message> {
+function describe(wallet: Address, found: Found[]): Required<Message> {
   const contracts = [...Map.groupBy(heldFirst(found), contractKey).values()]
   const hacks = [...Map.groupBy(contracts.slice(0, CONTRACTS), ([e]) => `${e.slug} ${e.chainId}`).values()]
   const parts = hacks.map(hack => {
     const [[{ name, date, chainId }]] = hack
     return [`${plain(name)}, ${formatDate(date)}, ${CHAINS[chainId].name}`, ...hack.map(takes)].join('\n\n')
   })
-  if (contracts.length > CONTRACTS) parts.push(`And ${contracts.length - CONTRACTS} more contracts. Check the wallet on ${SITE} to see all of them.`)
+  if (contracts.length > CONTRACTS) parts.push(`And ${contracts.length - CONTRACTS} more contracts. See all of them: ${SITE}/check#${wallet}`)
   return {
     text: `${parts.join('\n\n')}\n\n${REVOKE_NOTE}\n\nAjar never asks for a signature, a seed phrase or a private key.`,
     buttons: hacks.flatMap(hack =>
       hack.map(([e], i) => [
         { text: `Revoke ${shortAddress(e.contract)}`, url: e.revokeUrl },
-        ...(i ? [] : [{ text: 'Evidence', url: `${SITE}/incidents/${e.slug}` }]),
+        ...(i ? [] : [{ text: 'Evidence', url: `${SITE}/hacks/${e.slug}` }]),
       ]),
     ),
   }
@@ -50,7 +50,7 @@ function describe(found: Found[]): Required<Message> {
 
 export function status(wallet: Address, views: ChainView[], found: Found[], isNew: boolean): Message {
   const unread = views.filter(v => v.state === 'unknown' || v.incomplete).map(v => v.chainId)
-  const { text, buttons } = found.length ? describe(found) : { text: '', buttons: [] }
+  const { text, buttons } = found.length ? describe(wallet, found) : { text: '', buttons: [] }
   return {
     text: [
       `${isNew ? 'Watching ' : ''}${shortAddress(wallet)}\n${summarize(views).heading}.`,
@@ -64,12 +64,12 @@ export function status(wallet: Address, views: ChainView[], found: Found[], isNe
 }
 
 export function alert(wallet: Address, found: Found[]): Message {
-  const { text, buttons } = describe(found)
+  const { text, buttons } = describe(wallet, found)
   return { text: `⚠️ A hacked contract can take tokens from ${shortAddress(wallet)}.\n\n${text}`, buttons }
 }
 
 export function reminder(wallet: Address, found: Found[], last: boolean): Message {
-  const { text, buttons } = describe(found)
+  const { text, buttons } = describe(wallet, found)
   return { text: `Reminder: a hacked contract can still take tokens from ${shortAddress(wallet)}.\n\n${text}${last ? '\n\nThis is the last reminder.' : ''}`, buttons }
 }
 

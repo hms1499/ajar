@@ -144,7 +144,7 @@ function HomeDoor({ hacks, look, frame, scene }: { hacks: HackMark[]; look: Look
           '--after': `${Math.min(200, frame.right - beside)}px`,
         } as CSSProperties}
       >
-        <h2 className="font-semibold text-ink"><a href={`/incidents/${hack.slug}`} className="underline-offset-4 hover:underline">{hack.name}</a></h2>
+        <h2 className="font-semibold text-ink"><a href={`/hacks/${hack.slug}`} className="underline-offset-4 hover:underline">{hack.name}</a></h2>
         <p aria-live="polite" className="mt-1 mb-1.5 lg:min-h-[7.5em]">
           {/* Counted with `npm run demo` on 30 December 2026. */}
           {tried

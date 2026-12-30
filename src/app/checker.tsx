@@ -338,7 +338,7 @@ export function HackPanel({ found, example = false, again = {}, onRevoke = () =>
         <summary className={`${link} cursor-pointer px-5 py-3 font-medium`}>What happened</summary>
         <div className="flex flex-col items-start gap-1 px-5 pb-3.5 text-sm text-soft">
           <p>{description}</p>
-          <a className={`${link} inline-flex min-h-11 items-center gap-2 font-medium`} href={`/incidents/${slug}`} target="_blank">Contracts and sources<Arrow /><span className="sr-only">, opens a new tab</span></a>
+          <a className={`${link} inline-flex min-h-11 items-center gap-2 font-medium`} href={`/hacks/${slug}`}>Contracts and sources<Arrow /></a>
         </div>
       </details>
       <p className="px-5 py-3 text-sm text-quiet">{example && 'This is an example, so nothing opens. With your own wallet: '}{REVOKE_NOTE}</p>

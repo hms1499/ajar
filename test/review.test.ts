@@ -100,7 +100,7 @@ test('approving puts it on the site, and it can be taken off and put back', asyn
   const [edit, toast] = await press('approve:1')
   expect(edit).toMatchObject({ method: 'editMessageText', message_id: 5, text: expect.stringMatching(/Foo Swap Hack.*On the site/s) })
   expect(buttons(edit)).toEqual(['Open the page', 'remove:1'])
-  expect(edit.reply_markup!.inline_keyboard[0][0].url).toBe('https://ajar-five.vercel.app/incidents/fooswap-2026-12-26-1')
+  expect(edit.reply_markup!.inline_keyboard[0][0].url).toBe('https://ajar-five.vercel.app/hacks/fooswap-2026-12-26-1')
   expect(toast.method).toBe('answerCallbackQuery')
   expect(world.refresh).toHaveBeenCalledOnce()
   expect(await slugs()).toEqual(['fooswap-2026-12-26-1'])

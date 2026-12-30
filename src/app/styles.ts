@@ -11,6 +11,7 @@ export const button = {
   danger: `${base} ${dense} border-hot bg-hot text-on-hot hover:border-hot-hover hover:bg-hot-hover`,
 }
 export const link = 'group text-brand underline decoration-1 underline-offset-4 hover:text-brand-hover'
+export const navLink = 'flex min-h-11 items-center text-quiet transition-colors duration-150 hover:text-ink aria-[current]:text-ink'
 export const label = 'font-mono text-label text-quiet uppercase'
 export const mono = 'font-mono text-[13px]'
 export const page = 'mx-auto w-full max-w-[1328px] grow px-5 sm:px-6'

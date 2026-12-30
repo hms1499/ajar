@@ -34,6 +34,7 @@ export default async function Page(props: Props) {
   return (
     <main className={`${page} flex flex-col gap-9 py-9 sm:py-12`}>
       <div className="flex flex-col gap-2">
+        <p><a className={link} href="/hacks">All hacks</a></p>
         <h1 className="text-title">{incident.name}</h1>
         <p className="text-soft">Hacked {formatDate(incident.date)}, {stolenText(incident.stolen)}</p>
       </div>
