@@ -1,6 +1,6 @@
 import type { Address } from 'viem'
 import { expect, test, vi } from 'vitest'
-import { type Call, checkChain, checkWallet, type Read, type Reader, withFallback } from '../src/check.ts'
+import { type Call, checkChain, checkWallet, liveReader, type Read, type Reader, withFallback } from '../src/check.ts'
 import { CHAIN_IDS, type ChainId } from '../src/chains.ts'
 import type { Dataset, Token } from '../src/data.ts'
 
@@ -232,4 +232,17 @@ test('the stranger is a different address each time, so a collection cannot prep
 test('an NFT exposure is kept when the question about a stranger fails', async () => {
   const read = answer(c => (c.args[0] === W ? ok(1n) : failed))
   expect(await checkChain(W, 1, nfts, read)).toMatchObject({ state: 'exposed', failed: 0 })
+})
+
+// PublicNode on Polygon refuses an answer over 100 kB. Asked for 1,000 at once, it gives none, and the chain reads as unknown whenever Subnet 19 is busy.
+test('the backup is asked for at most 500 approvals at a time', async () => {
+  const asked: number[] = []
+  vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+    if (!url.includes('polygon-bor-rpc.publicnode.com')) throw new Error('Subnet 19 is down')
+    asked.push(String(init.body).split('dd62ed3e').length - 1) // one for each allowance
+    return Response.json({ jsonrpc: '2.0', id: 1, error: { code: 3, message: 'not needed here' } })
+  })
+  await liveReader(137, Array.from({ length: 1197 }, (_, i): Call => ({ address: address(10), functionName: 'allowance', args: [W, address(i + 1)] })))
+  vi.unstubAllGlobals()
+  expect(asked.toSorted()).toEqual([197, 500, 500])
 })
