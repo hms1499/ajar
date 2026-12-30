@@ -31,7 +31,7 @@ The door is our signature. It is in two places, and nowhere else.
 - **It shuts only when it is true.** Nothing of that hack may be left open, and every chain must have answered. If only a part is gone, the headline says so and no door shuts.
 - **Never scenery.** No houses, no doors as icons for other things, no controls that look like parts of a door.
 - **Day and night** follow the theme. By day the room behind the front door is dark. By night its light falls into ours.
-- **It never carries the message alone.** Everything it shows is also in words, and the words never wait. Without WebGL the home page has a picture, and after a revoke there is only the headline.
+- **It never carries the message alone.** Everything it shows is also in words, and the words never wait. On the home page a picture of the door and its words are there from the start, and stay when there is no WebGL. After a revoke there is only the headline then.
 - **It costs 150 kB**, loaded after the text: on the home page, after a press on Revoke, and with the example. No other page loads it. It stops drawing after 8 seconds without a visitor's hand, and draws fewer pixels on a slow machine.
 
 ## Colour
@@ -114,10 +114,11 @@ The wallet stands after `#`, because a browser never sends that part to a server
 
 | Component | File | States |
 |---|---|---|
-| Wallet field | `wallet-form.tsx` | Empty, filled, invalid, checking again. Leads to the result from any page |
+| Wallet field | `wallet-form.tsx` | Empty, filled, focus, invalid (red border, and the field gets the focus), checking again. A press on Check before the script has loaded is kept. The field has no name, so the wallet cannot get into the URL |
 | Chain card | `checker.tsx` | Reading, nothing found, could not check, open approvals |
 | Hack panel | `checker.tsx` | One per hack, with one row and one Revoke button per approval. After a visit to Revoke.cash: reading again, still open, could not read |
-| Door, closing door | `door/door.tsx` | Loading, ready, no WebGL |
+| Door, closing door | `door/door.tsx` | Loading and no WebGL: a picture and the words. Ready: the door can be pushed. The place of the door is in `door/frame.ts` and in `globals.css`; change both together |
+| Share image | `opengraph-image.jpg` | One for every page: the headline and the door at night |
 | Menu | `nav.tsx` | With Alerts only when a bot is set |
 | Telegram alerts | `checker.tsx` | Under a finished check, only when a bot is set. Names our only bot |
 | Example | `checker.tsx`, `example.ts` | The whole way, with real hacks, made-up balances, and a label that says so from the start. Its Revoke opens nothing, and it shows no number of reads. Never a real exposed wallet |

@@ -105,16 +105,38 @@
 }
 
 /* The wall of the home page. On wide screens it fills the window and reaches up behind the header, which then needs no line. */
+/* --door, --floor and --foot say how high the door is and where it stands. They are the numbers of `framing` in door/frame.ts, */
+/* so the picture and the words are in their place before the 3D door comes. Change both together. */
 :root {
   --wall: 420px;
+  --door: 294px;
+  --floor: 64px;
+  --foot: 70%;
 }
 @media (width >= 64rem) {
   :root {
     --wall: clamp(680px, 100svh, 940px);
+    --door: min(var(--wall) * 0.61, 560px);
+    --floor: min(var(--wall) * 0.215, 196px);
+    --foot: calc(50% + (min(100%, 1328px) - 48px) * 0.23);
   }
   header:has(+ [data-wall]) {
     border-color: transparent;
   }
+}
+/* The scene, drawn at 3200 by 940 with a door of 560. Its door stands exactly where the 3D door comes. */
+/* shortcut: the picture ends 3.4 doors left of the door, draw it wider if windows over 3300px matter */
+.wall-picture {
+  position: absolute;
+  left: var(--foot);
+  bottom: calc(var(--floor) - var(--door) * 0.35);
+  height: calc(var(--door) * 940 / 560);
+  aspect-ratio: 3200 / 940;
+  transform: translateX(-59.2%);
+  background: url('/door/day.webp') 0 0 / 100% 100%;
+}
+[data-theme='dark'] .wall-picture {
+  background-image: url('/door/night.webp');
 }
 /* The wall that comes in after a revoke. On wide screens it stands behind the headline, on phones below it. */
 .closing-wall {

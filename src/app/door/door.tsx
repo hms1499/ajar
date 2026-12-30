@@ -49,19 +49,36 @@ function useScene(place: Place, wanted: boolean) {
 const fade = 'opacity-0 transition-opacity duration-700 group-data-[state=ready]/door:opacity-100'
 
 // The wall behind the home page, with the front door in it. On wide screens the text stands on it, on phones it comes after the headline.
-// It repeats in a picture what the page says in words, so screen readers skip it, except for the door that can be pushed.
+// A picture and the words are there from the start. The 3D door comes in over the picture, and only then can it be pushed.
 export function Door({ hack }: { hack?: Named }) {
   const { box, scene, frame, state } = useScene('home', true)
+  const [tried, setTried] = useState(false)
+  const push = () => {
+    setTried(true)
+    scene.current?.push()
+  }
   return (
     <div data-state={state} className="group/door relative row-start-2 h-(--wall) overflow-hidden lg:row-span-2 lg:row-start-1">
-      <div ref={box} aria-hidden="true" className={`wall-edges absolute inset-0 ${fade}`} />
-      {state === 'none' && (
-        <div aria-hidden="true" className="wall-edges absolute inset-0">
-          <img src="/door/day.webp" alt="" className="size-full object-cover object-[74%_100%] dark:hidden" />
-          <img src="/door/night.webp" alt="" className="hidden size-full object-cover object-[74%_100%] dark:block" />
+      <div aria-hidden="true" className="wall-edges absolute inset-0">
+        <div className="wall-picture" />
+        <div ref={box} className={`absolute inset-0 ${fade}`} />
+      </div>
+      {state === 'ready' && frame && <Grip frame={frame} scene={scene.current!} push={push} tried={() => setTried(true)} />}
+      {/* On phones the words stand before the door, on wide screens beside it, like the label of a picture. */}
+      {hack && (
+        <div className="absolute right-[calc(30%+94px)] bottom-[calc(var(--floor)+16px)] left-5 text-sm leading-normal text-soft sm:left-6 lg:right-[max(24px,50%-640px)] lg:bottom-[calc(var(--floor)+138px)] lg:left-[calc(var(--foot)+var(--door)*0.295)] lg:max-w-[200px]">
+          <h2 className="font-semibold"><a href={`/hacks/${hack.slug}`} className={`${link} flex min-h-11 items-end`}>{hack.name}</a></h2>
+          <p aria-live="polite" className="mt-1 mb-1.5 lg:min-h-[7.5em]">
+            {/* Counted with `npm run demo` on 30 December 2026. */}
+            {tried
+              ? 'It does not stay shut. An old approval stays open until you revoke it.'
+              : hack.slug === 'pooltogether'
+                ? 'On 15 Dec 2026, one transaction took USDC from 55 wallets. Two weeks later, 53 of them still approved a hacked contract.'
+                : 'Old approvals to its contracts stay open until they are revoked.'}
+          </p>
+          <button type="button" onClick={push} className={`${link} flex min-h-11 cursor-pointer items-start text-left font-medium ${state === 'ready' ? '' : 'invisible'}`}>{tried ? 'Try again' : 'Try to close this door'}</button>
         </div>
       )}
-      {state === 'ready' && frame && hack && <Grip hack={hack} frame={frame} scene={scene.current!} />}
     </div>
   )
 }
@@ -93,74 +110,41 @@ export function ClosingDoor({ load, closed, children }: { load: boolean; closed:
 }
 
 // The door of the home page. It can be pushed shut with the mouse, a finger or a key, and never stays shut.
-function Grip({ hack, frame, scene }: { hack: Named; frame: Frame; scene: DoorScene }) {
+function Grip({ frame, scene, push, tried }: { frame: Frame; scene: DoorScene; push: () => void; tried: () => void }) {
   const grip = useRef<{ x: number; angle: number; moved: boolean }>(null)
-  const [tried, setTried] = useState(false)
   const { x, y, scale } = frame
   const door = { left: x - (W / 2) * scale, top: y - H * scale, width: W * scale, height: H * scale }
-  const beside = door.left + door.width + 0.17 * scale
-  const push = () => {
-    setTried(true)
-    scene.push()
-  }
   const release = () => {
     if (grip.current?.moved) {
-      setTried(true)
+      tried()
       scene.letGo()
     }
     grip.current = null
   }
   return (
-    <>
-      <button
-        type="button"
-        aria-label="A door left ajar. Try to close it"
-        className="absolute cursor-grab touch-pan-y rounded-xs active:cursor-grabbing"
-        style={door}
-        onPointerDown={e => {
-          e.currentTarget.setPointerCapture(e.pointerId)
-          grip.current = { x: e.clientX, angle: scene.angle(), moved: false }
-        }}
-        onPointerMove={e => {
-          const hand = grip.current
-          if (!hand) return
-          const dx = e.clientX - hand.x
-          hand.moved ||= Math.abs(dx) > 4
-          if (hand.moved) scene.hold(hand.angle - (dx / door.width) * 1.7)
-        }}
-        onPointerUp={e => {
-          if (grip.current && !grip.current.moved) push()
-          release()
-          e.preventDefault()
-        }}
-        onPointerCancel={release}
-        onKeyDown={e => {
-          if (e.key !== 'Enter' && e.key !== ' ') return
-          e.preventDefault()
-          push()
-        }}
-      />
-      <div
-        className="absolute bottom-[calc(var(--floor)+28px)] left-(--edge) w-(--before) text-sm leading-normal text-soft lg:bottom-[calc(var(--floor)+150px)] lg:left-(--beside) lg:w-(--after)"
-        style={{
-          '--floor': `${frame.floor}px`,
-          '--edge': `${frame.left}px`, // on phones it stands before the door
-          '--before': `${door.left - 0.12 * scale - frame.left - 14}px`,
-          '--beside': `${beside}px`, // on wide screens beside it, like the label of a picture
-          '--after': `${Math.min(200, frame.right - beside)}px`,
-        } as CSSProperties}
-      >
-        <h2 className="font-semibold text-ink"><a href={`/hacks/${hack.slug}`} className="underline-offset-4 hover:underline">{hack.name}</a></h2>
-        <p aria-live="polite" className="mt-1 mb-1.5 lg:min-h-[7.5em]">
-          {/* Counted with `npm run demo` on 30 December 2026. */}
-          {tried
-            ? 'It does not stay shut. An old approval stays open until you revoke it.'
-            : hack.slug === 'pooltogether'
-              ? 'On 15 Dec 2026, one transaction took USDC from 55 wallets. Two weeks later, 53 of them still approved a hacked contract.'
-              : 'Old approvals to its contracts stay open until they are revoked.'}
-        </p>
-        <button type="button" onClick={push} className={`${link} min-h-8 cursor-pointer text-left font-medium`}>{tried ? 'Try again' : 'Try to close this door'}</button>
-      </div>
-    </>
+    <button
+      type="button"
+      aria-label="A door left ajar. Try to close it"
+      className="absolute cursor-grab touch-pan-y rounded-xs active:cursor-grabbing"
+      style={door}
+      onPointerDown={e => {
+        e.currentTarget.setPointerCapture(e.pointerId)
+        grip.current = { x: e.clientX, angle: scene.angle(), moved: false }
+      }}
+      onPointerMove={e => {
+        const hand = grip.current
+        if (!hand) return
+        const dx = e.clientX - hand.x
+        hand.moved ||= Math.abs(dx) > 4
+        if (hand.moved) scene.hold(hand.angle - (dx / door.width) * 1.7)
+      }}
+      onPointerUp={e => {
+        if (grip.current && !grip.current.moved) push()
+        release()
+        e.preventDefault()
+      }}
+      onPointerCancel={release}
+      onClick={e => e.detail === 0 && push()} // a key or a screen reader. A finger or the mouse was handled above
+    />
   )
 }

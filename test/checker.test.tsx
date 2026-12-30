@@ -14,6 +14,11 @@ test('the wallet field has no name, so the browser cannot put the wallet in the 
   expect(html).not.toMatch(/<input[^>]*\sname=/)
 })
 
+// React keeps such a press and runs it later, but only for a form whose action is a function.
+test('a press on Check before the script has loaded is kept, and does not reload the page', () => {
+  expect(renderToStaticMarkup(<WalletForm />)).toMatch(/<form[^>]*action="javascript:throw/)
+})
+
 // What stands after # never leaves the browser, so it can say which wallet a result is for.
 test('the address of a result says which wallet it is for, and anything else is not checked', () => {
   const wallet = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045'

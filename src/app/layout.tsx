@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Geist_Mono, Schibsted_Grotesk } from 'next/font/google'
 import type { ReactNode } from 'react'
+import { SITE } from '../alerts/messages.ts'
 import { liveDataset } from '../live.ts'
 import { formatDate } from '../view.ts'
 import { Mark } from './icons.tsx'
@@ -14,6 +15,7 @@ const mono = Geist_Mono({ subsets: ['latin'], variable: '--geist-mono' })
 const REPO = 'https://github.com/hms1499/ajar'
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
   title: { default: 'Ajar: can a hacked contract still take your tokens?', template: '%s | Ajar' },
   description: 'Paste a wallet to see if a hacked contract can still take your tokens or NFTs. Free, no wallet connection.',
 }
@@ -37,7 +39,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
         {children}
         <footer className="border-t border-line">
           <div className="mx-auto flex max-w-[1328px] flex-wrap justify-between gap-x-16 gap-y-6 px-5 py-8 text-sm text-quiet sm:px-6">
-            <p className="max-w-[68ch]">Ajar means a door left slightly open. An old approval is one. We store a wallet only if you ask for Telegram alerts. To read its approvals, we send it to Bittensor Subnet 19, or to PublicNode if Subnet 19 does not answer. Hack list from Revoke.cash and our own on-chain checks, updated {formatDate(listDate)}.</p>
+            <p className="max-w-[58ch]">Ajar means a door left slightly open. An old approval is one. We store a wallet only if you ask for Telegram alerts. To read its approvals, we send it to Bittensor Subnet 19, or to PublicNode if Subnet 19 does not answer. Hack list from Revoke.cash and our own on-chain checks, updated {formatDate(listDate)}.</p>
             <nav aria-label="Footer" className="flex flex-wrap gap-x-6">
               <a href="/hacks" className={navLink}>All hacks</a>
               {process.env.TELEGRAM_BOT_NAME && <a href="/alerts" className={navLink}>Alerts</a>}

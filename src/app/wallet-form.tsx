@@ -1,5 +1,5 @@
 'use client'
-import { type FormEvent, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { Address } from 'viem'
 import { INVALID_WALLET, parseWallet } from '../wallet.ts'
 import { Arrow } from './icons.tsx'
@@ -7,27 +7,31 @@ import { button, link } from './styles.ts'
 
 // Leads to the result of a wallet, from any page.
 export function WalletForm({ wallet, again, invalid: wrong = false, example }: { wallet?: Address; again?: boolean; invalid?: boolean; example?: boolean }) {
-  const [invalid, setInvalid] = useState(wrong)
+  const input = useRef<HTMLInputElement>(null)
+  const [{ text, invalid }, setTyped] = useState<{ text?: string; invalid: boolean }>({ text: wallet, invalid: wrong })
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const parsed = parseWallet((event.currentTarget.elements.namedItem('wallet') as HTMLInputElement).value)
-    setInvalid(!parsed)
-    if (!parsed) return
+  // An action and not onSubmit: React keeps a press on Check that comes before this code has loaded, and runs it then.
+  // The field has no name, so what the action gets is empty. A name could put the wallet in the URL.
+  function check() {
+    const text = input.current!.value
+    const parsed = parseWallet(text)
+    setTyped({ text, invalid: !parsed }) // after an action React sets the field back to its defaultValue
+    if (!parsed) return input.current!.focus()
     const to = `/check#${parsed}`
     if (location.pathname + location.hash === to) location.reload() // the same wallet again
     else location.assign(to)
   }
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-2.5">
+    <form action={check} noValidate className="flex flex-col gap-2.5">
       <label htmlFor="wallet" className={again ? 'sr-only' : 'font-medium'}>Wallet address</label>
-      <div className="flex rounded-md border border-edge bg-ground/85 p-1 transition-colors duration-150 focus-within:border-brand hover:border-ink">
+      <div className={`flex rounded-md border bg-ground/85 p-1 outline-offset-2 outline-brand transition-colors duration-150 has-[input:focus-visible]:outline-2 ${invalid ? 'border-hot' : 'border-edge focus-within:border-brand hover:border-ink'}`}>
         <input
+          ref={input}
           id="wallet"
           type="text"
           placeholder={again ? 'Your own wallet, 0x…' : '0x…'}
-          defaultValue={wallet}
+          defaultValue={text}
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}

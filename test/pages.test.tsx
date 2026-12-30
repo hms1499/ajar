@@ -12,11 +12,19 @@ vi.mock('../src/live.ts', () => ({ liveDataset: async () => loadDataset(), recor
 const { Nav } = await import('../src/app/nav.tsx')
 const { default: Alerts } = await import('../src/app/alerts/page.tsx')
 const { default: Hack } = await import('../src/app/hacks/[slug]/page.tsx')
+const { Door } = await import('../src/app/door/door.tsx')
 const { HackList } = await import('../src/app/hack-list.tsx')
 const { toHacks } = await import('../src/hacks.ts')
 afterEach(() => vi.unstubAllEnvs())
 
 const example = exampleResult(loadDataset())
+
+test('what the front door says is there before the 3D door, and without it', () => {
+  const html = renderToStaticMarkup(<Door hack={{ slug: 'pooltogether', name: 'PoolTogether Pod Hack' }} />)
+  expect(html).toContain('href="/hacks/pooltogether"')
+  expect(html).toContain('53 of them still approved a hacked contract')
+  expect(html).toMatch(/<button[^>]*class="[^"]*\binvisible\b[^"]*"[^>]*>Try to close this door/) // there is no door to close yet
+})
 
 // Messages of the bot that people already have link to the old address.
 test('an old link to a hack leads to its new address for good', async () => {
