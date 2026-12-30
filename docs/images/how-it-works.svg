@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" width="880" height="420" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="How Ajar works">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#51605e"/></marker></defs>
+<rect x=".5" y=".5" width="879" height="419" rx="10" fill="#f5f7f7" stroke="#dde3e2"/>
+<text x="26" y="34" font-size="13" fill="#51605e" text-anchor="start">Every hour: look for new hacks</text>
+<rect x="26" y="48" width="152" height="64" rx="8" fill="#ffffff" stroke="#84928f"/>
+<text x="102.0" y="85.0" font-size="14" font-weight="600" fill="#14201f" text-anchor="middle">Posts on X</text>
+<rect x="195" y="48" width="152" height="64" rx="8" fill="#0f5c5a" stroke="#0f5c5a"/>
+<text x="271.0" y="75.0" font-size="14" font-weight="600" fill="#ffffff" text-anchor="middle">Desearch, SN22</text>
+<text x="271.0" y="95.0" font-size="13" fill="#d5e8e6" text-anchor="middle">finds reports</text>
+<rect x="364" y="48" width="152" height="64" rx="8" fill="#0f5c5a" stroke="#0f5c5a"/>
+<text x="440.0" y="75.0" font-size="14" font-weight="600" fill="#ffffff" text-anchor="middle">Harnyx, SN67</text>
+<text x="440.0" y="95.0" font-size="13" fill="#d5e8e6" text-anchor="middle">names the contract</text>
+<rect x="533" y="48" width="152" height="64" rx="8" fill="#0f5c5a" stroke="#0f5c5a"/>
+<text x="609.0" y="75.0" font-size="14" font-weight="600" fill="#ffffff" text-anchor="middle">blockmachine, SN19</text>
+<text x="609.0" y="95.0" font-size="13" fill="#d5e8e6" text-anchor="middle">looks for proof</text>
+<rect x="702" y="48" width="152" height="64" rx="8" fill="#ffffff" stroke="#84928f"/>
+<text x="778.0" y="75.0" font-size="14" font-weight="600" fill="#14201f" text-anchor="middle">A person</text>
+<text x="778.0" y="95.0" font-size="13" fill="#51605e" text-anchor="middle">approves</text>
+<path d="M178 80H193" fill="none" stroke="#51605e" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M347 80H362" fill="none" stroke="#51605e" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M516 80H531" fill="none" stroke="#51605e" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M685 80H700" fill="none" stroke="#51605e" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="26" y="180" width="148" height="64" rx="8" fill="#ffffff" stroke="#84928f"/>
+<text x="100.0" y="207.0" font-size="14" font-weight="600" fill="#14201f" text-anchor="middle">Revoke.cash</text>
+<text x="100.0" y="227.0" font-size="13" fill="#51605e" text-anchor="middle">public hack list</text>
+<rect x="280" y="180" width="180" height="64" rx="8" fill="#ffffff" stroke="#84928f"/>
+<text x="370.0" y="217.0" font-size="14" font-weight="600" fill="#14201f" text-anchor="middle">Our hack list</text>
+<rect x="626" y="180" width="228" height="64" rx="8" fill="#0f5c5a" stroke="#0f5c5a"/>
+<text x="740.0" y="207.0" font-size="14" font-weight="600" fill="#ffffff" text-anchor="middle">Hippius, SN75</text>
+<text x="740.0" y="227.0" font-size="13" fill="#d5e8e6" text-anchor="middle">locked record</text>
+<path d="M730 112V146H370V178" fill="none" stroke="#51605e" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M800 112V178" fill="none" stroke="#51605e" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M174 212H278" fill="none" stroke="#51605e" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M626 212H462" fill="none" stroke="#51605e" stroke-width="1.5" marker-end="url(#a)" stroke-dasharray="5 4"/>
+<text x="543" y="202" font-size="13" fill="#51605e" text-anchor="middle">if our database is down</text>
+<path d="M370 244V304" fill="none" stroke="#51605e" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="26" y="344" font-size="13" fill="#51605e" text-anchor="start">When you check a wallet,</text>
+<text x="26" y="362" font-size="13" fill="#51605e" text-anchor="start">and every hour for alerts</text>
+<rect x="250" y="306" width="240" height="72" rx="8" fill="#0f5c5a" stroke="#0f5c5a"/>
+<text x="370.0" y="337.0" font-size="14" font-weight="600" fill="#ffffff" text-anchor="middle">blockmachine, SN19</text>
+<text x="370.0" y="357.0" font-size="13" fill="#d5e8e6" text-anchor="middle">reads the approvals of the wallet</text>
+<rect x="626" y="296" width="228" height="40" rx="8" fill="#ffffff" stroke="#84928f"/>
+<text x="740.0" y="321.0" font-size="14" font-weight="600" fill="#14201f" text-anchor="middle">Web page</text>
+<rect x="626" y="348" width="228" height="40" rx="8" fill="#ffffff" stroke="#84928f"/>
+<text x="740.0" y="373.0" font-size="14" font-weight="600" fill="#14201f" text-anchor="middle">Telegram alerts</text>
+<path d="M490 342H558V316H624" fill="none" stroke="#51605e" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M490 342H558V368H624" fill="none" stroke="#51605e" stroke-width="1.5" marker-end="url(#a)"/>
+</svg>

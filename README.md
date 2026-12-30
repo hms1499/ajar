@@ -30,20 +30,9 @@ This is one case, not a statistic. We are measuring the speed until 17 January.
 
 ## How it works
 
-```mermaid
-flowchart TB
-  subgraph find [Every hour, look for new hacks]
-    direction LR
-    X[Posts on X] --> D["<b>Desearch, SN22</b><br/>finds reports"] --> H["<b>Harnyx, SN67</b><br/>names the contract"] --> P["<b>blockmachine, SN19</b><br/>looks for proof"] --> O{A person<br/>approves}
-  end
-  L[Revoke.cash list] --> S[Our hack list]
-  find --> S
-  find --> R["<b>Hippius, SN75</b><br/>locked record"]
-  R -. if our database is down .-> S
-  S --> C["<b>blockmachine, SN19</b><br/>reads the approvals of a wallet"]
-  C --> W[Web page]
-  C --> T[Telegram alerts]
-```
+![Every hour, Desearch finds reports in posts on X, Harnyx names the contract, blockmachine looks for proof, and a person approves. Approved hacks go to our hack list, next to the public list of Revoke.cash, and to a locked record on Hippius, which replaces our database when it is down. blockmachine then reads the approvals of a wallet for the web page and the Telegram alerts.](docs/images/how-it-works.svg)
+
+Green boxes are Bittensor subnets.
 
 | Subnet | What it does here | Without it |
 |---|---|---|
