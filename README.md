@@ -31,16 +31,16 @@ This is one case, not a statistic. We are measuring the speed until 17 January.
 ## How it works
 
 ```mermaid
-flowchart LR
-  X[Posts on X] --> D[Desearch, SN22<br/>finds reports]
-  D --> H[Harnyx, SN67<br/>names the contract]
-  H --> P[blockmachine, SN19<br/>looks for on-chain proof]
-  P --> O{A person<br/>approves}
-  O --> S[Hack list]
-  O --> R[Hippius, SN75<br/>locked record]
-  L[Revoke.cash list] --> S
+flowchart TB
+  subgraph find [Every hour, look for new hacks]
+    direction LR
+    X[Posts on X] --> D["<b>Desearch, SN22</b><br/>finds reports"] --> H["<b>Harnyx, SN67</b><br/>names the contract"] --> P["<b>blockmachine, SN19</b><br/>looks for proof"] --> O{A person<br/>approves}
+  end
+  L[Revoke.cash list] --> S[Our hack list]
+  find --> S
+  find --> R["<b>Hippius, SN75</b><br/>locked record"]
   R -. if our database is down .-> S
-  S --> C[blockmachine, SN19<br/>reads the approvals of a wallet]
+  S --> C["<b>blockmachine, SN19</b><br/>reads the approvals of a wallet"]
   C --> W[Web page]
   C --> T[Telegram alerts]
 ```
