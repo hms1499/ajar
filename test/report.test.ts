@@ -37,7 +37,7 @@ Base       no exposure found
 Arbitrum   COULD NOT CHECK. This is NOT an all-clear.
 
 Incident list: 1 incident, as of 2026-12-18.
-Tokens: up to 50 common ones per chain, read through Bittensor Subnet 19, with a public RPC as backup.
+Tokens: about 50 common ones per chain, read through Bittensor Subnet 19, with a public RPC as backup.
 Not checked: NFT approvals on other chains than Ethereum, less common NFT collections, approvals of a single NFT, Permit2, other tokens, and arcadia-finance (too many contracts).
 Ajar does not read other chains yet, such as Avalanche, Unichain and Fantom.`)
 })

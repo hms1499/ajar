@@ -63,16 +63,31 @@ Arbitrum   no exposure found
 | Harnyx, SN67 | Researches a report and proposes the hacked contract, with sources. An on-chain check or a person confirms it | Trial run, a person approves every result |
 | [Hippius, SN75](https://hippius.com) | Keeps a locked record of every hack we proved ourselves. The site reads it when our database is down | **Working** |
 
-One wallet check is about 30,000 on-chain reads, in about 18 requests. On 30 December 2026 we ran 12 checks in a row through the page's API. The median was 3.4 seconds, the slowest 4.9 seconds, and every chain could be checked.
+One wallet check is about 30,000 on-chain reads, in about 18 requests. On 30 December 2026 we ran 6 checks in a row on the live site. The first took 3.5 seconds and the others between 1.1 and 2.0, and Subnet 19 answered every read.
 
-Without a key, SN19 allows 60 requests a minute, which is about 3 wallets. Beyond that it refuses, and PublicNode answers instead for the next 30 seconds. In that run, PublicNode answered two thirds of the reads. A free SN19 key raises the limit and is the next step before launch.
+From one computer without a key, SN19 allows 60 requests a minute, which is about 3 wallets. Beyond that it refuses, and PublicNode answers instead for the next 30 seconds. The result always says who answered.
+
+### When a part is down
+
+We took each part away on 30 December 2026, and looked at what a visitor gets. `BLOCK=blockmachine.io npm run drill` repeats this on your computer after a build; `scripts/drill.ts` has the other names. The rows for Desearch and Harnyx come from the hourly job, run against stand-ins for both services.
+
+| Down | What happens |
+|---|---|
+| Subnet 19 | PublicNode answers, and the result says so |
+| Subnet 19 and PublicNode | "We could not check this wallet", with a button for each chain. Never an all-clear |
+| One chain | "No exposure found so far, but Polygon could not be checked" |
+| Desearch, for 3 hours | The public list still works. The first search afterwards reaches back, and found the hack that was reported meanwhile |
+| Harnyx, for 2 hours | The report waits. It was researched once when Harnyx was back, and paid for once |
+| Hippius | The site works, and a decision of the owner still counts. The next hourly run writes what is missing |
+| Our database | Approved hacks come from the record on Hippius. The status page says what it cannot know. Telegram alerts stop until it is back, and the scheduler gets an error |
+| GitHub | The site keeps the list it has, and the scheduler gets an error |
 
 ## What it does not check yet
 
 - NFT approvals outside Ethereum
 - Less common NFT collections, beyond the 3,000 most approved to each hacked contract
 - Approvals of one single NFT, and Permit2 approvals
-- Tokens outside a list of up to 50 common ones per chain, and the tokens taken in the hacks we added ourselves
+- Tokens outside a list of about 50 common ones per chain, and the tokens taken in the hacks we added ourselves
 - One incident with more than 6,000 contracts (`arcadia-finance`)
 - Chains other than the six above, such as Avalanche, Unichain and Fantom
 - NFT approvals to a hack added since our last NFT scan. The page names these hacks

@@ -16,6 +16,7 @@
     "demo": "node scripts/demo.ts",
     "db:setup": "node --env-file=.env scripts/db-setup.ts",
     "telegram:setup": "node --env-file=.env scripts/telegram-setup.ts",
+    "drill": "NODE_OPTIONS='--import ./scripts/drill.ts' next start -p 3100",
     "record:setup": "node --env-file=.env scripts/record-setup.ts",
     "sync": "node scripts/sync-data.ts",
     "sync:nfts": "node scripts/sync-nfts.ts",
