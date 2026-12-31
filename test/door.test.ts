@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { closingHeight, framing, H, type Place, W } from '../src/app/door/frame.ts'
+import { closingHeight, framing, H, look, type Place, W, WALK } from '../src/app/door/frame.ts'
 import { createMotion, REST } from '../src/app/door/motion.ts'
 import type { ChainId } from '../src/chains.ts'
 import { type ChainView, closedHacks, type ExposureView, goneSince } from '../src/view.ts'
@@ -75,7 +76,7 @@ const inside = (place: Place, w: number, h: number) => {
 }
 
 test('the door is in the picture on every screen, and beside the text on wide ones', () => {
-  for (const [w, h] of [[320, 460], [390, 460], [768, 460], [1024, 680], [1280, 720], [1440, 900], [2560, 940]]) inside('home', w, h)
+  for (const [w, h] of [[320, 768], [390, 844], [768, 1024], [1024, 680], [1280, 720], [1440, 900], [2560, 1440]]) inside('home', w, h)
 })
 
 test('the wall is high enough for the text that stands on it', () => {
@@ -89,4 +90,31 @@ test('the wall is high enough for the text that stands on it', () => {
 
 test('so is the door that shuts after a revoke', () => {
   for (const [w, h] of [[320, 320], [390, 320], [768, 320], [1024, 460], [1440, 460], [2560, 460]]) inside('closing', w, h)
+})
+
+test('the way through the door starts at the first screen and ends with the first words in their real size', () => {
+  for (const [w, h, seen] of [[390, 768, 629], [390, 844, 844], [768, 1024, 1024], [1280, 720, 720], [1440, 900, 900], [3440, 1440, 1440]]) {
+    const frame = framing(w, h, 'home', w >= 1024, seen)
+    const start = look(0, frame, w, h)
+    expect([start.x, start.y, start.scale].map(Math.round)).toEqual([frame.x, frame.y, frame.scale].map(Math.round))
+    const end = look(1, frame, w, h, { x: 1, y: -1 }) // wherever the pointer is
+    expect(end.room.x).toBeCloseTo(w / 2)
+    expect(end.room.y).toBeCloseTo(h - seen / 2)
+    expect(end.room.scale).toBeCloseTo(1)
+    expect(end.x - (W / 2) * end.scale, `${w}`).toBeLessThan(0) // the frame of the door is out of the window
+    expect(end.x + (W / 2) * end.scale, `${w}`).toBeGreaterThan(w)
+    let before = start.scale
+    for (let walk = 0; walk <= 1; walk += 0.02) {
+      const { scale, room } = look(walk, frame, w, h)
+      expect(scale).toBeGreaterThanOrEqual(before)
+      expect(room.scale).toBeLessThanOrEqual(1)
+      before = scale
+    }
+  }
+})
+
+test('globals.css and the door ask the same question before a visitor walks', () => {
+  const css = readFileSync('src/app/globals.css', 'utf8')
+  expect(css).toContain(`@media screen and ${WALK} and (scripting: enabled) {`)
+  expect(css).toContain('--way: 200lvh;') // door.tsx counts with two windows
 })

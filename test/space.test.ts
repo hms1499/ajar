@@ -3,7 +3,6 @@ import { expect, test } from 'vitest'
 
 const steps = [...readFileSync('docs/design-system.md', 'utf8').matchAll(/^\| `(\d+)` \| (\d+)px \|/gm)]
 const files = globSync('src/app/**/*.{ts,tsx}').filter(file => !file.includes('/door/')) // the place of the door comes from door/frame.ts
-const HOME = ['[73px]', '[clamp(104px,17svh,168px)]'] // the header, and the first screen that moves with the window
 
 const spaces = (code: string) => [...code.matchAll(/(?<![\w-])-?(?:[pm][xytrblse]?|gap(?:-[xy])?|space-[xy])-(\[[^\]]+\]|\d[\d.]*|px\b)/g)].map(m => m[1])
 
@@ -20,8 +19,7 @@ test('a value beside the scale is found', () => {
 test('pages use only the spaces of the design system', () => {
   const allowed = new Set([...steps.map(s => s[1]), '0'])
   for (const file of files) {
-    const extra = file === 'src/app/page.tsx' ? HOME : []
-    expect(spaces(readFileSync(file, 'utf8')).filter(s => !allowed.has(s) && !extra.includes(s)), file).toEqual([])
+    expect(spaces(readFileSync(file, 'utf8')).filter(s => !allowed.has(s)), file).toEqual([])
   }
 })
 

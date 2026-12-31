@@ -1,13 +1,14 @@
 'use client'
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react'
-import { link } from '../styles.ts'
-import { closingHeight, type Frame, H, type Place, W } from './frame.ts'
-import type { DoorScene } from './scene.ts'
+import { Down } from '../icons.tsx'
+import { link, linkAlone, page } from '../styles.ts'
+import { closingHeight, type Frame, framing, H, look, part, type Place, W, WALK, WIDE } from './frame.ts'
+import type { DoorScene, Hooks } from './scene.ts'
 
 type Named = { slug: string; name: string }
 
 // three.js comes after the text, and only when it is wanted.
-function useScene(place: Place, wanted: boolean) {
+function useScene(place: Place, wanted: boolean, hooks: Hooks = {}) {
   const box = useRef<HTMLDivElement>(null)
   const scene = useRef<DoorScene>(null)
   const [frame, setFrame] = useState<Frame | null>(null)
@@ -24,6 +25,7 @@ function useScene(place: Place, wanted: boolean) {
       const { createScene } = await import('./scene.ts')
       if (gone) return
       const made = await createScene(box.current!, place, {
+        ...hooks,
         onFrame: setFrame,
         onLost: () => {
           drop()
@@ -47,36 +49,126 @@ function useScene(place: Place, wanted: boolean) {
 }
 
 const fade = 'opacity-0 transition-opacity duration-700 group-data-[state=ready]/door:opacity-100'
+const FADE = 700 // milliseconds, the same
 
-// The wall behind the home page, with the front door in it. On wide screens the text stands on it, on phones it comes after the headline.
-// A picture and the words are there from the start. The 3D door comes in over the picture, and only then can it be pushed.
-export function Door({ hack }: { hack?: Named }) {
-  const { box, scene, frame, state } = useScene('home', true)
+// The first screen of the home page: a wall with the front door in it, and hero standing on it. Scrolling opens the door and leads through it.
+// Inside, line is said in two beats, and then children takes its place: the first section, and the page goes on from there.
+// The layout is `walk` in globals.css.
+// A picture of the door and all words are there from the start. The 3D door comes in over the picture, and only then can it be pushed.
+export function Door({ hack, hero, line, children }: { hack?: Named; hero: ReactNode; line: readonly [string, string]; children: ReactNode }) {
+  const track = useRef<HTMLDivElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
+  const wall = useRef<HTMLDivElement>(null)
+  const picture = useRef<HTMLDivElement>(null)
+  const words = useRef<HTMLDivElement>(null)
+  const inside = useRef<HTMLDivElement>(null)
+  const said = useRef<HTMLParagraphElement>(null)
+  const first = useRef<HTMLDivElement>(null)
+  const covered = useRef(false) // the 3D door stands over the picture, which would show through its opening
+
+  const seen = () => Math.min(stage.current!.offsetHeight, inside.current!.offsetHeight)
+  // Moves the text along with the camera. The scene calls this with each picture it draws. Without a scene, scrolling does.
+  // walk goes from 0 to 1 on the way through the door, and on to 2 while the line is said and the first section comes.
+  const onWalk = (walk: number, pointer = { x: 0, y: 0 }) => {
+    const [front, back] = [words.current!.style, inside.current!.style]
+    if (!matchMedia(WALK).matches) {
+      for (const box of [front, back, wall.current!.style]) box.cssText = ''
+      picture.current!.style.cssText = covered.current ? 'opacity: 0' : ''
+      first.current!.style.cssText = ''
+      return
+    }
+    const { offsetWidth: w, offsetHeight: h } = wall.current!
+    const frame = framing(w, h, 'home', matchMedia(WIDE).matches, seen())
+    const { go, x, y, scale, room } = look(walk, frame, w, h, pointer)
+    for (const { current } of [words, picture]) {
+      current!.style.transformOrigin = `${frame.x}px ${frame.y}px`
+      current!.style.transform = walk ? `translate(${x - frame.x}px, ${y - frame.y}px) scale(${scale / frame.scale})` : ''
+    }
+    front.opacity = `${1 - part(walk, 0.08, 0.24)}` // gone before the edge of the window cuts it
+    front.zIndex = walk < 0.24 ? '' : '-1' // out of the way of the mouse, but not of the keyboard
+    picture.current!.style.opacity = covered.current ? '0' : `${1 - part(go, 0.4, 0.75)}`
+    wall.current!.style.opacity = `${1 - part(go, 0.62, 0.9)}` // by now the opening is wider than the window
+    back.transform = go === 1 ? '' : `translate(${room.x - w / 2}px, ${room.y - frame.middle}px) scale(${room.scale})`
+    const show = ({ style }: HTMLElement, visible: number, below: number) => {
+      style.opacity = `${visible}`
+      style.transform = `translateY(${below}px)`
+    }
+    const [second, away, come] = [part(walk, 1.03, 1.2), part(walk, 1.38, 1.58), part(walk, 1.55, 1.78)] // the last two would meet on a phone
+    show(said.current!.lastElementChild as HTMLElement, second, (1 - second) * 16)
+    show(said.current!, 1 - away, -away * 0.24 * h)
+    show(first.current!, come, (1 - come) * 0.26 * h)
+    back.setProperty('--there', `${part(walk, 1.64, 1.94)}`)
+  }
+
+  const { box, scene, frame, state } = useScene('home', true, { onWalk, seen })
   const [tried, setTried] = useState(false)
   const push = () => {
     setTried(true)
     scene.current?.push()
   }
+
+  useEffect(() => {
+    const walked = () => {
+      if (!matchMedia(WALK).matches) return 0
+      const before = stage.current!.offsetHeight - seen() // a wall that is higher than the window moves up first
+      const gone = -track.current!.getBoundingClientRect().top - before
+      const way = 2 * seen() // --way in globals.css
+      const stay = track.current!.offsetHeight - stage.current!.offsetHeight - way
+      return Math.min(1, Math.max(0, gone / way)) + Math.max(0, (gone - way) / stay) // over 2: the page goes on
+    }
+    const go = () => (scene.current ? scene.current.walk(walked()) : onWalk(walked()))
+    if (scene.current) scene.current.walk(walked(), true)
+    onWalk(walked())
+    const timer = setTimeout(() => {
+      covered.current = state === 'ready'
+      if (covered.current) picture.current!.style.opacity = '0'
+    }, FADE)
+    addEventListener('scroll', go, { passive: true })
+    addEventListener('resize', go)
+    return () => {
+      clearTimeout(timer)
+      removeEventListener('scroll', go)
+      removeEventListener('resize', go)
+    }
+  }, [state])
+
   return (
-    <div data-state={state} className="group/door relative row-start-2 h-(--wall) overflow-hidden lg:row-span-2 lg:row-start-1">
-      <div aria-hidden="true" className="wall-edges absolute inset-0">
-        <div className="wall-picture" />
-        <div ref={box} className={`absolute inset-0 ${fade}`} />
-      </div>
-      {state === 'ready' && frame && <Grip frame={frame} scene={scene.current!} push={push} tried={() => setTried(true)} />}
-      {/* On phones the words stand before the door, on wide screens beside it, like the label of a picture. */}
-      {hack && (
-        <div className="absolute right-[calc(30%+var(--door)*0.2714+14px)] bottom-[calc(var(--floor)+16px)] left-5 text-sm text-soft sm:left-6 lg:right-[max(24px,50%-640px)] lg:bottom-[calc(var(--floor)+138px)] lg:left-[calc(var(--foot)+var(--door)*0.295)] lg:max-w-[200px]">
-          <h2><a href={`/hacks/${hack.slug}`} className={`${link} flex min-h-11 items-end`}>{hack.name}</a></h2>
-          <p aria-live="polite" className="mt-1 mb-1.5 lg:min-h-[5.72em]">
-            {tried ? 'It does not stay shut. An old approval stays open until you revoke it.' : 'An old approval is like this door. It stays open, even after the contract behind it is hacked.'}
-          </p>
-          <button type="button" onClick={push} className={`${link} flex min-h-11 cursor-pointer items-start text-left ${state === 'ready' ? '' : 'invisible'}`}>{tried ? 'Try again' : 'Try to close this door'}</button>
+    <div ref={track} data-state={state} className="walk group/door">
+      <span id="check" tabIndex={-1} className="absolute top-0" />
+      <span id="inside" tabIndex={-1} className="walk-end" />
+      <div ref={stage} className="walk-stage">
+        <div ref={wall} aria-hidden="true" className="walk-wall z-1">
+          <div ref={picture} className="wall-back absolute inset-0"><div className="wall-picture" /></div>
+          <div ref={box} className={`absolute inset-0 ${fade}`} />
         </div>
-      )}
+        {/* Text on the wall. It lets the mouse through to the door beside it. */}
+        <div ref={words} onFocus={() => words.current!.style.zIndex && scrollTo(0, 0)} className="walk-wall pointer-events-none z-2">
+          <div className={`${page} relative flex h-full flex-col gap-6 pt-24 pb-[calc(var(--floor)+44px)] *:pointer-events-auto lg:pt-[clamp(104px,17svh,168px)] lg:*:max-w-[min(620px,52vw)]`}>
+            {hero}
+            <a href="#inside" className={`${linkAlone} walk-cue mt-auto self-start`}>Go in and see what happened<Down /></a>
+          </div>
+          {state === 'ready' && frame && <Grip frame={frame} scene={scene.current!} push={push} tried={() => setTried(true)} />}
+          {hack && <Label hack={hack} tried={tried} push={push} ready={state === 'ready'} />}
+        </div>
+        <div ref={inside} className="walk-inside">
+          <p ref={said} className="walk-line text-display">{line[0]} <span>{line[1]}</span></p>
+          <div ref={first} className={page}>{children}</div>
+        </div>
+      </div>
     </div>
   )
 }
+
+// On phones the words stand before the door, on wide screens beside it, like the label of a picture.
+const Label = ({ hack, tried, push, ready }: { hack: Named; tried: boolean; push: () => void; ready: boolean }) => (
+  <div className="pointer-events-auto absolute right-[calc(30%+var(--door)*0.2714+14px)] bottom-[calc(var(--floor)+16px)] left-5 text-sm text-soft sm:left-6 lg:right-[max(24px,50%-640px)] lg:bottom-[calc(var(--floor)+138px)] lg:left-[calc(var(--foot)+var(--door)*0.295)] lg:max-w-[200px]">
+    <h2><a href={`/hacks/${hack.slug}`} className={`${link} flex min-h-11 items-end`}>{hack.name}</a></h2>
+    <p aria-live="polite" className="mt-1 mb-1.5 lg:min-h-[5.72em]">
+      {tried ? 'It does not stay shut. An old approval stays open until you revoke it.' : 'An old approval is like this door. It stays open, even after the contract behind it is hacked.'}
+    </p>
+    <button type="button" onClick={push} className={`${link} flex min-h-11 cursor-pointer items-start text-left ${ready ? '' : 'invisible'}`}>{tried ? 'Try again' : 'Try to close this door'}</button>
+  </div>
+)
 
 const LOOK = 1000 // milliseconds to see that the door was open
 
@@ -120,7 +212,7 @@ function Grip({ frame, scene, push, tried }: { frame: Frame; scene: DoorScene; p
     <button
       type="button"
       aria-label="A door left ajar. Try to close it"
-      className="absolute cursor-grab touch-pan-y rounded-sm active:cursor-grabbing"
+      className="pointer-events-auto absolute cursor-grab touch-pan-y rounded-sm active:cursor-grabbing"
       style={door}
       onPointerDown={e => {
         e.currentTarget.setPointerCapture(e.pointerId)

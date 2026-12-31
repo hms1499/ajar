@@ -158,39 +158,180 @@
   }
 }
 
-/* The wall of the home page. On wide screens it fills the window and reaches up behind the header, which then needs no line. */
+/* The first screen of the home page is a wall, which reaches up behind the header. It is as high as the window, or higher when its text needs that. */
 /* --door, --floor and --foot say how high the door is and where it stands. They are the numbers of `framing` in door/frame.ts, */
 /* so the picture and the words are in their place before the 3D door comes. Change both together. */
-:root {
-  --wall: 26.25rem; /* grows with the text that stands in it */
-  --door: min(var(--wall) * 0.7, 340px);
+.walk {
+  --text: 48rem;
+  --wall: max(100lvh, var(--text)); /* lvh does not change when a phone hides its address bar */
+  --door: min(var(--wall) * 0.36, 340px);
   --floor: 64px;
   --foot: 70%;
+  position: relative;
+  margin-top: -65px;
 }
-@media (width < 14rem) {
-  :root {
-    --wall: 36rem; /* a small phone with a very large font: the words need more lines */
+/* On phones the text stands above the door, so more of it needs a higher wall. */
+@media (width < 23rem) {
+  .walk {
+    --text: 56rem;
+  }
+}
+@media (width < 64rem) {
+  .walk:has(#wallet-error) {
+    --wall: calc(max(100lvh, var(--text)) + 8rem);
   }
 }
 @media (width >= 64rem) {
-  :root {
-    --wall: clamp(680px, 100svh, 940px);
+  .walk {
+    --text: 42.5rem;
     --door: min(var(--wall) * 0.61, 560px);
     --floor: min(var(--wall) * 0.215, 196px);
     --foot: calc(50% + (min(100%, 1328px) - 48px) * 0.23);
+    margin-top: -73px;
   }
-  /* The header stays in view. Over the wall it is clear until the page moves. A browser that cannot do this has the plain header. */
-  /* This follows the hand and not a clock, so it stays on with "reduce motion". */
-  @supports (animation-timeline: scroll()) {
-    header:has(+ [data-wall]) {
-      animation: over-wall linear both !important;
-      animation-timeline: scroll() !important;
-      animation-range: 0 80px !important;
+}
+/* The wall comes first and the first section under it. */
+.walk-stage {
+  position: relative;
+  padding-top: var(--wall);
+  overflow: clip;
+}
+.walk-wall {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--wall);
+}
+.walk-inside {
+  padding-block: 4rem 2.5rem;
+}
+.walk-cue,
+.walk-line,
+.walk-end {
+  display: none;
+}
+/* Who scrolls goes through the door: the stage stays in view for the length of the way, and the first words stand behind the wall. */
+/* The question is WALK in door/frame.ts. Without scripts, and on paper, nobody walks. */
+@media screen and (prefers-reduced-motion: no-preference) and (height >= 34rem) and (scripting: enabled) {
+  .walk {
+    --way: 200lvh; /* through the door. door.tsx knows it too */
+    --stay: 120lvh; /* inside, until the first section is there */
+    height: calc(var(--wall) + var(--way) + var(--stay));
+  }
+  /* The first words inside. Who did not walk in does not see them, because they would not be true. */
+  .walk-line {
+    display: block;
+    max-width: none;
+    padding-inline: 1.25rem;
+    text-align: center;
+    > span {
+      display: block;
+    }
+  }
+  .walk-inside > * {
+    grid-area: 1 / 1;
+  }
+  .walk-stage {
+    position: sticky;
+    top: min(0px, 100lvh - var(--wall)); /* its foot is what stays in view */
+    height: var(--wall);
+    padding-top: 0;
+  }
+  .walk-inside {
+    position: absolute;
+    inset: auto 0 0;
+    display: grid;
+    align-items: center;
+    height: 100lvh;
+    padding-block: 0;
+  }
+  .walk-inside li > :last-child {
+    clip-path: inset(0 calc((1 - var(--there, 1)) * 100%) 0 0); /* the bars grow while the visitor comes closer */
+  }
+  .walk-end {
+    display: block;
+    position: absolute;
+    top: calc(var(--wall) - 100lvh + var(--way) * 0.97 + 6rem); /* 6rem: scroll-padding-top */
+  }
+  .walk #wallet {
+    scroll-margin-top: 100lvh; /* a link to it leads to the top, where it can be seen */
+  }
+  .walk + * {
+    margin-top: -14lvh; /* the first section stands in the middle of the window, so there is room under it */
+  }
+  @media (width >= 64rem) and (height >= 48rem) {
+    .walk-cue {
+      display: inline-flex;
+    }
+  }
+}
+/* The header stays in view. Over the wall it is clear, until the door reaches it. A browser that cannot do this has the plain header. */
+/* This follows the hand and not a clock, so it stays on with "reduce motion". */
+@supports (animation-timeline: scroll()) {
+  header:has(+ main > .walk) {
+    animation: over-wall linear both !important;
+    animation-timeline: scroll() !important;
+    animation-range: 0 80px !important;
+  }
+  /* A wall that is no higher than the window stands still while the door opens, so nothing comes under the header before that. */
+  @media (prefers-reduced-motion: no-preference) and (height >= 48rem), (prefers-reduced-motion: no-preference) and (width >= 64rem) and (height >= 42.5rem) {
+    header:has(+ main > .walk) {
+      animation-range: 50lvh 70lvh !important;
     }
   }
 }
 @keyframes over-wall {
   from { background-color: transparent; border-color: transparent; }
+}
+/* Each part of the home page rises into its place while it comes into view. This follows the hand too. A browser that cannot do it shows them at once. */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .arrive > section > *,
+    .arrive > section > .grid > *,
+    .arrive > section > div > .grid > *,
+    .arrive > section > div > ul > li,
+    .arrive > section tbody > tr,
+    .arrive > section details {
+      animation: arrive cubic-bezier(0.23, 1, 0.32, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0px entry calc(260px + var(--late, 0px));
+    }
+    /* What stands side by side comes from left to right, and a list from the top. */
+    .arrive :is(.grid, ul) > :nth-child(2) { --late: 70px; }
+    .arrive :is(.grid, ul) > :nth-child(3) { --late: 140px; }
+    .arrive :is(.grid, ul) > :nth-child(4) { --late: 210px; }
+    .arrive .grid > :nth-child(5) { --late: 280px; }
+  }
+}
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(56px); }
+}
+/* A picture plays once, when somebody can see it (`in-view.tsx`). Until then it waits at its first moment, and without a script it is at its last. */
+/* Only what is drawn plays. Words never wait. --turn: when it is the turn of a card, --wait: of a part in it. */
+.group\/view:is([data-wait], [data-seen]) {
+  .play-draw,
+  .play-turn,
+  .play-flow,
+  .play-come {
+    animation-delay: calc(var(--turn, 0ms) + var(--wait, 0ms));
+    animation-fill-mode: backwards;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .play-draw { animation-name: draw; animation-duration: 480ms; }
+  .play-turn { animation-name: turn; animation-duration: 240ms; }
+  .play-flow { animation-name: flow; animation-duration: 1.2s; animation-iteration-count: 3; animation-timing-function: linear; }
+  .play-come { animation-name: come; animation-duration: 400ms; animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
+}
+.group\/view[data-wait] :is(.play-draw, .play-turn, .play-flow, .play-come) {
+  animation-play-state: paused;
+}
+@keyframes draw {
+  from { scale: var(--from, 0 1); }
+}
+@keyframes turn {
+  from { background-color: var(--was, transparent); border-color: var(--was-line, var(--ink)); color: var(--ink); }
+}
+@keyframes come {
+  from { opacity: 0; translate: 0 var(--by, 8px); scale: 0.96; }
 }
 /* A filled button stands up from the page: light on its upper edge, shade on its lower one. */
 @utility raised {
@@ -217,6 +358,13 @@
   aspect-ratio: 3200 / 940;
   transform: translateX(-59.2%);
   background: url('/door/day.webp') 0 0 / 100% 100%;
+}
+/* The wall above the picture, on a window that is higher. */
+.wall-back {
+  background: #e0e4e3;
+}
+[data-theme='dark'] .wall-back {
+  background: #0b1413;
 }
 [data-theme='dark'] .wall-picture {
   background-image: url('/door/night.webp');

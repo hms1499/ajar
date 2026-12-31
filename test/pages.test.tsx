@@ -23,9 +23,10 @@ afterEach(() => vi.unstubAllEnvs())
 const example = exampleResult(loadDataset())
 
 test('what the front door says is there before the 3D door, and without it', () => {
-  const html = renderToStaticMarkup(<Door hack={{ slug: 'pooltogether', name: 'PoolTogether Pod Hack' }} />)
+  const html = renderToStaticMarkup(<Door hack={{ slug: 'pooltogether', name: 'PoolTogether Pod Hack' }} hero="The check" line={['You just walked in.', 'So did the thief.']}>What happened</Door>)
   expect(html).toContain('href="/hacks/pooltogether"')
   expect(html).toContain('An old approval is like this door.')
+  expect(html.indexOf('The check')).toBeLessThan(html.indexOf('What happened')) // also the order for a screen reader
   expect(html).toMatch(/<button[^>]*class="[^"]*\binvisible\b[^"]*"[^>]*>Try to close this door/) // there is no door to close yet
 })
 
@@ -96,6 +97,15 @@ test('the home page says what an approval is, and which subnets do the work', as
   for (const by of ['Desearch finds the report Subnet 22', 'Harnyx names the contract Subnet 67', 'blockmachine looks for proof Subnet 19', 'blockmachine reads your approvals Subnet 19', 'Hippius keeps a locked copy']) expect(text).toContain(by)
   expect(text).toContain('The public list of Revoke.cash') // most hacks on it were not found by us
   expect(text).toContain('See if they are working right now')
+})
+
+test('the home page tells its story in order, and ends where it began', async () => {
+  vi.stubEnv('TELEGRAM_BOT_NAME', 'some_bot')
+  const text = words(await home())
+  const story = ['Find out if', 'You just walked in. So did the thief.', 'Two weeks later', 'Why the door was open', 'It keeps happening', 'A hack we found ourselves', 'Ajar shows you which doors are open', 'Hear about the next hack', 'How Ajar works', 'Ajar and Revoke.cash', 'Questions', 'Is one of your doors still open?']
+  const places = story.map(part => text.indexOf(part))
+  expect(places).not.toContain(-1)
+  expect(places).toEqual(places.toSorted((a, b) => a - b))
 })
 
 test('the home page shows the real parts, and a press on the picture of a result leads to the example', async () => {

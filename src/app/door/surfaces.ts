@@ -61,8 +61,8 @@ export const paint = lit(new MeshStandardMaterial({ roughness: 0.42, dithering: 
 })
 export const metal = new MeshStandardMaterial({ color: '#cfae74', metalness: 1, roughness: 0.27 })
 
-// The room behind the door. By day it only gets what falls in from our side, so it is dark.
-export const beyond = lit(new MeshStandardMaterial({ color: '#7c8280', roughness: 1, side: BackSide }), 'beyond', {
+// The room behind the door. By day it only gets what falls in from our side, so it is dark. It fades when a visitor goes in.
+export const beyond = lit(new MeshStandardMaterial({ color: '#7c8280', roughness: 1, side: BackSide, transparent: true }), 'beyond', {
   after: `
     vec3 lampAt = vWorld - vec3(1.35, 1.75, -3.3);
     totalEmissiveRadiance += uGlow * uDoor.y * (.3 + 1.05 * exp(-dot(lampAt, lampAt) * .42)) * (normal.y > .5 ? .55 : 1.);`,
@@ -79,6 +79,7 @@ export const haze = new ShaderMaterial({
   vertexShader: 'varying vec3 vWorld; void main() { vec4 w = modelMatrix * vec4(position, 1.); vWorld = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
   fragmentShader: `
     #include <common>
+    uniform float uAir;
     varying vec3 vWorld; ${GLSL}
     void main() {
       vec3 dir = normalize(vWorld - cameraPosition), p0 = vWorld;
@@ -98,7 +99,7 @@ export const haze = new ShaderMaterial({
       float x0 = min(cam.x + (uEdge.x - cam.x) * cam.z / (cam.z - uEdge.y), W);
       float d = length(max(abs(q.xy - vec2(.5 * (x0 + W), .5 * H)) - vec2(.5 * (W - x0), .5 * H), 0.));
       float glare = (.26 * exp(-d * 12.) + .05 * exp(-d * 2.4)) * smoothstep(0., .1, W - x0) * (1. - smoothstep(2.5, 6., abs(p0.x - .45)));
-      vec3 g = 1. - exp(-pow(uGlow, vec3(.4545)) * uDoor.y * (acc + glare));
+      vec3 g = uAir * (1. - exp(-pow(uGlow, vec3(.4545)) * uDoor.y * (acc + glare)));
       gl_FragColor = vec4(g, max(g.r, max(g.g, g.b)));
       gl_FragColor.rgb += (hash(gl_FragCoord.xy) - .5) / 255. * step(.001, gl_FragColor.a);
     }`,

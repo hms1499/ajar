@@ -1,6 +1,7 @@
 // What stands on the home page under the first screen. Every part is one picture and as few words as it needs.
 // Every number here is counted, and says when.
-import type { ReactNode } from 'react'
+// The parts tell one story, in the order of page.tsx: a thief came through an open door, why it was open, that it keeps happening, who watches, and your own door.
+import type { CSSProperties, ReactNode } from 'react'
 import { alert } from '../alerts/messages.ts'
 import { CHAIN_IDS } from '../chains.ts'
 import { REVOKE_NOTE } from '../view.ts'
@@ -47,9 +48,9 @@ export const TwoDays = () => (
 
 // Two parties and the approval between them. The words of the card say what the picture shows.
 const LINKS = {
-  open: { line: 'border-ink', end: 'border-ink text-ink' },
-  hacked: { line: 'border-hot', end: 'border-hot bg-hot text-on-hot' },
-  gone: { line: 'border-dashed border-edge', end: 'border-dashed border-edge text-quiet' },
+  open: { line: 'play-draw origin-left border-ink', end: 'border-ink text-ink' },
+  hacked: { line: 'play-turn border-hot [--was-line:var(--ink)]', end: 'play-turn border-hot bg-hot text-on-hot [--was-line:var(--ink)] [--was:transparent]' },
+  gone: { line: 'play-turn border-dashed border-edge', end: 'play-turn border-dashed border-edge text-quiet' },
 }
 function Link({ state }: { state: keyof typeof LINKS }) {
   const { line, end } = LINKS[state]
@@ -59,53 +60,54 @@ function Link({ state }: { state: keyof typeof LINKS }) {
       <div className="flex w-16 flex-col items-center gap-2"><span className="relative grid size-14 place-items-center rounded-full border border-ink bg-ground"><Person />{state !== 'hacked' && <span className="absolute -right-1 -bottom-1">{token}</span>}</span>You</div>
       <div className="relative flex h-14 flex-1 items-center">
         <div className={`w-full border-t ${line}`} />
-        {state === 'hacked' && [0, 1, 2].map(i => <span key={i} className="absolute top-1/2 -translate-1/2 group-data-seen/view:animate-flow" style={{ left: `${20 + i * 30}%`, animationDelay: `${i * 400}ms` }}>{token}</span>)}
-        {state === 'gone' && <span className="absolute inset-x-1/3 h-2 bg-surface" />}
+        {state === 'hacked' && [0, 1, 2].map(i => <span key={i} className="play-flow absolute top-1/2 -translate-1/2" style={{ left: `${20 + i * 30}%`, '--wait': `${200 + i * 400}ms` } as CSSProperties}>{token}</span>)}
+        {state === 'gone' && <span className="play-draw absolute inset-x-1/3 h-2 bg-surface" />}
       </div>
       <div className="flex w-16 flex-col items-center gap-2"><span className={`grid size-14 place-items-center rounded-full border ${end}`}><Contract /></span>{state === 'hacked' ? 'Hacked contract' : 'Contract'}</div>
     </div>
   )
 }
 
+// turn: side by side, one card plays after the other. On phones each plays when it comes.
 const RISK = [
-  { state: 'open', title: 'You approve an app', text: 'Its contract may now move your USDC. This never expires.' },
-  { state: 'hacked', title: 'Years later it is hacked', text: 'The approval still works, now for the thief.' },
-  { state: 'gone', title: 'You revoke', text: 'This contract can no longer take your USDC.' },
+  { state: 'open', turn: '', title: 'You approve an app', text: 'Its contract may now move your USDC. This never expires.' },
+  { state: 'hacked', turn: 'md:[--turn:500ms]', title: 'Years later it is hacked', text: 'The approval still works, now for the thief.' },
+  { state: 'gone', turn: 'md:[--turn:1000ms]', title: 'You revoke', text: 'This contract can no longer take your USDC.' },
 ] as const
 
 export const Risk = () => (
-  <Part title="Why an old approval is a risk">
-    <InView>
-      <ol className="grid gap-4 md:grid-cols-3">
-        {RISK.map(({ state, title, text }) => (
-          <li key={state} className="flex *:flex-1">
-            <Panel tone={state === 'hacked' ? 'now' : 'plain'} className="flex flex-col gap-6">
+  <Part title="Why the door was open" text="You open it yourself when you approve an app, and it does not close by itself.">
+    <ol className="grid gap-4 md:grid-cols-3">
+      {RISK.map(({ state, turn, title, text }) => (
+        <li key={state} className="flex">
+          <InView className={`flex flex-1 *:flex-1 ${turn}`}>
+            <Panel tone={state === 'hacked' ? 'now' : 'plain'} className={`flex flex-col gap-6 ${state === 'hacked' ? 'play-turn [--was-line:var(--line)] [--was:var(--surface)]' : ''}`}>
               <Link state={state} />
               <div className="flex flex-col gap-1">
                 <h3 className="text-amount">{title}</h3>
                 <p className="text-soft">{text}</p>
               </div>
             </Panel>
-          </li>
-        ))}
-      </ol>
-    </InView>
+          </InView>
+        </li>
+      ))}
+    </ol>
   </Part>
 )
 
 // The hacks are real, the wallet is made up. What is `inert` is a picture, made of the parts of the real page, so it always looks like it.
 // The link lies over all of it, so a press on any part of the picture leads to the example.
 export const Tells = ({ example }: { example: Found[] }) => (
-  <Part title="What Ajar tells you" text="Which hacked contract can take what from you. You close it on Revoke.cash.">
-    <div className="relative flex flex-col gap-4">
+  <Part title="Ajar shows you which doors are open" text="Which hacked contract can take what from you. You close it on Revoke.cash.">
+    <InView className="relative flex flex-col gap-4">
       <div inert className="grid gap-6 md:grid-cols-2 lg:gap-x-12">
-        {example.map(e => <div key={e.slug} className="flex min-w-0 flex-col gap-2"><HackHead hack={e} as="p" /><ul className="@container"><Exposure exposure={e} action={<span className={e.empty ? button.dense : button.danger}>Revoke<External /></span>} /></ul></div>)}
+        {example.map(e => <div key={e.slug} className="flex min-w-0 flex-col gap-2"><HackHead hack={e} as="p" /><ul className="@container"><Exposure exposure={e} action={<span className={`play-come [--wait:600ms] ${e.empty ? button.dense : button.danger}`}>Revoke<External /></span>} /></ul></div>)}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-12">
         <p className={label}>The hacks are real. The wallet is made up.</p>
         <a href="/check#example" className={`${linkAlone} after:absolute after:inset-0`}>See an example result<Arrow /></a>
       </div>
-    </div>
+    </InView>
   </Part>
 )
 
@@ -117,11 +119,11 @@ export const Alerts = ({ example, bot }: { example: Found[]; bot: string }) => (
       <p>We look at your wallet every hour. Our bot writes only when a hacked contract can take something from it. Free.</p>
       <a href="/alerts" className={button.onOurs}>Get alerts on Telegram <Arrow /></a>
     </div>
-    <div inert className="min-w-0 text-ink">
-      <Panel className="bg-ground" head={<p className="flex flex-wrap items-baseline gap-x-3"><span className="text-heading">Telegram</span><span className="text-sm text-quiet">@{bot}</span></p>}>
+    <InView className="min-w-0 text-ink"><div inert>
+      <Panel className="play-come bg-ground [--by:2rem] [--wait:200ms]" head={<p className="flex flex-wrap items-baseline gap-x-3"><span className="text-heading">Telegram</span><span className="text-sm text-quiet">@{bot}</span></p>}>
         <p className={`${inset} max-h-52 max-w-none overflow-hidden mask-b-from-60% pt-4 text-sm wrap-anywhere whitespace-pre-line`}>{alert(MADE_UP, example.slice(0, 1)).text}</p>
       </Panel>
-    </div>
+    </div></InView>
   </Panel>
 )
 
@@ -130,14 +132,17 @@ const VELO = [['26 Dec 2026', '730 wallets lose tokens in 10 seconds'], ['29 Dec
 
 export const Velo = () => (
   <Part title="A hack we found ourselves">
-    <ol className="grid md:grid-cols-4">
-      {VELO.map(([when, what], i) => (
-        <li key={when} className="relative flex flex-col gap-1 border-edge pb-6 pl-6 last:border-transparent last:pb-0 max-md:border-l md:border-t md:pt-6 md:pr-6 md:pb-0 md:pl-0">
-          <span aria-hidden="true" className={`absolute top-1 -left-2 size-4 rounded-full border-4 border-ground md:-top-2 md:left-0 ${i === 2 ? 'bg-brand' : 'bg-ink'}`} />
-          <span className={label}>{when}</span>{what}
-        </li>
-      ))}
-    </ol>
+    <InView>
+      <ol className="grid md:grid-cols-4">
+        {VELO.map(([when, what], i) => (
+          <li key={when} className="relative flex flex-col gap-1 pb-6 pl-6 last:pb-0 md:pt-6 md:pr-6 md:pb-0 md:pl-0" style={{ '--wait': `${i * 300}ms` } as CSSProperties}>
+            {i < VELO.length - 1 && <span aria-hidden="true" className="play-draw absolute top-0 left-0 origin-top-left bg-edge max-md:h-full max-md:w-px max-md:[--from:1_0] md:h-px md:w-full" />}
+            <span aria-hidden="true" className={`play-turn absolute top-1 -left-2 size-4 rounded-full border-4 border-ground [--was-line:var(--ground)] [--was:var(--edge)] md:-top-2 md:left-0 ${i === 2 ? 'bg-brand' : 'bg-ink'}`} />
+            <span className={label}>{when}</span>{what}
+          </li>
+        ))}
+      </ol>
+    </InView>
     <p className="max-w-none text-sm text-quiet">One case, not a statistic. Most hacks here come from the public list of Revoke.cash, which did not have this one a day later. <a className={link} href="/hacks/velo-farm-bridge">See the Velo hack</a></p>
   </Part>
 )

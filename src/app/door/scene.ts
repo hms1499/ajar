@@ -1,14 +1,15 @@
 // One door with real light and shadow. It is the front door of the home page, and the door that shuts after a revoke.
 import { type BufferGeometry, Color, CustomToneMapping, DirectionalLight, Group, type Material, Mesh, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Scene, Vector3, WebGLRenderer } from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { DEPTH, type Frame, framing, type Place, W, WIDE } from './frame.ts'
+import { DEPTH, FOV, type Frame, framing, look, part, type Place, W, WIDE } from './frame.ts'
 import { uniforms } from './light.ts'
 import { createMotion, REST } from './motion.ts'
 import * as shapes from './shapes.ts'
 import * as surface from './surfaces.ts'
 
-const FOV = 26
 const SUN = new Vector3(-0.7, 0.34, 0.63) // towards the light
+const WIDE_OPEN = 1.85 // for a visitor who goes through
+const PACE = 1.4 // the most of the way a visitor goes in a second, so a link in or out is still a walk
 const OPEN = 0.5 // how far the door stands open before it shuts
 const WARM = new Color('#ffdfb0'), HOT = new Color('#ff3a1c') // hot only when something could be taken
 const NIGHT = new Color('#a9c4c6'), DAY = new Color('#fff3e2')
@@ -16,10 +17,13 @@ const NIGHT = new Color('#a9c4c6'), DAY = new Color('#fff3e2')
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 const clamp = (x: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, x))
 
+// onWalk: a visitor is this part of the way through the door, and the pointer is there. It comes with each picture.
+// seen: how much of the wall fits into the window, in pixels.
+export type Hooks = { onWalk?: (walk: number, pointer: { x: number; y: number }) => void; seen?: () => number }
 export type DoorScene = Awaited<ReturnType<typeof createScene>>
 
 // Throws when the browser has no WebGL.
-export async function createScene(box: HTMLElement, place: Place, { onFrame, onLost }: { onFrame: (frame: Frame) => void; onLost: () => void }) {
+export async function createScene(box: HTMLElement, place: Place, { onFrame, onLost, onWalk, seen: inView }: Hooks & { onFrame: (frame: Frame) => void; onLost: () => void }) {
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
   const dark = () => document.documentElement.dataset.theme === 'dark'
   const motion = createMotion(still)
@@ -72,17 +76,24 @@ export async function createScene(box: HTMLElement, place: Place, { onFrame, onL
   let size = { w: 1, h: 1 }
   let quality = 1
   let held = false
+  const way = { at: 0, goal: 0 } // how far the visitor has gone in
   const pointer = { x: 0, y: 0, goalX: 0, goalY: 0 }
 
   function draw() {
     const { w, h } = size
     const { x, y, scale } = frame
     // The camera always looks straight at the wall, so upright lines stay upright. Shifting the picture does the framing.
-    camera.position.set(W / 2 - 0.5 + pointer.x * 0.32, 1.32 + pointer.y * 0.08, h / 2 / Math.tan((FOV * Math.PI) / 360) / scale)
+    const now = look(way.at, frame, w, h, pointer)
+    camera.position.set(now.camera.x, now.camera.y, now.camera.z)
     camera.aspect = w / h
     camera.near = camera.position.z * 0.2
     camera.far = camera.position.z * 3 + 10
-    camera.setViewOffset(w, h, w / 2 + (W / 2 - camera.position.x) * scale - x, h / 2 + camera.position.y * scale - y, w, h)
+    camera.setViewOffset(w, h, w / 2 + (W / 2 - camera.position.x) * now.scale - now.x, h / 2 + camera.position.y * now.scale - now.y, w, h)
+    haze.position.z = Math.min(0, camera.position.z * 0.8 - 2.6) // the air stays in front of the camera
+    uniforms.uAir.value = 1 - part(now.go, 0.1, 0.42)
+    surface.beyond.opacity = 1 - part(now.go, 0.16, 0.42) // the page behind the canvas shows through the door
+    onWalk?.(way.at, pointer)
+    if (now.go === 1) return // the wall is behind the visitor
 
     // Shadows are drawn for what is in the picture, plus a margin for the boards in front of the wall.
     const half = Math.max(w, h) / scale / 2 + 3
@@ -102,6 +113,14 @@ export async function createScene(box: HTMLElement, place: Place, { onFrame, onL
     renderer.render(scene, camera)
   }
 
+  // The door opens wide while the visitor comes closer, and the light goes on behind it.
+  const ajar = () => REST + (WIDE_OPEN - REST) * part(way.at, 0, 0.42)
+  const glow = () => (dark() ? 1 : part(way.at, 0, 0.3)) // by day the room behind the front door is dark at first
+  function onTheWay() {
+    if (!held) motion.swing(ajar(), 46, 11)
+    to('light', glow(), 0)
+  }
+
   // The picture follows the pointer a little. Says if it is still on its way.
   function follow(dt: number) {
     let busy = false
@@ -112,6 +131,12 @@ export async function createScene(box: HTMLElement, place: Place, { onFrame, onL
     }
     pointer.x = ease(pointer.x, still() ? 0 : pointer.goalX)
     pointer.y = ease(pointer.y, still() ? 0 : pointer.goalY)
+    if (way.at !== way.goal) {
+      const left = way.goal - way.at
+      way.at = Math.abs(left) < 0.0005 ? way.goal : way.at + clamp(left * (1 - Math.exp(-dt * 7)), -dt * PACE, dt * PACE)
+      onTheWay()
+      busy = true
+    }
     return busy
   }
 
@@ -145,7 +170,7 @@ export async function createScene(box: HTMLElement, place: Place, { onFrame, onL
   }
   function fit() {
     size = { w: box.clientWidth || 1, h: box.clientHeight || 1 }
-    frame = framing(size.w, size.h, place, matchMedia(WIDE).matches)
+    frame = framing(size.w, size.h, place, matchMedia(WIDE).matches, inView?.())
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(5.2e6 / (size.w * size.h))) * quality)
     renderer.setSize(size.w, size.h, false)
     onFrame(frame)
@@ -156,17 +181,30 @@ export async function createScene(box: HTMLElement, place: Place, { onFrame, onL
   const reopen = (ms: number) =>
     setTimeout(() => {
       if (held) return
-      motion.swing(REST, 7, 2.4)
+      motion.swing(ajar(), 7, 2.4)
       wake()
     }, ms)
+  // The visitor scrolls. atOnce: without the way there, when the page starts further down, or has gone on before the walk was over.
+  // Who comes back from further down, with the last button of the page, walks out through the door.
+  function walk(goal: number, atOnce = goal > 2 || (!seen && goal >= 1)) {
+    way.goal = Math.min(goal, 2)
+    if (!seen && goal < 1) way.at = Math.min(way.at, 1)
+    if (atOnce && way.at !== way.goal) {
+      way.at = way.goal
+      motion.jump(ajar())
+      onTheWay()
+      draw()
+    }
+    wake()
+  }
   const resized = new ResizeObserver(fit)
   const visible = new IntersectionObserver(([entry]) => {
     seen = entry.isIntersecting
-    if (seen) wake()
+    walk(way.goal)
   })
   const themed = new MutationObserver(() => {
     to('day', dark() ? 0 : 1, 900)
-    if (home) to('light', dark() ? 1 : 0, 900) // by day the room behind the front door is dark
+    if (home) to('light', glow(), 900)
     wake()
   })
   const moved = (e: PointerEvent) => {
@@ -188,7 +226,7 @@ export async function createScene(box: HTMLElement, place: Place, { onFrame, onL
   }
 
   s.day = dark() ? 0 : 1
-  s.light = home && dark() ? 1 : 0
+  s.light = home ? glow() : 0
   fit()
   // Building the shaders takes a second or more. In the background it does not freeze the page.
   await renderer.compileAsync(scene, camera)
@@ -202,6 +240,7 @@ export async function createScene(box: HTMLElement, place: Place, { onFrame, onL
   return {
     dispose,
     angle: () => s.angle,
+    walk,
     // A hand on the front door. It never stays shut.
     hold(angle: number) {
       held = true

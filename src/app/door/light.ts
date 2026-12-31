@@ -7,6 +7,7 @@ export const uniforms = {
   uDoor: { value: new Vector2() }, // the angle of the door, and the light behind it
   uEdge: { value: new Vector2() }, // its free edge, x and z from the hinge
   uGlow: { value: new Color() }, // the colour of the light behind it
+  uAir: { value: 1 }, // how much of it hangs in the air. It goes when a visitor walks into it
   uRoom: { value: new Color() }, // light from all around, on our side
 }
 

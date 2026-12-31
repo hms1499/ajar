@@ -28,11 +28,13 @@ The door is our signature. It is in two places, and nowhere else.
 
 | Moment | What happens |
 |---|---|
-| Home | The door of a real hack stands ajar. It can be pushed shut, and opens again: an old approval does not close by itself |
+| Home | The door of a real hack stands ajar. It can be pushed shut, and opens again: an old approval does not close by itself. Who scrolls opens it and goes through it, the way the thief went, to what that led to |
 | A revoke is confirmed | A wall comes in behind the headline. The door stands open for a second, red if something could be taken and warm if not. Then it shuts, and its light goes out |
 
 - **One loud moment.** It is good news, and rare. A result with open approvals is plain, because bad news needs facts and a button. We looked at how other products carry one idea before we decided this.
 - **It shuts only when it is true.** Nothing of that hack may be left open, and every chain must have answered. If only a part is gone, the headline says so and no door shuts.
+- **The page is what is inside.** Behind the front door there is no drawn room. Its light fades, and the first words stand there and grow to their real size. Who did not walk in does not see them, because they would not be true.
+- **Nobody has to walk.** The check is on the first screen and works at once. With "reduce motion", without scripts, on paper and in a window lower than 34rem, the first section stands under the wall. The question is `WALK` in `door/frame.ts`, and `globals.css` asks the same.
 - **Never scenery.** No houses, no doors as icons for other things, no controls that look like parts of a door.
 - **Day and night** follow the theme. By day the room behind the front door is dark. By night its light falls into ours.
 - **It never carries the message alone.** Everything it shows is also in words, and the words never wait. On the home page a picture of the door and its words are there from the start, and stay when there is no WebGL. After a revoke there is only the headline then.
@@ -144,7 +146,7 @@ These are all the steps there are. The number is the one in the class name: `gap
 - 72px high from 1024px up, 64px below. The mark is on the left, the menu in the middle, the theme and GitHub on the right. GitHub is a quiet link: it leads away, so it must not be the loudest thing there.
 - It stays in view while the page moves, except on a window lower than 30rem, where it would cover too much.
 - The page a visitor is on is `ink` with a line under it. The line grows from the left under the mouse.
-- On the home page it is clear, because the wall reaches up behind it, and fills within the first 80px.
+- On the home page it is clear, because the wall reaches up behind it. It fills when the door reaches it, or within the first 80px when nobody walks or the wall is higher than the window.
 - The menu is Check a wallet, Hacks, Alerts, Status. On phones the mark leads to the check and Status is in the footer, so two are left and there is no menu to open.
 
 ## Layout
@@ -152,9 +154,11 @@ These are all the steps there are. The number is the one in the class name: `gap
 - Content is at most 1280px wide, with 20px at the sides on phones and 24px above that.
 - Lines, not shadows, separate things. Only a filled button has a shadow.
 - Below 1024px, tables become stacked rows with every value still visible. Nothing scrolls sideways.
+- On `/` the wall is as high as the window, or higher when its text needs that. What is inside stands in the middle of the window.
 - On `/` and after a revoke, the text stands on the wall. From 1024px it takes the left side, at most 620px wide. Below that the order is headline, door, details.
 - A result: the field and the verdict, then the hacks on the left and the six chain cards on the right, then alerts and the matrix. On phones it is one column: verdict, hacks, chain cards, alerts, matrix. When nothing was found, alerts are the next step and come before the chain cards.
-- The home page answers in this order: am I exposed, does anybody close them (two days), why, what will Ajar tell me, how do I hear about the next one, does it find anything itself, what happened lately, why not only Revoke.cash, how does it work, and what else people ask. It ends where it began, with the check. The first idea for an order was learned from [revoke.cash](https://revoke.cash), and showing instead of telling from [altana.network](https://www.altana.network), both on 31 December 2026. Not taken: quotes and numbers of users, because we have none to show.
+- **The home page tells one story, and the visitor is in it.** They open a door that was left ajar and walk in, and read "You just walked in. So did the thief." Then: what the thief took and that nearly nobody closed the door (two days), why it was open, that it keeps happening, the one we found ourselves, which of your doors are open, how you hear about the next hack. What is there to be read comes after it and does not play: how Ajar works, Ajar and Revoke.cash, questions. The last button leads back out through the door, to the check. An earlier order was learned from [revoke.cash](https://revoke.cash), and showing instead of telling from [altana.network](https://www.altana.network), both on 31 December 2026. Not taken: quotes and numbers of users, because we have none to show.
+- **The door does not shut at the end of the page.** It shuts only when an approval is really gone.
 - **One picture for each part of the home page**, with a heading (`text-title`) and at most two short lines. What needs more words goes to Questions, or to a page of its own.
 - **The strongest measured fact comes first and is the largest.** Each has its day and what was counted. A figure that only describes our list (how many hacks, when updated) belongs to the list.
 - **Two loud moments on the home page:** the door, and the panel about alerts in the colour of the door. The rest is quiet, so these two are seen.
@@ -217,8 +221,9 @@ From `styles.ts`: `button`, `iconButton`, `link`, `linkAlone`, `field`, `fieldBo
 | Share image | `opengraph-image.jpg` | One for every page: the headline and the door at night |
 | Menu | `nav.tsx` | With Alerts only when a bot is set |
 | Two days | `landing.tsx` | The day of the PoolTogether theft and two weeks later, as two bars of nearly one length. Under them how many NFT approvals are open on Ethereum. Counted by us; `running.md` says how. Every figure has its day |
-| Why an old approval is a risk | `landing.tsx` | Approved, hacked, revoked: the same two circles three times |
-| What Ajar tells you | `landing.tsx` | The two hacks of the example side by side, equally large, under one link to the example |
+| Why the door was open | `landing.tsx` | Approved, hacked, revoked: the same two circles three times. The cards play one after the other |
+| It keeps happening | `page.tsx`, `hack-list.tsx` | The four latest hacks, and the way to all |
+| Ajar shows you which doors are open | `landing.tsx` | The two hacks of the example side by side, equally large, under one link to the example |
 | Hear about the next hack | `landing.tsx` | A panel in the colour of the door: the button, and a message of the bot. Only when a bot is set |
 | A hack we found ourselves | `landing.tsx` | The days of the Velo hack on a line, up to how many wallets were still open when we told about it. That is why three days later still helps. Says that it is one case |
 | How Ajar works | `landing.tsx` | What goes into the list, the list, and who gets it, each with the subnet that does it. The names come from `status/service.tsx` |
@@ -259,16 +264,18 @@ These are all the times and curves there are. `test/motion.test.ts` refuses any 
 | Choice | The light part slides, fast | Shows what changed, and from what |
 | More text | Opens in base, closes in fast. The arrow turns over | Shows where the text came from |
 | Door | Swings on its hinge, passes its goal a little, and bumps on the frame | It has weight |
+| Going through the door | Follows the scroll, over two heights of the window. First the door opens and its light goes on, then the camera goes in. The words inside come in two beats and make room for the first section, over 1.2 more. Scrolling up leads back out. A link in or out is a walk too, of about a second | The one long movement we have. It has no clock, so nobody waits for it |
+| A part of the home page | Rises 56px and fades in over the first 260px of its way into the window. What stands side by side comes 70px later, one after the other (`arrive` in `globals.css`) | Leads the eye down the page, one thing at a time |
 | Closing door | The wall opens in 500 ms, the door is seen open for 1 s, then it shuts | The one reward we give |
 | Reading | A wave over the matrix and a sliding bar in each chain card, until that chain answers | The bar has no percentage, because we do not know one |
-| A line in a picture | A dot or a token runs along it three times when it comes into view, then it stands still (`in-view.tsx`) | Shows the direction. It ends within 5 s, so nothing keeps moving beside a text |
+| A picture | Plays once when it comes into view, then it stands still (`in-view.tsx`, `play-…` in `globals.css`): a line draws itself in 480 ms, a colour turns in base, a thing comes in 400 ms, a token runs along its line three times. Three cards take turns of 500 ms on wide screens | Tells what the picture means, in the order in which it happens. The story is told after 1.5 s and all is still within 5 s. Words never wait for it |
 | Waiting | `Skeleton` fades in and out, 1.2 s | The page has its size before it has its answers |
 | Answer | Each row settles from left to right, base per mark | Shows which chain just finished |
 | Result | Fades in and rises 8px, base. Each hack comes 45 ms after the one before, at most 8 of them | Draws the eye once, from the top |
 
 The door and the wall that comes with it have their own times. Closing is faster than opening, because the visitor is done with it.
 
-With "reduce motion" on, all of it is off. The door is still there, and changes at once.
+With "reduce motion" on, all of it is off. The door is still there, changes at once, and is not gone through.
 
 ## Words
 

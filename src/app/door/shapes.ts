@@ -46,7 +46,7 @@ export const door = () => ({
 
 // The wall, with one real opening.
 export function wall() {
-  const shape = rect(new Shape(), -40, -1.4, 40, H + 1.5)
+  const shape = rect(new Shape(), -40, -1.4, 40, H + 5)
   shape.holes.push(rect(new Path(), 0, 0, W, H))
   return extrude(shape, DEPTH).translate(0, 0, -DEPTH)
 }
