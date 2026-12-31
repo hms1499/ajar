@@ -12,6 +12,8 @@ vi.mock('../src/live.ts', () => ({ liveDataset: async () => loadDataset(), recor
 const { Nav } = await import('../src/app/nav.tsx')
 const { default: Alerts } = await import('../src/app/alerts/page.tsx')
 const { default: Hack } = await import('../src/app/hacks/[slug]/page.tsx')
+const { default: Home } = await import('../src/app/page.tsx')
+const { default: Failed } = await import('../src/app/error.tsx')
 const { Door } = await import('../src/app/door/door.tsx')
 const { HackList } = await import('../src/app/hack-list.tsx')
 const { default: sitemap } = await import('../src/app/sitemap.ts')
@@ -66,7 +68,7 @@ test('the menu shows where the visitor is, and has alerts only while there is a 
     world.path = path
     return [...renderToStaticMarkup(<Nav alerts />).matchAll(/aria-current="page"[^>]*>([^<]+)</g)].map(m => m[1])
   }
-  expect(['/', '/check', '/hacks', '/hacks/pooltogether', '/alerts', '/status'].map(current)).toEqual([['Check a wallet'], ['Check a wallet'], ['Hacks'], ['Hacks'], ['Alerts'], []])
+  expect(['/', '/check', '/hacks', '/hacks/pooltogether', '/alerts', '/status'].map(current)).toEqual([['Check a wallet'], ['Check a wallet'], ['Hacks'], ['Hacks'], ['Alerts'], ['Status']])
   expect(renderToStaticMarkup(<Nav alerts={false} />)).not.toContain('/alerts')
 })
 
@@ -83,4 +85,37 @@ test('the alerts page names our only bot, and shows a message exactly as the bot
 test('without a bot there is no alerts page', async () => {
   vi.stubEnv('TELEGRAM_BOT_NAME', '')
   await expect(Alerts()).rejects.toThrow('not found')
+})
+
+const home = async () => renderToStaticMarkup(await Home()).replaceAll('<!-- -->', '')
+const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+
+test('the home page says what an approval is, and which subnets do the work', async () => {
+  const text = words(await home())
+  expect(text).toContain('Its contract may now move your USDC. This never expires.')
+  for (const by of ['Desearch finds the report Subnet 22', 'Harnyx names the contract Subnet 67', 'blockmachine looks for proof Subnet 19', 'blockmachine reads your approvals Subnet 19', 'Hippius keeps a locked copy']) expect(text).toContain(by)
+  expect(text).toContain('The public list of Revoke.cash') // most hacks on it were not found by us
+  expect(text).toContain('See if they are working right now')
+})
+
+test('the home page shows the real parts, and nothing in the pictures can be pressed', async () => {
+  vi.stubEnv('TELEGRAM_BOT_NAME', 'some_bot')
+  const html = await home()
+  expect(html.match(/ inert=""/g)).toHaveLength(2)
+  expect(html).toContain(example[0].contract)
+  for (const text of ['The wallet is made up', 'A hacked contract can take tokens from 0x1234…7890.', 'One case, not a statistic', 'Nobody can promise that', 'id="how"', 'id="questions"']) expect(html).toContain(text)
+})
+
+test('without a bot the home page does not offer messages', async () => {
+  vi.stubEnv('TELEGRAM_BOT_NAME', '')
+  expect(await home()).not.toMatch(/Your Telegram|as a message/)
+})
+
+test('a page that is no list or result still leads to the check', async () => {
+  vi.stubEnv('TELEGRAM_BOT_NAME', 'some_bot')
+  for (const html of [renderToStaticMarkup(await Alerts()), renderToStaticMarkup(<Failed retry={() => {}} />)]) expect(html).toMatch(/<a href="\/"[^>]*>Check a wallet/)
+})
+
+test('a page that failed says nothing good or bad about the wallet', () => {
+  expect(renderToStaticMarkup(<Failed retry={() => {}} />)).toContain('it says nothing about your wallet')
 })

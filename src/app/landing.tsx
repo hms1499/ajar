@@ -1,0 +1,225 @@
+// What stands on the home page under the first screen. Every part is one picture and as few words as it needs.
+// Every number here is counted, and says when.
+import type { ReactNode } from 'react'
+import { alert } from '../alerts/messages.ts'
+import { CHAIN_IDS } from '../chains.ts'
+import { REVOKE_NOTE } from '../view.ts'
+import { Exposure, type Found, HackHead } from './exposure.tsx'
+import { Arrow, Contract, Down, Mark, Person } from './icons.tsx'
+import { InView } from './in-view.tsx'
+import { ChainLogo } from './logos.tsx'
+import { SERVICES } from './status/service.tsx'
+import { button, label, link, linkAlone } from './styles.ts'
+import { Panel } from './ui.tsx'
+
+export const MADE_UP = '0x1234567890123456789012345678901234567890'
+
+export const Part = ({ id, title, text, className = '', children }: { id?: string; title: string; text?: string; className?: string; children: ReactNode }) => (
+  <section id={id} className={`flex min-w-0 flex-col gap-6 ${className}`}>
+    <div className="flex flex-col gap-2">
+      <h2 className="text-title">{title}</h2>
+      {text && <p className="text-soft">{text}</p>}
+    </div>
+    {children}
+  </section>
+)
+
+// Two parties and the approval between them. The words of the card say what the picture shows.
+const LINKS = {
+  open: { line: 'border-ink', end: 'border-ink text-ink' },
+  hacked: { line: 'border-hot', end: 'border-hot bg-hot text-on-hot' },
+  gone: { line: 'border-dashed border-edge', end: 'border-dashed border-edge text-quiet' },
+}
+function Link({ state }: { state: keyof typeof LINKS }) {
+  const { line, end } = LINKS[state]
+  const token = <img src="/tokens/USDC.svg" width={20} height={20} alt="" className="rounded-full" />
+  return (
+    <div aria-hidden="true" className="flex min-h-26 items-start text-center text-sm">
+      <div className="flex w-16 flex-col items-center gap-2"><span className="relative grid size-14 place-items-center rounded-full border border-ink bg-ground"><Person />{state !== 'hacked' && <span className="absolute -right-1 -bottom-1">{token}</span>}</span>You</div>
+      <div className="relative flex h-14 flex-1 items-center">
+        <div className={`w-full border-t ${line}`} />
+        {state === 'hacked' && [0, 1, 2].map(i => <span key={i} className="absolute top-1/2 -translate-1/2 group-data-seen/view:animate-flow" style={{ left: `${20 + i * 30}%`, animationDelay: `${i * 400}ms` }}>{token}</span>)}
+        {state === 'gone' && <span className="absolute inset-x-1/3 h-2 bg-surface" />}
+      </div>
+      <div className="flex w-16 flex-col items-center gap-2"><span className={`grid size-14 place-items-center rounded-full border ${end}`}><Contract /></span>{state === 'hacked' ? 'Hacked contract' : 'Contract'}</div>
+    </div>
+  )
+}
+
+const RISK = [
+  { state: 'open', title: 'You approve an app', text: 'Its contract may now move your USDC. This never expires.' },
+  { state: 'hacked', title: 'Years later it is hacked', text: 'The approval still works, now for the thief.' },
+  { state: 'gone', title: 'You revoke', text: 'This contract can no longer take your USDC.' },
+] as const
+
+export const Risk = () => (
+  <Part title="Why an old approval is a risk">
+    <InView>
+      <ol className="grid gap-4 md:grid-cols-3">
+        {RISK.map(({ state, title, text }) => (
+          <li key={state} className="flex *:flex-1">
+            <Panel tone={state === 'hacked' ? 'now' : 'plain'} className="flex flex-col gap-6">
+              <Link state={state} />
+              <div className="flex flex-col gap-1">
+                <h3 className="text-amount">{title}</h3>
+                <p className="text-soft">{text}</p>
+              </div>
+            </Panel>
+          </li>
+        ))}
+      </ol>
+    </InView>
+  </Part>
+)
+
+const Feature = ({ title, text, href, more, children }: { title: string; text: string; href: string; more: string; children: ReactNode }) => (
+  <li className="flex min-w-0 flex-col gap-4">
+    {/* Made of the parts of the real page, so it always looks like it. It is a picture: the words under it say the same. */}
+    <div inert className="flex min-w-0 flex-1 flex-col *:flex-1">{children}</div>
+    <div className="flex flex-col items-start gap-1">
+      <h3 className="text-amount">{title}</h3>
+      <p className="text-soft">{text}</p>
+      <a href={href} className={linkAlone}>{more}<Arrow /></a>
+    </div>
+  </li>
+)
+
+const VELO = [['26 Dec 2026', '730 wallets lose tokens in 10 seconds'], ['29 Dec 2026', 'Our search finds the reports on X'], ['15 minutes later', 'It is on Ajar, proven on the chain']]
+
+// example: the first approval of the example. bot: the name of our bot, when alerts are on. velo: that hack is on our list.
+export const Features = ({ example, bot, velo }: { example?: Found; bot?: string; velo: boolean }) => (
+  <Part title="What Ajar tells you" text={example && 'The hacks in these examples are real. The wallet is made up.'}>
+    <ul className="grid gap-x-12 gap-y-8 lg:grid-cols-[3fr_2fr]">
+      {example && (
+        <Feature title="What can be taken, and by which contract" text="The warning after the Velo hack named neither the contract nor the network." href="/check#example" more="See an example result">
+          <Panel tone="now" head={<HackHead hack={example} as="p" />}>
+            <ul className="*:border-b-0"><Exposure exposure={example} action={<span className={`${button.danger} max-sm:w-full`}>Revoke</span>} /></ul>
+          </Panel>
+        </Feature>
+      )}
+      {example && bot && (
+        <Feature title="The next hack, as a message" text="Free, on Telegram. Only when something can be taken." href="/alerts" more="How alerts work">
+          <Panel head={<p className="flex items-center gap-2"><Mark />@{bot}</p>}>
+            <p className="max-h-32 overflow-hidden mask-b-from-60% px-5 pt-4 text-sm wrap-anywhere whitespace-pre-line sm:px-6">{alert(MADE_UP, [example]).text}</p>
+          </Panel>
+        </Feature>
+      )}
+    </ul>
+    {velo && (
+      <div className="flex flex-col gap-4 border-t border-line pt-6">
+        <h3 className="text-amount">A hack that the public list did not have yet</h3>
+        <ol className="grid sm:grid-cols-3">
+          {VELO.map(([when, what], i) => (
+            <li key={when} className="relative flex flex-col gap-1 border-edge pb-6 pl-6 last:border-transparent max-sm:border-l sm:border-t sm:pt-6 sm:pr-6 sm:pb-0 sm:pl-0">
+              <span aria-hidden="true" className={`absolute top-1 -left-2 size-4 rounded-full border-4 border-ground sm:-top-2 sm:left-0 ${i === 2 ? 'bg-brand' : 'bg-ink'}`} />
+              <span className={label}>{when}</span>{what}
+            </li>
+          ))}
+        </ol>
+        <p className="max-w-none text-sm text-quiet">One case, not a statistic. Most hacks here come from the public list. <a className={link} href="/hacks/velo-farm-bridge">See the Velo hack</a></p>
+      </div>
+    )}
+  </Part>
+)
+
+// A line between two parts of a picture: down on phones, across on wide screens. The dot runs in the direction of the work.
+const Wire = () => (
+  <div aria-hidden="true" className="relative mx-auto h-8 w-px bg-edge lg:mx-0 lg:h-px lg:w-full">
+    <span className="absolute size-2 rounded-full bg-brand opacity-0 max-lg:-left-1 lg:-top-1 max-lg:group-data-seen/view:animate-flow-down lg:group-data-seen/view:animate-flow" />
+  </div>
+)
+
+const subnet = (n: number) => SERVICES.find(s => s.subnet === n)!.name
+const Step = ({ by, children }: { by?: number; children: ReactNode }) => (
+  <li className="relative flex items-baseline justify-between gap-3 border-l border-edge pb-4 pl-5 last:border-transparent last:pb-0">
+    <span aria-hidden="true" className={`absolute top-2 -left-1 size-2 rounded-full ${by ? 'bg-brand' : 'bg-ink'}`} />
+    <span>{by && <><span className="text-brand">{subnet(by)}</span>{' '}</>}{children}</span>
+    {by && <span className={`${label} whitespace-nowrap`}>Subnet {by}</span>}
+  </li>
+)
+
+export const HowItWorks = ({ hacks, contracts, bot }: { hacks: number; contracts: number; bot: boolean }) => (
+  <Part id="how" title="How Ajar works" text="Four Bittensor subnets do the work. A person decides.">
+    <InView className="grid lg:grid-cols-[minmax(0,5fr)_1fr_minmax(0,3fr)_1fr_minmax(0,5fr)] lg:items-center">
+      <div className="flex flex-col gap-4">
+        <Panel className="flex flex-col gap-4">
+          <h3 className="text-amount">New hacks</h3>
+          <ol><Step by={22}>finds the report</Step><Step by={67}>names the contract</Step><Step by={19}>looks for proof</Step><Step>A person approves</Step></ol>
+        </Panel>
+        <Panel><h3 className="text-amount">Known hacks</h3><p className="text-soft">The public list of Revoke.cash</p></Panel>
+      </div>
+      <Wire />
+      <div className="relative flex flex-col items-center">
+        <Panel tone="ours" className="flex w-full flex-col items-center gap-2 text-center">
+          <p className="text-wordmark">Ajar</p>
+          <p><span className="block text-heading">{hacks} hacks</span>{contracts} contracts</p>
+        </Panel>
+        {/* Below the block and out of the row, so the lines meet the middle of the block. */}
+        <p className="flex flex-col items-center text-center text-sm text-soft lg:absolute lg:top-full"><span aria-hidden="true" className="h-6 w-px bg-edge" /><span><span className="text-brand">{subnet(75)}</span> keeps a locked copy of what we proved</span><span className="text-quiet">Subnet 75</span></p>
+      </div>
+      <Wire />
+      <div className="flex flex-col gap-4">
+        <Panel className="flex flex-col gap-4">
+          <h3 className="text-amount">Your wallet, on six chains</h3>
+          <div className="flex flex-wrap gap-3">{CHAIN_IDS.map(id => <ChainLogo key={id} id={id} size={32} named />)}</div>
+          <p className="flex flex-wrap items-baseline justify-between gap-x-3"><span><span className="text-brand">{subnet(19)}</span> reads your approvals</span><span className={label}>Subnet 19</span></p>
+        </Panel>
+        {bot && <Panel><h3 className="text-amount">Your Telegram</h3><p className="text-soft">We look again every hour</p></Panel>}
+      </div>
+    </InView>
+    <a href="/status" className={`${linkAlone} self-start`}>See if they are working right now<Arrow /></a>
+  </Part>
+)
+
+// Read on https://revoke.cash and https://revoke.cash/premium on 31 December 2026. Look again before you change the date.
+const ROWS = [
+  ['Past hacks, on several chains', ['Free', 'on six chains'], ['$99', 'a year']],
+  ['Watching a wallet', ['Free', 'by message'], ['$199', 'a year, and it revokes for you']],
+  ['Hacks not on the public list yet', ['Yes', 'after a proof and a review'], ['No', '']],
+  ['All approvals, on 70+ networks', ['No', ''], ['Yes', '']],
+  ['Revoking', ['No', 'we open Revoke.cash'], ['Yes', '']],
+] as const
+
+const Cell = ({ value: [big, small] }: { value: readonly [string, string] }) => (
+  <td className="px-2 py-4 sm:px-3"><span className={`text-amount ${big === 'No' ? 'text-quiet' : ''}`}>{big}</span> <span className="text-sm text-quiet max-sm:block">{small}</span></td>
+)
+
+export const Compared = () => (
+  <Part title="Ajar and Revoke.cash" text="Use Revoke.cash to clean up a wallet. Use Ajar to hear when an old approval becomes a danger.">
+    <table className="w-full border-b border-line text-left">
+      <thead>
+        <tr>{['', 'Ajar', 'Revoke.cash'].map(h => <th key={h} scope="col" className={`w-1/3 px-2 py-2 font-normal max-sm:text-sm sm:px-3 ${h === 'Ajar' ? 'text-brand' : ''}`}>{h || <span className="sr-only">What</span>}</th>)}</tr>
+      </thead>
+      <tbody>
+        {ROWS.map(([what, ajar, revoke]) => (
+          <tr key={what} className="border-t border-line align-baseline"><th scope="row" className="py-4 pr-3 font-normal text-soft">{what}</th><Cell value={ajar} /><Cell value={revoke} /></tr>
+        ))}
+      </tbody>
+    </table>
+    <p className="text-sm text-quiet">Prices on 31 Dec 2026. On Revoke.cash, one chain at a time is free.</p>
+  </Part>
+)
+
+export const Questions = ({ covers }: { covers: string }) => (
+  <section id="questions" className="grid gap-x-12 gap-y-6 lg:grid-cols-[1fr_2fr]">
+    <div className="flex flex-col gap-2">
+      <h2 className="text-title">Questions</h2>
+      <p className="text-soft">Something else? Ask us on <a className={link} href="https://github.com/hms1499/ajar/issues" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+    </div>
+    <div className="border-t border-line">
+      {[
+        ['Is it safe to paste my address?', 'An address is public, and nobody can move tokens with it. We never ask you to connect, to sign, or for a seed phrase. To read your approvals we send the address to Bittensor Subnet 19, or to PublicNode if that does not answer. The page stores no wallet. The Telegram bot does, until you send /delete.'],
+        ['Nothing was found. Is my wallet safe?', `Nobody can promise that. It means that no hacked contract we know about can take the tokens we checked. ${covers} An approval does not expire, so the next hack can still concern you.`],
+        ['I hold none of that token now. Should I still revoke?', 'Yes. The approval stays open, so whatever you receive later can be taken.'],
+        ['Is it enough to disconnect my wallet from the site?', 'No. Then the site no longer sees your address, but its contract can still move your tokens. Only a revoke ends that.'],
+        ['How do I know that the page to revoke is real?', REVOKE_NOTE],
+        ['Can Ajar get stolen tokens back?', 'No. A message can also come too late for the first theft. It helps against the next one, and protects what you receive later.'],
+      ].map(([question, answer]) => (
+        <details key={question} className="group/more border-b border-line">
+          <summary className="flex cursor-pointer items-center justify-between gap-4 py-3 transition-colors duration-instant ease-hover hover:text-brand">{question}<Down /></summary>
+          <p className="pb-4 text-soft">{answer}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+)

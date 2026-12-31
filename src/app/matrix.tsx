@@ -34,7 +34,7 @@ export function Matrix({ hacks, rows, label }: { hacks: HackMark[]; rows: Record
                 height="17"
                 rx="1"
                 vectorEffect="non-scaling-stroke"
-                className={`transition-[fill] duration-300 ${cell(hack, id)}`}
+                className={`transition-[fill] duration-base ease-move ${cell(hack, id)}`}
                 style={{ transitionDelay: `${x * 8}ms`, animationDelay: `${x * 22}ms` }}
               />
             ))}

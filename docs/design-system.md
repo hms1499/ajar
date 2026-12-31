@@ -1,6 +1,10 @@
 # Ajar design system
 
-The tokens live in `src/app/globals.css`, the button styles in `src/app/styles.ts`, the door in `src/app/door/`, and the other components next to the pages that use them. This page explains the rules behind them.
+The tokens live in `src/app/globals.css`, the looks of buttons, links and fields in `src/app/styles.ts`, the shared components in `src/app/ui.tsx`, the door in `src/app/door/`, and what only one page needs next to that page. This page explains the rules behind them.
+
+Building something new: take it from `ui.tsx` and `styles.ts` first. If it is not there, use the steps and styles on this page. `test/type.test.ts`, `test/space.test.ts` and `test/motion.test.ts` refuse anything else.
+
+How the buttons, the fields, the header and the motion work was learned from [metadao.fi](https://metadao.fi) on 31 December 2026. The colours, the fonts, the door and the words are our own.
 
 ## Character
 
@@ -47,6 +51,7 @@ Both themes use the same names. The page follows the visitor's system setting un
 | `quiet` | `#51605e` | `#9aa9a6` | Labels, notes |
 | `line` | `#dde3e2` | `#27312f` | Dividers |
 | `edge` | `#84928f` | `#647572` | Borders of fields and buttons |
+| `fill` | `#ecf0ef` | `#1d2625` | Fields without a border, the track of a choice, and what we are waiting for |
 | `brand` | `#0f5c5a` | `#7cc4be` | Main button, links, focus |
 | `hot` | `#c8321b` | `#ff7d60` | Can be taken now, and form errors |
 | `hot-tint` | `#fbede9` | `#291814` | Header of a hack that can take something now |
@@ -57,56 +62,102 @@ Text reaches at least 4.5:1 on every background it is used on. Tailwind's defaul
 
 ## Type
 
-**Schibsted Grotesk** for reading, **Geist Mono** for anything a machine produced or a person will press. Both are open source and served from our own domain.
+**Instrument Sans** for everything a person reads. **Geist Mono** only for what is compared letter by letter or typed: addresses and commands. Both are open source and served from our own domain.
 
-These are all the text styles there are. Each is a token in `globals.css` with its line height, letter spacing and, where it says one, its weight. Sizes are shown in pixels at the browser's normal setting, and written in `rem`.
+How the text is set was learned from [near.org](https://www.near.org/blog/near-hackathon-build-beyond-boundaries) on 31 December 2026: few sizes with large steps between them, one weight, no capitals, no letter spacing. Their font, FK Grotesk, is sold under a licence. Instrument Sans is the open one that comes closest.
 
-| Style | Size / line | Weight | Letter spacing | Font | Use |
-|---|---|---|---|---|---|
-| `text-display` | 36–56 / 1.06 | 500 | -0.045em | Sans | Home heading, once |
-| `text-title` | 28–36 / 1.14 | 500 | -0.03em | Sans | Page heading, verdict |
-| `text-figure` | 22–26 / 1.35 | 500 | -0.025em | Sans | The key figures of a page |
-| `text-heading` | 22 / 1.3 | 500 | -0.025em | Sans | Sections, and the name of a panel |
-| `text-wordmark` | 20 / 1.4 | 600 | -0.025em | Sans | "Ajar" in the header, nothing else |
-| `text-amount` | 18 / 1.4 | 500 | -0.01em | Sans | The value a panel is about: what can be taken, a figure of a service |
-| `text-field` | 16 / 1.5 | 400 | 0 | Both | Fields on touch screens. Below 16px, Safari on iPhones zooms in |
-| `text-body` | 15 / 1.625 | 400 | 0 | Sans | Text, and fields with a mouse |
-| `text-sm` | 14 / 1.43 | 400 | 0 | Sans | Notes. Together with `quiet`, because one pixel alone is not a difference |
-| `text-code` | 13 / 1.625 | 400 | 0 | Mono | Addresses, counts and amounts in lists, commands |
-| `text-button` | 13 / 1.5 | 400 | 0.02em | Mono, capitals | Buttons |
-| `text-label` | 12 / 1.5 | 400 | 0.02em | Mono | Table headers and names of figures, in capitals. Counts inside a small card, without |
+These are all the text styles there are. Each is a token in `globals.css` with its line height. Sizes are shown in pixels at the browser's normal setting, and written in `rem`.
 
-- **Weight.** 400 is for reading. 500 is for headings, and for the one thing in a row or a field that a visitor looks for: the name of a hack or a chain, a label, a text link that stands alone. 600 is the wordmark. There is no bold.
-- **Never two signals at once for the same step.** Size makes the level, 500 marks a name inside a level, `quiet` marks what can be skipped.
+| Style | Size / line | Use |
+|---|---|---|
+| `text-display` | 32–52 / 1.09 | Home heading, once |
+| `text-title` | 28–40 / 1.2 | Page heading, verdict |
+| `text-heading` | 24 / 1.25 | Sections, the name of a panel, the key figures of a page |
+| `text-amount` | 20 / 1.25 | The value a panel is about: what can be taken, a figure of a service |
+| `text-wordmark` | 20 / 1.4, weight 600, -0.025em | "Ajar" in the header, nothing else |
+| `text-body` | 16 / 1.5 | Text, names, fields and buttons |
+| `text-sm` | 14 / 1.43 | Notes, table headers, names of figures. Together with `quiet`, because two pixels alone are not a difference |
+| `text-code` | 13 / 1.625 | Addresses and commands, in mono |
+
+- **Weight.** 400 everywhere, headings too. 500 is for a word that leads the text after it, a state that needs attention, and an error. 600 is the wordmark. There is no bold.
+- **Size and colour make the levels.** A name is `ink`, what belongs to it is `soft`, what can be skipped is `quiet`.
+- **No capitals and no letter spacing.** A label is a short word in sentence case.
+- **Figures** all have one width (`tabular-nums`, set once for the page). They line up in a column without a mono font, and a 1 does not stick to the word after it.
+- **Links** have a thin line 5px below the words, at 40% of their colour. Under the mouse the line is full.
 - **Follows the browser.** A visitor can set a larger font size, and every style grows with it by the same amount. A size in pixels would stay small while the notes around it grow.
 - **Measure.** A paragraph is at most `58ch`, which is about 75 characters in this font. That is set once, for every `p`. A paragraph that is a band or a box says `max-w-none`.
 - **Line breaks.** Headings are balanced and paragraphs avoid a last word alone. Both are set once too.
 - **Locked.** Tailwind's own sizes, weights, line heights and letter spacings are switched off, as with colour, and `test/type.test.ts` refuses a size typed by hand. A new style needs a row here first.
 
+## Space
+
+These are all the steps there are. The number is the one in the class name: `gap-3`, `p-5`.
+
+| Step | Size | Use |
+|---|---|---|
+| `1` | 4px | A name and the line that belongs to it |
+| `2` | 8px | An icon and its word, a label and its field |
+| `3` | 12px | A heading and what follows it, cards in a row, the space inside a small card |
+| `4` | 16px | Rows of a list, panels in a stack |
+| `5` | 20px | Side of the page and of every panel on phones |
+| `6` | 24px | The same from 640px up, columns of figures |
+| `8` | 32px | Between the blocks of a page, and above the first one on phones |
+| `12` | 48px | Between two columns, and above the first block from 640px up |
+| `16` | 64px | Below the last block, and between the parts of the home page from 1024px up |
+
+- **Closer means related.** The space inside a thing is never larger than the space around it.
+- **One left edge.** Text in a panel starts at `inset`, the same distance as at the side of the page. So the words of two panels in a stack line up.
+- **The parent sets the space** with `gap`. A heading or a paragraph has no margin of its own.
+- **Corners** are `rounded-xl` (12px) for panels, buttons and fields, `rounded-lg` (8px) for what stands 4px inside one of them, and `rounded-sm` (4px) for logos. `rounded-full` is for bars and round token logos. Tailwind's others are switched off.
+- **Not on this scale:** the door and the words beside it, because their place comes from `door/frame.ts`, and the first screen of the home page, which moves with the window.
+- **Locked.** `test/space.test.ts` reads the steps from this table and refuses any other. A new step needs a row here first.
+
 ## Buttons
 
-`text-button`, 4px corners, 1px border, colour change in 150 ms.
+`text-body`, 12px corners, 44px high. The 36px ones use `text-sm`.
 
 | Style | Look | Use |
 |---|---|---|
-| `primary` | Solid brand | One per screen: check a wallet |
-| `secondary` | Outline | Next best step, retry |
-| `dense` | Outline, 36px on wide screens | Header, and Revoke when there is nothing to take now |
-| `danger` | Solid hot, 36px on wide screens | Revoke when something can be taken now, and nothing else |
+| `primary` | Solid brand, raised | One per screen: check a wallet |
+| `inField` | The same with 8px corners | The button inside the wallet field |
+| `secondary` | Outline. Turns to `ink` under the mouse | Next best step, retry, GitHub |
+| `dense` | The outline, 36px on wide screens | Revoke when there is nothing to take now |
+| `danger` | Solid hot, raised, 36px on wide screens | Revoke when something can be taken now, and nothing else |
 
-- 44px high. The two dense styles drop to 36px from 768px up.
-- Labels are one to three words. Capitals are for buttons and labels only, never for sentences.
+- **Raised** is light on the upper edge and shade on the lower one (`raised` in `globals.css`). Only a filled button has it. It is the one place where we use a shadow, because a button is the one thing that goes in.
+- **Pressed**: a raised button goes down 1.5px and its shade moves inside. An outline shrinks to 98%.
+- **Waiting**: an outline with `quiet` words, whatever it was before, so a button that cannot be pressed never looks like one that can.
+- Labels are one to three words, in sentence case.
 - An arrow means "go on" and slides 3px on hover. A diagonal arrow means the button leaves our site.
-- A text link is sentence case, brand coloured and underlined.
+- A text link is `link`: sentence case, brand coloured and underlined. On a line of its own it is `linkAlone`: 44px high, so a finger can hit it.
+
+## Fields
+
+- 44px high, 12px corners, a magnifying glass on the left. While someone types, a 2px `ink` line stands inside the edge, so nothing moves.
+- `field` is a filter: `fill`, and no border. Its words stand in it, and its label is there for screen readers.
+- `fieldBox` is the wallet field: `ground` with an `edge` border, and the button inside. It has a border because it is the one thing we ask for, and because it stands on the wall.
+
+## Header
+
+- 72px high from 1024px up, 64px below. The mark is on the left, the menu in the middle, the theme and GitHub on the right.
+- It stays in view while the page moves, except on a window lower than 30rem, where it would cover too much.
+- The page a visitor is on is `ink` with a line under it. The line grows from the left under the mouse.
+- On the home page it is clear, because the wall reaches up behind it, and fills within the first 80px.
+- The menu is Check a wallet, Hacks, Alerts, Status. On phones the mark leads to the check and Status is in the footer, so two are left and there is no menu to open.
 
 ## Layout
 
 - Content is at most 1280px wide, with 20px at the sides on phones and 24px above that.
-- Lines, not shadows, separate things. Corners: 4px for buttons and logos, 6px for the wallet field, 8px for cards.
+- Lines, not shadows, separate things. Only a filled button has a shadow.
 - Below 1024px, tables become stacked rows with every value still visible. Nothing scrolls sideways.
 - On `/` and after a revoke, the text stands on the wall. From 1024px it takes the left side, at most 620px wide. Below that the order is headline, door, details.
-- A result: the field and the verdict, then the hacks on the left and the six chain cards on the right, then alerts and the matrix. On phones it is one column: verdict, hacks, chain cards, alerts, matrix.
-- The menu has the three things a visitor comes for. The page they are on is `ink`, the others are `quiet`.
+- A result: the field and the verdict, then the hacks on the left and the six chain cards on the right, then alerts and the matrix. On phones it is one column: verdict, hacks, chain cards, alerts, matrix. When nothing was found, alerts are the next step and come before the chain cards.
+- The home page answers in this order: am I exposed, is this real (figures and hacks), what will it tell me, how does it work, why not only Revoke.cash, and what else people ask. It ends where it began, with the check. The order was learned from [revoke.cash](https://revoke.cash), and showing instead of telling from [altana.network](https://www.altana.network), both on 31 December 2026. Not taken: quotes and numbers of users, because we have none to show.
+- **One picture for each part of the home page**, with a heading (`text-title`) and at most two short lines. What needs more words goes to Questions, or to a page of its own.
+- **The pictures share one language.** A circle is somebody or something, and a line is what connects them: an approval, or work that is handed on. Whole is open, broken is gone, `hot` is a hacked contract that can take something. `brand` is a subnet or Ajar. No doors, no locks, no shields.
+- **A picture of the product is made of its real parts** (`exposure.tsx`, the text of the bot), and is `inert`. So it always looks like the product, and nobody presses a button that does nothing.
+- On phones the home page shows three hacks and no list by chain, because `/hacks` has both.
+- No page is a dead end. One without a list or a result ends with a `Notice` that leads to the check.
 
 ## Addresses
 
@@ -122,36 +173,91 @@ Every state a visitor can be in has an address, so Back, reload and a copied lin
 
 The wallet stands after `#`, because a browser never sends that part to a server. Never put a wallet into a path or a query. `/incidents/…` was the address of a hack until December 2026, and redirects for good.
 
+## Shared components
+
+All of them are in `ui.tsx`. A page may give them a place (`className` with a width or a column), never other colours or another space inside.
+
+| Component | Use |
+|---|---|
+| `Panel` | Every box with a border. Without `head`, the whole box has the tint. With `head`, only the head has it, and what follows reaches the border |
+| `Notice` | A panel that says one thing and has one button for it: alerts, "This is not an all-clear" |
+| `Section` | A heading and what belongs to it |
+| `ChainPanel` | One chain in a row of six: under a result and on `/status` |
+| `Choice` | One of a few, such as the chain on `/hacks`. The light part slides to what was chosen. Below 1024px an option with a logo shows only the logo |
+| `Skeleton` | Stands where an answer will be, with the same size |
+
+A panel has one of five tones, and the tone always means the same:
+
+| Tone | Look | Meaning |
+|---|---|---|
+| `plain` | `line`, `surface` | Nothing to act on |
+| `open` | `edge`, `surface` | An approval is open, and there is nothing to take now |
+| `now` | `hot`, `hot-tint` | Something can be taken now |
+| `unknown` | Dashed `ink`, `warn-tint` | We could not read it |
+| `ours` | `brand` | Ajar itself, in a picture of how things are connected. Once on a page |
+
+A chain card with the tone `now` keeps `surface`, because the tint belongs to the hack.
+
+From `styles.ts`: `button`, `iconButton`, `link`, `linkAlone`, `field`, `fieldBox`, `input`, `label`, `mono`, `inset`, and `main` for a whole page.
+
 ## Components
 
 | Component | File | States |
 |---|---|---|
-| Wallet field | `wallet-form.tsx` | Empty, filled, focus, looking up a name, invalid (red border, and the field gets the focus), checking again. Takes an address or an ENS name. 16px on touch screens, because Safari on iPhones zooms in below that. A press on Check before the script has loaded is kept. The field has no name, so the wallet cannot get into the URL |
+| Wallet field | `wallet-form.tsx` | Empty, filled, focus, looking up a name, invalid (red border, and the field gets the focus), checking again. Takes an address or an ENS name. 16px, because Safari on iPhones zooms in below that. A press on Check before the script has loaded is kept. The field has no name, so the wallet cannot get into the URL |
 | Chain card | `checker.tsx` | Reading, nothing found, could not check, open approvals |
 | Hack panel | `checker.tsx` | One per hack, with one row and one Revoke button per approval. After a visit to Revoke.cash: reading again, still open, could not read |
 | Door, closing door | `door/door.tsx` | Loading and no WebGL: a picture and the words. Ready: the door can be pushed. The place of the door is in `door/frame.ts` and in `globals.css`; change both together |
 | Share image | `opengraph-image.jpg` | One for every page: the headline and the door at night |
 | Menu | `nav.tsx` | With Alerts only when a bot is set |
+| Why an old approval is a risk | `landing.tsx` | Approved, hacked, revoked: the same two circles three times |
+| What Ajar tells you | `landing.tsx` | The real thing with its words under it, and the days of the Velo hack on a line. Without a bot there is no message |
+| How Ajar works | `landing.tsx` | What goes into the list, the list, and who gets it, each with the subnet that does it. The names come from `status/service.tsx` |
+| Ajar and Revoke.cash | `landing.tsx` | What each one does, with the day on which the prices were read. Says what we cannot do |
+| Questions | `landing.tsx` | Shut, and slides open. Never promises that a wallet is safe |
+| One approval | `exposure.tsx` | Shared by the result and the home page. The button comes from the page |
+| Failed page | `error.tsx` | Says that the fault is ours, and nothing about the wallet. Try again, or check a wallet |
 | Telegram alerts | `checker.tsx` | Under a finished check, only when a bot is set. Names our only bot |
 | Example | `checker.tsx`, `example.ts` | The whole way, with real hacks, made-up balances, and a label that says so from the start. Its Revoke opens nothing, and it shows no number of reads. Never a real exposed wallet |
 | Hack matrix | `matrix.tsx` | One column per hack, one row per chain, under a result: reading, done, unknown, open |
 | Hack list | `hack-list.tsx` | Table on wide screens, stacked rows on phones |
-| Hack search | `hack-search.tsx` | All, some, none. Narrows the list by name and chain. An empty answer never says that a project was not hacked |
+| Hack search | `hack-search.tsx` | All, some, none, and the chain in words, because on phones the choice shows only logos. Narrows the list by name and chain. An empty answer never says that a project was not hacked |
 | Whose result it is | `checker.tsx` | The whole address under the verdict, with Copy. The field above can be changed and cuts it on phones |
-| Service panel | `status/page.tsx` | Working, or a dashed border with the reason. Never red: red is for exposure |
+| Service panel | `status/service.tsx` | Asking, working, or a dashed border with the reason. Never red: red is for exposure |
 | Theme toggle | `theme-toggle.tsx` | Follows the system until used |
 
 ## Motion
 
+These are all the times and curves there are. `test/motion.test.ts` refuses any other.
+
+| Time | Length | Use |
+|---|---|---|
+| `duration-instant` | 90 ms | An answer to the hand: hover, press |
+| `duration-fast` | 160 ms | A small thing that moves: the arrow, the line in the menu, a choice, and what closes |
+| `duration-base` | 240 ms | What comes in or opens, and what changes its state |
+
+| Curve | Use |
+|---|---|
+| `ease-hover` | A change of colour |
+| `ease-move` | From one place to another |
+| `ease-enter` | What comes in: fast at first, then it settles |
+
 | What | How | Why |
 |---|---|---|
-| Hover | Colour, 150 ms | Shows what can be pressed |
-| Arrow | 3px, 180 ms | Points at the next step |
+| Hover | Colour, instant | Shows what can be pressed |
+| Press | Goes in, instant | Shows that the press arrived |
+| Arrow | 3px, fast | Points at the next step |
+| Choice | The light part slides, fast | Shows what changed, and from what |
+| More text | Opens in base, closes in fast. The arrow turns over | Shows where the text came from |
 | Door | Swings on its hinge, passes its goal a little, and bumps on the frame | It has weight |
 | Closing door | The wall opens in 500 ms, the door is seen open for 1 s, then it shuts | The one reward we give |
 | Reading | A wave over the matrix and a sliding bar in each chain card, until that chain answers | The bar has no percentage, because we do not know one |
-| Answer | Each row settles from left to right, 300 ms per mark | Shows which chain just finished |
-| Result | Fades in and rises 10px, 300 ms | Draws the eye once |
+| A line in a picture | A dot or a token runs along it three times when it comes into view, then it stands still (`in-view.tsx`) | Shows the direction. It ends within 5 s, so nothing keeps moving beside a text |
+| Waiting | `Skeleton` fades in and out, 1.2 s | The page has its size before it has its answers |
+| Answer | Each row settles from left to right, base per mark | Shows which chain just finished |
+| Result | Fades in and rises 8px, base. Each hack comes 45 ms after the one before, at most 8 of them | Draws the eye once, from the top |
+
+The door and the wall that comes with it have their own times. Closing is faster than opening, because the visitor is done with it.
 
 With "reduce motion" on, all of it is off. The door is still there, and changes at once.
 

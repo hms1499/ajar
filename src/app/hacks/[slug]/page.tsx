@@ -4,7 +4,8 @@ import { CHAIN_IDS, CHAINS, OTHER_CHAINS } from '../../../chains.ts'
 import { liveDataset, recordOf } from '../../../live.ts'
 import { formatDate, formatTime, stolenText } from '../../../view.ts'
 import { ChainLogo } from '../../logos.tsx'
-import { link, mono, page } from '../../styles.ts'
+import { link, linkAlone, main, mono } from '../../styles.ts'
+import { Section } from '../../ui.tsx'
 import { WalletForm } from '../../wallet-form.tsx'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -32,28 +33,27 @@ export default async function Page(props: Props) {
   const external = { target: '_blank', rel: 'noopener noreferrer' }
 
   return (
-    <main className={`${page} flex flex-col gap-9 py-9 sm:py-12`}>
-      <div className="flex flex-col gap-2">
-        <p><a className={link} href="/hacks">All hacks</a></p>
-        <h1 className="text-title">{incident.name}</h1>
-        <p className="text-soft">Hacked {formatDate(incident.date)}, {stolenText(incident.stolen)}</p>
+    <main className={main}>
+      <div>
+        <a className={linkAlone} href="/hacks">All hacks</a>
+        <div className="flex flex-col gap-3">
+          <h1 className="text-title">{incident.name}</h1>
+          <p className="text-soft">Hacked {formatDate(incident.date)}, {stolenText(incident.stolen)}</p>
+        </div>
       </div>
-      <div className="flex flex-wrap items-start gap-x-14 gap-y-10">
+      <div className="flex flex-wrap items-start gap-x-12 gap-y-8">
         <div className="flex min-w-0 flex-[999_1_min(520px,100%)] flex-col items-start gap-8">
-          <section className="flex flex-col gap-2">
-            <h2 className="text-heading">What happened</h2>
+          <Section title="What happened">
             <p>{incident.description}</p>
-          </section>
-          <section className="flex w-full max-w-[620px] flex-col gap-3">
-            <h2 className="text-heading">Can it still take your tokens?</h2>
+          </Section>
+          <Section title="Can it still take your tokens?" className="w-full max-w-[620px]">
             <WalletForm />
-          </section>
-          <section className="flex max-w-full flex-col gap-2">
-            <h2 className="text-heading">Sources</h2>
+          </Section>
+          <Section title="Sources" className="max-w-full">
             <ul className="flex flex-col">
               {incident.sources.map(url => (
                 <li key={url}>
-                  <a className={`${link} inline-block py-1.5 wrap-anywhere`} href={url} {...external}>{url.replace('https://', '')}</a>
+                  <a className={`${link} inline-flex min-h-11 items-center py-2 wrap-anywhere`} href={url} {...external}>{url.replace('https://', '')}</a>
                 </li>
               ))}
             </ul>
@@ -68,23 +68,22 @@ export default async function Page(props: Props) {
                 <a className={link} href={`/api/record/${incident.slug}`} {...external}>Open it on Hippius, Bittensor Subnet 75</a>
               </p>
             )}
-          </section>
+          </Section>
         </div>
-        <section className="flex min-w-0 flex-[1_1_min(400px,100%)] flex-col gap-6">
+        <div className="flex min-w-0 flex-[1_1_min(400px,100%)] flex-col gap-8">
           {chains.map(({ id, name, chain, contracts }) => (
-            <div key={name}>
-              <h2 className="mb-3 flex items-center gap-2.5 text-heading"><ChainLogo id={id} />{contracts.length} hacked contract{contracts.length === 1 ? '' : 's'} on {name}</h2>
+            <Section key={name} title={<span className="flex items-center gap-2"><ChainLogo id={id} />{contracts.length} hacked contract{contracts.length === 1 ? '' : 's'} on {name}</span>}>
               <ul className="border-t border-line">
                 {contracts.map(({ address }) => (
                   <li key={address} className="border-b border-line">
-                    <a className={`${link} ${mono} block py-2.5 wrap-anywhere`} href={`${chain.blockExplorers?.default.url}/address/${address}`} {...external}>{address}</a>
+                    <a className={`${link} ${mono} block py-3 wrap-anywhere`} href={`${chain.blockExplorers?.default.url}/address/${address}`} {...external}>{address}</a>
                   </li>
                 ))}
               </ul>
-            </div>
+            </Section>
           ))}
           <p className="text-sm text-quiet">A hack can have contracts on more chains than these. {OTHER_CHAINS}</p>
-        </section>
+        </div>
       </div>
     </main>
   )

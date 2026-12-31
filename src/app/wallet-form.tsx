@@ -4,8 +4,8 @@ import { useFormStatus } from 'react-dom'
 import type { Address } from 'viem'
 import { parseWallet } from '../wallet.ts'
 import { askName } from './ask-name.ts'
-import { Arrow } from './icons.tsx'
-import { button, fieldText, link } from './styles.ts'
+import { Arrow, Search } from './icons.tsx'
+import { button, fieldBox, input as inputLook, linkAlone } from './styles.ts'
 
 const INVALID = 'That is not a wallet address or an ENS name. An address is 0x followed by 40 characters. If yours looks right, check it for a typo.'
 
@@ -33,9 +33,10 @@ export function WalletForm({ wallet, again, invalid, example }: { wallet?: Addre
   }
 
   return (
-    <form action={check} noValidate className="flex flex-col gap-2.5">
-      <label htmlFor="wallet" className={again ? 'sr-only' : 'font-medium'}>Wallet address or ENS name</label>
-      <div className={`flex rounded-md border bg-ground/85 p-1 outline-offset-2 outline-brand transition-colors duration-150 has-[input:focus-visible]:outline-2 ${error ? 'border-hot' : 'border-edge focus-within:border-brand hover:border-ink'}`}>
+    <form action={check} noValidate className="flex flex-col gap-2">
+      <label htmlFor="wallet" className={again ? 'sr-only' : undefined}>Wallet address or ENS name</label>
+      <div className={`${fieldBox} ${error ? 'border-hot' : 'border-edge hover:border-ink'}`}>
+        <span className="pointer-events-none pl-3 text-quiet"><Search /></span>
         <input
           ref={input}
           id="wallet"
@@ -47,13 +48,13 @@ export function WalletForm({ wallet, again, invalid, example }: { wallet?: Addre
           spellCheck={false}
           aria-invalid={!!error}
           aria-describedby={error ? 'wallet-error' : undefined}
-          className={`h-11 min-w-0 flex-1 bg-transparent px-3 font-mono text-ellipsis outline-none ${fieldText}`}
+          className={`${inputLook} font-mono`}
         />
         <Submit again={!!wallet} />
       </div>
-      {error && <p id="wallet-error" role="alert" className="font-medium text-hot">{error}</p>}
+      {error && <p id="wallet-error" role="alert" className="animate-enter font-medium text-hot">{error}</p>}
       {!again && <p className="text-quiet">Free and read-only. We never ask you to connect or sign.</p>}
-      {example && <a href="/check#example" className={`${link} flex min-h-11 items-center self-start font-medium`}>See an example result</a>}
+      {example && <a href="/check#example" className={`${linkAlone} self-start`}>See an example result</a>}
     </form>
   )
 }
@@ -61,5 +62,5 @@ export function WalletForm({ wallet, again, invalid, example }: { wallet?: Addre
 // Finding the wallet of a name takes a moment.
 function Submit({ again }: { again: boolean }) {
   const { pending } = useFormStatus()
-  return <button type="submit" disabled={pending} className={`${button.primary} disabled:cursor-progress disabled:opacity-70`}>{pending ? 'Looking up' : again ? 'Check again' : <>Check <Arrow /></>}</button>
+  return <button type="submit" disabled={pending} className={button.inField}>{pending ? 'Looking up' : again ? 'Check again' : <>Check <Arrow /></>}</button>
 }

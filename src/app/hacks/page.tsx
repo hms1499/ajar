@@ -4,7 +4,7 @@ import { liveDataset } from '../../live.ts'
 import { formatStolen } from '../../view.ts'
 import { HackSearch } from '../hack-search.tsx'
 import { Arrow } from '../icons.tsx'
-import { button, page } from '../styles.ts'
+import { button, main } from '../styles.ts'
 
 export const metadata: Metadata = { title: 'All known approval hacks', description: 'Every hack that took tokens through old approvals, with contracts and sources.' }
 
@@ -12,7 +12,7 @@ export default async function Page() {
   const { incidents, skipped } = await liveDataset()
   const hacks = toHacks(incidents)
   return (
-    <main className={`${page} flex flex-col gap-8 py-9 sm:py-12`}>
+    <main className={main}>
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div className="flex flex-col gap-3">
           <h1 className="text-title">{hacks.length} hacks that used old approvals</h1>

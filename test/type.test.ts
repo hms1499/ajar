@@ -6,7 +6,7 @@ const styles = [...css.matchAll(/--text-([a-z]+): (.+);/g)]
 
 // A visitor can set a larger font size in the browser. A size in pixels stays small then, and notes in rem grow past the text they belong to.
 test('every text size follows the font size of the browser', () => {
-  expect(styles.length).toBeGreaterThan(8)
+  expect(styles.length).toBeGreaterThan(5)
   for (const [, name, size] of styles) expect(size, name).toMatch(/rem/)
   for (const [, name, size] of styles) expect(size, name).not.toMatch(/px/)
 })

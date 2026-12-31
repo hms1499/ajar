@@ -126,6 +126,7 @@ test('the page says what works, with the numbers behind it', async () => {
   expect(html).toContain('All four Bittensor subnets are working')
   for (const text of ['Hippius', '30 Dec 2026, 10:00 UTC', '30 Dec 2027', '76,631,108', '1,200', '75%', '3 min 6 s', '1 of 1']) expect(html).toContain(text)
   expect(html).not.toMatch(/NaN|undefined|null|text-hot|bg-hot/)
+  expect(html).toMatch(/<a href="\/"[^>]*>Check a wallet/)
 })
 
 test('the page is plain about what does not work or could not be read', async () => {

@@ -87,7 +87,7 @@ Alerts, early detection and the locked record need a database and keys: see [doc
 
 - [docs/design.md](docs/design.md): the measurements and decisions behind it
 - [docs/running.md](docs/running.md): run your own, outages, and all limits
-- [docs/design-system.md](docs/design-system.md): colour, type and words
+- [docs/design-system.md](docs/design-system.md): colour, type, space, shared components and words
 
 Everything here was written during the 2026 Bittensor Global Hackathon (Track 3), from 24 December 2026. Until 25 December the project was called StillExposed.
 

@@ -19,6 +19,7 @@
   --on-hot: #fff;
   --hot-tint: #fbede9;
   --warn-tint: #faf0cf;
+  --fill: #ecf0ef;
   --cell-off: #e6ebea;
   --cell-on: #14201f;
   --cell-done: #9fb0ae;
@@ -41,6 +42,7 @@
   --on-hot: #1c0a05;
   --hot-tint: #291814;
   --warn-tint: #2b2512;
+  --fill: #1d2625;
   --cell-off: #1d2625;
   --cell-on: #c9d4d1;
   --cell-done: #4c5c59;
@@ -65,12 +67,13 @@
   --color-on-hot: var(--on-hot);
   --color-hot-tint: var(--hot-tint);
   --color-warn-tint: var(--warn-tint);
+  --color-fill: var(--fill);
   --color-cell-off: var(--cell-off);
   --color-cell-on: var(--cell-on);
   --color-cell-done: var(--cell-done);
   --color-bar: var(--bar);
 
-  --font-sans: var(--schibsted), sans-serif;
+  --font-sans: var(--instrument), sans-serif;
   --font-mono: var(--geist-mono), monospace;
 
   /* Only these text styles and weights exist, as with the colours. Sizes are in rem, so they follow the font size a visitor sets in the browser. */
@@ -81,55 +84,63 @@
   --font-weight-normal: 400;
   --font-weight-medium: 500;
 
-  --text-display: clamp(2.25rem, 4.4vw, 3.5rem);
-  --text-display--line-height: 1.06;
-  --text-display--letter-spacing: -0.045em;
-  --text-display--font-weight: 500;
-  --text-title: clamp(1.75rem, 3vw, 2.25rem);
-  --text-title--line-height: 1.14;
-  --text-title--letter-spacing: -0.03em;
-  --text-title--font-weight: 500;
-  --text-figure: clamp(1.375rem, 3vw, 1.625rem);
-  --text-figure--line-height: 1.35;
-  --text-figure--letter-spacing: -0.025em;
-  --text-figure--font-weight: 500;
-  --text-heading: 1.375rem;
-  --text-heading--line-height: 1.3;
-  --text-heading--letter-spacing: -0.025em;
-  --text-heading--font-weight: 500;
+  /* Size and colour make the levels, not weight. No style has letter spacing, but for the name in the header. */
+  --text-display: clamp(2rem, 4.2vw, 3.25rem);
+  --text-display--line-height: 1.09;
+  --text-title: clamp(1.75rem, 3.1vw, 2.5rem);
+  --text-title--line-height: 1.2;
+  --text-heading: 1.5rem;
+  --text-heading--line-height: 1.25;
+  --text-amount: 1.25rem;
+  --text-amount--line-height: 1.25;
   --text-wordmark: 1.25rem;
   --text-wordmark--line-height: 1.4;
   --text-wordmark--letter-spacing: -0.025em;
   --text-wordmark--font-weight: 600;
-  --text-amount: 1.125rem;
-  --text-amount--line-height: 1.4;
-  --text-amount--letter-spacing: -0.01em;
-  --text-amount--font-weight: 500;
-  --text-field: 1rem;
-  --text-field--line-height: 1.5;
-  --text-body: 0.9375rem;
-  --text-body--line-height: 1.625;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
   --text-sm: 0.875rem;
   --text-sm--line-height: 1.43;
   --text-code: 0.8125rem;
   --text-code--line-height: 1.625;
-  --text-button: 0.8125rem;
-  --text-button--line-height: 1.5;
-  --text-button--letter-spacing: 0.02em;
-  --text-button--font-weight: 400;
-  --text-label: 0.75rem;
-  --text-label--line-height: 1.5;
-  --text-label--letter-spacing: 0.02em;
-  --text-label--font-weight: 400;
 
-  --animate-enter: enter 300ms ease-out backwards;
-  --animate-scan: scan 1.4s ease-in-out infinite;
+  /* And only these corners. */
+  --radius-*: initial;
+  --radius-sm: 0.25rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+
+  /* And only these times and curves. The door has its own, because it has weight. */
+  --ease-*: initial;
+  --ease-hover: cubic-bezier(0.4, 0, 0.6, 1);
+  --ease-move: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-enter: cubic-bezier(0.23, 1, 0.32, 1);
+  --transition-duration-instant: 90ms;
+  --transition-duration-fast: 160ms;
+  --transition-duration-base: 240ms;
+
+  --animate-enter: enter 240ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  --animate-scan: scan 1.2s ease-in-out infinite;
+  --animate-wait: scan 1.2s ease-in-out infinite;
+  /* Three times and then still, so nothing keeps moving beside a text. */
+  --animate-flow: flow 1.2s linear 3 backwards;
+  --animate-flow-down: flow-down 1.2s linear 3 backwards;
   --animate-slide: slide 1.2s ease-in-out infinite;
   @keyframes enter {
-    from { opacity: 0; transform: translateY(10px); }
+    from { opacity: 0; transform: translateY(8px); }
   }
   @keyframes scan {
     50% { opacity: 0.25; }
+  }
+  @keyframes flow {
+    from { left: 0; opacity: 0; }
+    20%, 80% { opacity: 1; }
+    to { left: 100%; opacity: 0; }
+  }
+  @keyframes flow-down {
+    from { top: 0; opacity: 0; }
+    20%, 80% { opacity: 1; }
+    to { top: 100%; opacity: 0; }
   }
   @keyframes slide {
     from { transform: translateX(-100%); }
@@ -158,8 +169,32 @@
     --floor: min(var(--wall) * 0.215, 196px);
     --foot: calc(50% + (min(100%, 1328px) - 48px) * 0.23);
   }
-  header:has(+ [data-wall]) {
-    border-color: transparent;
+  /* The header stays in view. Over the wall it is clear until the page moves. A browser that cannot do this has the plain header. */
+  /* This follows the hand and not a clock, so it stays on with "reduce motion". */
+  @supports (animation-timeline: scroll()) {
+    header:has(+ [data-wall]) {
+      animation: over-wall linear both !important;
+      animation-timeline: scroll() !important;
+      animation-range: 0 80px !important;
+    }
+  }
+}
+@keyframes over-wall {
+  from { background-color: transparent; border-color: transparent; }
+}
+/* A filled button stands up from the page: light on its upper edge, shade on its lower one. */
+@utility raised {
+  background-image: linear-gradient(rgb(255 255 255 / 0.07), rgb(0 0 0 / 0.03));
+  background-origin: border-box;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -2px 0 rgb(0 0 0 / 0.14), 0 1px 2px rgb(0 0 0 / 0.18);
+  &:active {
+    translate: 0 1.5px;
+    box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.16), inset 0 -1px 0 rgb(0 0 0 / 0.06);
+  }
+  &:disabled {
+    translate: none;
+    background-image: none;
+    box-shadow: none;
   }
 }
 /* The scene, drawn at 3200 by 940 with a door of 560. Its door stands exactly where the 3D door comes. */
@@ -214,6 +249,24 @@
 }
 
 @layer base {
+  html {
+    scroll-padding-top: 6rem; /* the header */
+  }
+  /* What opens slides open. Browsers that cannot do this open it at once. */
+  @supports (interpolate-size: allow-keywords) {
+    html {
+      interpolate-size: allow-keywords;
+    }
+    details::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      transition: block-size 160ms var(--ease-enter), content-visibility 160ms allow-discrete;
+    }
+    details[open]::details-content {
+      block-size: auto;
+      transition-duration: 240ms;
+    }
+  }
   h1, h2, h3 {
     text-wrap: balance;
   }
@@ -235,6 +288,9 @@
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation: none !important;
+    transition: none !important;
+  }
+  ::details-content {
     transition: none !important;
   }
 }
