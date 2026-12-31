@@ -12,6 +12,7 @@ vi.mock('../src/live.ts', () => ({ liveDataset: async () => loadDataset(), recor
 const { Nav } = await import('../src/app/nav.tsx')
 const { default: Alerts } = await import('../src/app/alerts/page.tsx')
 const { default: Hack } = await import('../src/app/hacks/[slug]/page.tsx')
+const { default: Hacks } = await import('../src/app/hacks/page.tsx')
 const { default: Home } = await import('../src/app/page.tsx')
 const { default: Failed } = await import('../src/app/error.tsx')
 const { Door } = await import('../src/app/door/door.tsx')
@@ -94,43 +95,49 @@ const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' 
 test('the home page says what an approval is, and which subnets do the work', async () => {
   const text = words(await home())
   expect(text).toContain('Its contract may now move your USDC. This never expires.')
-  for (const by of ['Desearch finds the report Subnet 22', 'Harnyx names the contract Subnet 67', 'blockmachine looks for proof Subnet 19', 'blockmachine reads your approvals Subnet 19', 'Hippius keeps a locked copy']) expect(text).toContain(by)
-  expect(text).toContain('The public list of Revoke.cash') // most hacks on it were not found by us
-  expect(text).toContain('See if they are working right now')
+  for (const by of ['Subnet 22 Desearch finds the reports on X', 'Subnet 67 Harnyx names the contracts', 'Subnet 19 blockmachine reads the proof', 'blockmachine (Subnet 19) reads your approvals', 'Hippius (Subnet 75) keeps a locked copy']) expect(text).toContain(by)
+  expect(text).toContain('the public list of Revoke.cash') // most hacks on it were not found by us
+  expect(text).toContain('See if the subnets are working right now')
 })
 
-test('the home page tells its story in order, and ends where it began', async () => {
+test('the home page tells its story in order, and what is there to be read comes after it', async () => {
   vi.stubEnv('TELEGRAM_BOT_NAME', 'some_bot')
   const text = words(await home())
-  const story = ['Find out if', 'You just walked in. So did the thief.', 'Two weeks later', 'Why the door was open', 'It keeps happening', 'A hack we found ourselves', 'Ajar shows you which doors are open', 'Hear about the next hack', 'How Ajar works', 'Ajar and Revoke.cash', 'Questions', 'Is one of your doors still open?']
+  const story = ['Find out if', 'You just walked in. So did the thief.', '55 wallets lost USDC', 'You approve an app', 'The app is hacked', 'It keeps happening', 'Hear about the next hack', 'You revoke', 'How Ajar found the Velo hack', 'Then it looks at your wallet', 'Ajar and Revoke.cash', 'Questions']
   const places = story.map(part => text.indexOf(part))
   expect(places).not.toContain(-1)
   expect(places).toEqual(places.toSorted((a, b) => a - b))
+  expect(text.match(/Is one of your doors still open\?/g)).toHaveLength(2) // over the wallet field for who walks, and at the end of the story for who does not
 })
 
-test('the home page shows the real parts, and a press on the picture of a result leads to the example', async () => {
+// The Velo case is true. So it says what we did by hand that day, and that it is one case.
+test('the home page claims no more than we can show', async () => {
+  vi.stubEnv('TELEGRAM_BOT_NAME', 'some_bot')
+  const text = words(await home())
+  for (const said of ['That day we checked them by hand.', 'One case, not a statistic.', 'The hack is real. The wallet is made up.', 'Nobody can promise that', 'On 25 Dec 2026, 86,537 NFT approvals']) expect(text).toContain(said)
+})
+
+test('the latest hacks are named with their day, the newest last', async () => {
+  const latest = toHacks(loadDataset().incidents).slice(0, 4).reverse().map(h => h.name.replace(/ Hack$/, ''))
+  const html = await home()
+  expect([...html.matchAll(/<li class="flex max-w-xs[^>]*><span>([^<]+)<\/span><span[^>]*>\d+ \w+ \d{4}</g)].map(m => m[1])).toEqual(latest)
+})
+
+test('every way on from the home page is there', async () => {
   vi.stubEnv('TELEGRAM_BOT_NAME', 'some_bot')
   const html = await home()
-  expect(html.match(/ inert=""/g)).toHaveLength(2)
-  expect(html).toContain(example[0].contract)
-  expect(html).toMatch(/<a href="\/check#example" class="[^"]*after:absolute after:inset-0/) // lies over the picture
-  for (const text of ['The wallet is made up', 'A hacked contract can take tokens from 0x1234…7890.', 'One case, not a statistic', 'Nobody can promise that', 'id="how"', 'id="questions"']) expect(html).toContain(text)
+  for (const way of ['href="/hacks"', 'href="/hacks/velo-farm-bridge"', 'href="/alerts"', 'href="/status"', 'href="/check#example"', 'id="how"', 'id="questions"', 'id="check"']) expect(html).toContain(way)
 })
 
 test('without a bot the home page does not offer messages', async () => {
   vi.stubEnv('TELEGRAM_BOT_NAME', '')
-  expect(await home()).not.toMatch(/Telegram alerts|alerts on Telegram|Your Telegram/)
-})
-
-test('the bars under the door are as long as their figures, and every figure has its day', async () => {
   const html = await home()
-  expect([...html.matchAll(/style="width:([\d.]+)%"/g)].map(m => Number(m[1]))).toEqual([100, (53 / 55) * 100])
-  expect(words(html)).toMatch(/15 Dec 2026 ?55 wallets lose USDC.*30 Dec 2026 ?53 still exposed.*on 25 Dec 2026, 86,537 NFT approvals/)
+  expect(html).not.toMatch(/Telegram alerts|alerts on Telegram|on Telegram|Our bot|href="\/alerts"/)
+  expect(html).toContain('Ajar shows which doors are open') // the phone shows something else then
 })
 
-// Phones used to miss this, because it stood in a part that only wide screens had.
-test('the home page says that the amounts are estimates', async () => {
-  expect(await home()).toContain('Amounts are estimates')
+test('where amounts stand, it says that they are estimates', async () => {
+  expect(renderToStaticMarkup(await Hacks())).toContain('Amounts are estimates')
 })
 
 test('a page that is no list or result still leads to the check', async () => {

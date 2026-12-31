@@ -13,7 +13,6 @@ export const button = {
   inField: `${base} ${inField} ${brand}`,
   secondary: `${base} ${regular} ${outline}`,
   dense: `${base} ${dense} ${outline}`,
-  onOurs: `${base} ${regular} border-transparent bg-on-ours text-ours outline-on-ours hover:bg-on-ours/90 active:scale-98`,
   danger: `${base} ${dense} raised border-transparent bg-hot text-on-hot hover:bg-hot-hover`,
 }
 export const iconButton = 'grid size-11 cursor-pointer place-items-center rounded-xl text-quiet transition-colors duration-instant ease-hover hover:bg-fill hover:text-ink'

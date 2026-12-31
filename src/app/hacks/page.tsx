@@ -1,15 +1,15 @@
 import type { Metadata } from 'next'
 import { toHacks } from '../../hacks.ts'
 import { liveDataset } from '../../live.ts'
-import { formatStolen } from '../../view.ts'
+import { formatDate, formatStolen } from '../../view.ts'
 import { HackSearch } from '../hack-search.tsx'
 import { Arrow } from '../icons.tsx'
-import { button, main } from '../styles.ts'
+import { button, label, main } from '../styles.ts'
 
 export const metadata: Metadata = { title: 'All known approval hacks', description: 'Every hack that took tokens through old approvals, with contracts and sources.' }
 
 export default async function Page() {
-  const { incidents, skipped } = await liveDataset()
+  const { incidents, skipped, listDate } = await liveDataset()
   const hacks = toHacks(incidents)
   return (
     <main className={main}>
@@ -24,6 +24,7 @@ export default async function Page() {
         <a href="/" className={button.primary}>Check a wallet <Arrow /></a>
       </div>
       <HackSearch hacks={hacks} />
+      <p className={`${label} max-w-none`}>Amounts are estimates, most of them by the Revoke.cash list. List updated {formatDate(listDate)}.</p>
     </main>
   )
 }

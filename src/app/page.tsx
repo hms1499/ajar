@@ -1,50 +1,45 @@
+import { alert } from '../alerts/messages.ts'
 import { coverage } from '../data.ts'
 import { exampleResult } from '../example.ts'
 import { toHacks } from '../hacks.ts'
 import { liveDataset } from '../live.ts'
 import { formatDate } from '../view.ts'
-import { Door } from './door/door.tsx'
-import { HackList } from './hack-list.tsx'
-import { Arrow } from './icons.tsx'
-import { Alerts, Compared, Ending, HowItWorks, Part, Questions, Risk, Tells, TwoDays, Velo } from './landing.tsx'
-import { button, label, page } from './styles.ts'
+import { Compared, MADE_UP, Questions } from './landing.tsx'
+import { FoundVelo } from './story/found.tsx'
+import { ShelfStory } from './story/shelf-story.tsx'
+import { Yours } from './story/yours.tsx'
+import { page } from './styles.ts'
 import { WalletForm } from './wallet-form.tsx'
 
 export default async function Page() {
   const data = await liveDataset()
-  const { incidents, listDate } = data
-  const hacks = toHacks(incidents)
+  const hacks = toHacks(data.incidents)
   const example = exampleResult(data)
-  const bot = process.env.TELEGRAM_BOT_NAME
-  const contracts = hacks.reduce((sum, h) => sum + h.contracts, 0)
+  const bot = process.env.TELEGRAM_BOT_NAME || undefined
+  const sent = example.length > 0 ? alert(MADE_UP, example.slice(0, 1)) : { text: 'A hacked contract can take tokens from your wallet.' }
   return (
     <main>
-      <Door
+      <ShelfStory
         hack={hacks.find(h => h.slug === 'pooltogether') ?? hacks[0]}
-        line={['You just walked in.', 'So did the thief.']}
         hero={<>
-          <h1 className="text-display">Find out if a hacked contract can still take your tokens or NFTs</h1>
+          {/* The story ends here too, and then asks its question in the place of the title. */}
+          <div className="story-heads">
+            <h1 className="text-display">Find out if a hacked contract can still take your tokens or NFTs</h1>
+            <p aria-hidden="true" className="story-last text-display">Is one of your doors still open?</p>
+          </div>
           <WalletForm example={example.length > 0} alerts={!!bot} />
         </>}
-      >
-        <TwoDays />
-      </Door>
-      <div className={`${page} arrive relative flex flex-col gap-16 pt-6 pb-16`}>
-        <Risk />
-        <Part title="It keeps happening" text={`These are the latest of the ${hacks.length} hacks we check against.`}>
-          <HackList hacks={hacks.slice(0, 4)} />
-          <div className="flex flex-wrap items-center justify-between gap-x-12 gap-y-3">
-            <p className={`${label} max-w-none`}>Amounts are estimates, most of them by the Revoke.cash list. List updated {formatDate(listDate)}.</p>
-            <a href="/hacks" className={button.secondary}>All {hacks.length} hacks <Arrow /></a>
-          </div>
-        </Part>
-        {incidents.some(i => i.slug === 'velo-farm-bridge') && <Velo />}
-        {example.length > 0 && <Tells example={example} />}
-        {example.length > 0 && bot && <Alerts example={example} bot={bot} />}
-        <HowItWorks hacks={hacks.length} contracts={contracts} bot={!!bot} />
+        hacks={hacks.length}
+        rows={hacks.slice(0, 4).reverse().map(({ name, date }) => ({ name: name.replace(/ Hack$/, ''), date: formatDate(date) }))}
+        message={sent.text}
+        buttons={sent.buttons?.flat().map(b => b.text) ?? []}
+        bot={bot}
+      />
+      <FoundVelo />
+      <div className={`${page} after`}>
+        <Yours hacks={hacks.length} contracts={hacks.reduce((sum, h) => sum + h.contracts, 0)} bot={!!bot} />
         <Compared />
         <Questions covers={coverage(data)} />
-        <Ending />
       </div>
     </main>
   )

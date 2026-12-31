@@ -51,11 +51,16 @@ function useScene(place: Place, wanted: boolean, hooks: Hooks = {}) {
 const fade = 'opacity-0 transition-opacity duration-700 group-data-[state=ready]/door:opacity-100'
 const FADE = 700 // milliseconds, the same
 
+// Where the visitor is on the way in, and what the camera of the door sees there.
+export type Step = { walk: number; now: ReturnType<typeof look>; w: number; h: number; seen: number }
+
 // The first screen of the home page: a wall with the front door in it, and hero standing on it. Scrolling opens the door and leads through it.
-// Inside, line is said in two beats, and then children takes its place: the first section, and the page goes on from there.
+// Inside, line is said in two beats, and then children takes its place: the words of the story (story/shelf-story.tsx).
+// behind: what stands behind the wall. It moves with the same camera, which onStep tells it with each picture.
+// leave: over how many heights of the window the visitor walks back out at the end. Then the first screen is there again.
 // The layout is `walk` in globals.css.
 // A picture of the door and all words are there from the start. The 3D door comes in over the picture, and only then can it be pushed.
-export function Door({ hack, hero, line, children }: { hack?: Named; hero: ReactNode; line: readonly [string, string]; children: ReactNode }) {
+export function Door({ hack, hero, line, children, behind, onStep, leave = 0 }: { hack?: Named; hero: ReactNode; line: readonly [string, string]; children: ReactNode; behind?: ReactNode; onStep?: (step: Step) => void; leave?: number }) {
   const track = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const wall = useRef<HTMLDivElement>(null)
@@ -64,6 +69,7 @@ export function Door({ hack, hero, line, children }: { hack?: Named; hero: React
   const inside = useRef<HTMLDivElement>(null)
   const said = useRef<HTMLParagraphElement>(null)
   const first = useRef<HTMLDivElement>(null)
+  const leaving = useRef(false)
   const covered = useRef(false) // the 3D door stands over the picture, which would show through its opening
 
   const seen = () => Math.min(stage.current!.offsetHeight, inside.current!.offsetHeight)
@@ -79,7 +85,9 @@ export function Door({ hack, hero, line, children }: { hack?: Named; hero: React
     }
     const { offsetWidth: w, offsetHeight: h } = wall.current!
     const frame = framing(w, h, 'home', matchMedia(WIDE).matches, seen())
-    const { go, x, y, scale, room } = look(walk, frame, w, h, pointer)
+    const now = look(walk, frame, w, h, pointer)
+    const { go, x, y, scale, room } = now
+    onStep?.({ walk, now, w, h, seen: seen() })
     for (const { current } of [words, picture]) {
       current!.style.transformOrigin = `${frame.x}px ${frame.y}px`
       current!.style.transform = walk ? `translate(${x - frame.x}px, ${y - frame.y}px) scale(${scale / frame.scale})` : ''
@@ -97,7 +105,6 @@ export function Door({ hack, hero, line, children }: { hack?: Named; hero: React
     show(said.current!.lastElementChild as HTMLElement, second, (1 - second) * 16)
     show(said.current!, 1 - away, -away * 0.24 * h)
     show(first.current!, come, (1 - come) * 0.26 * h)
-    back.setProperty('--there', `${part(walk, 1.64, 1.94)}`)
   }
 
   const { box, scene, frame, state } = useScene('home', true, { onWalk, seen })
@@ -110,13 +117,22 @@ export function Door({ hack, hero, line, children }: { hack?: Named; hero: React
   useEffect(() => {
     const walked = () => {
       if (!matchMedia(WALK).matches) return 0
+      const back = leave && 1 - (track.current!.getBoundingClientRect().bottom - seen()) / (leave * seen())
+      leaving.current = back > 0
+      if (back > 0) return Math.max(0, 1 - back)
       const before = stage.current!.offsetHeight - seen() // a wall that is higher than the window moves up first
       const gone = -track.current!.getBoundingClientRect().top - before
       const way = 2 * seen() // --way in globals.css
-      const stay = track.current!.offsetHeight - stage.current!.offsetHeight - way
+      const stay = 1.2 * seen() // --stay in globals.css
       return Math.min(1, Math.max(0, gone / way)) + Math.max(0, (gone - way) / stay) // over 2: the page goes on
     }
-    const go = () => (scene.current ? scene.current.walk(walked()) : onWalk(walked()))
+    const go = () => {
+      const was = leaving.current
+      const at = walked()
+      // Inside, 1 and 2 are the same place. The way out starts at 1, and not with the first words again.
+      if (scene.current) scene.current.walk(at, (leaving.current && !was) || undefined)
+      else onWalk(at)
+    }
     if (scene.current) scene.current.walk(walked(), true)
     onWalk(walked())
     const timer = setTimeout(() => {
@@ -137,6 +153,7 @@ export function Door({ hack, hero, line, children }: { hack?: Named; hero: React
       <span id="check" tabIndex={-1} className="absolute top-0" />
       <span id="inside" tabIndex={-1} className="walk-end" />
       <div ref={stage} className="walk-stage">
+        {behind}
         <div ref={wall} aria-hidden="true" className="walk-wall z-1">
           <div ref={picture} className="wall-back absolute inset-0"><div className="wall-picture" /></div>
           <div ref={box} className={`absolute inset-0 ${fade}`} />

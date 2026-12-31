@@ -20,6 +20,8 @@ const Big = ({ children }: { children: ReactNode }) => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
 )
 export const Person = () => <Big><circle cx="12" cy="8" r="4" /><path d="M4.5 20.5c.8-4 3.700-6 7.500-6s6.700 2 7.500 6" /></Big>
+export const Lens = () => <Big><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 20.5 20.5" /></Big>
+export const Linked = () => <Big><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></Big>
 export const Contract = () => <Big><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" /></Big>
 
 // A door left ajar: the frame, the gap, and the door.

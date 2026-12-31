@@ -28,17 +28,17 @@ The door is our signature. It is in two places, and nowhere else.
 
 | Moment | What happens |
 |---|---|
-| Home | The door of a real hack stands ajar. It can be pushed shut, and opens again: an old approval does not close by itself. Who scrolls opens it and goes through it, the way the thief went, to what that led to |
+| Home | The door of a real hack stands ajar. It can be pushed shut, and opens again: an old approval does not close by itself. Who scrolls opens it and goes through it, the way the thief went, to a shelf that tells what happened. At the end they walk back out, and stand before it again |
 | A revoke is confirmed | A wall comes in behind the headline. The door stands open for a second, red if something could be taken and warm if not. Then it shuts, and its light goes out |
 
 - **One loud moment.** It is good news, and rare. A result with open approvals is plain, because bad news needs facts and a button. We looked at how other products carry one idea before we decided this.
 - **It shuts only when it is true.** Nothing of that hack may be left open, and every chain must have answered. If only a part is gone, the headline says so and no door shuts.
-- **The page is what is inside.** Behind the front door there is no drawn room. Its light fades, and the first words stand there and grow to their real size. Who did not walk in does not see them, because they would not be true.
-- **Nobody has to walk.** The check is on the first screen and works at once. With "reduce motion", without scripts, on paper and in a window lower than 34rem, the first section stands under the wall. The question is `WALK` in `door/frame.ts`, and `globals.css` asks the same.
+- **One shelf is what is inside, and nothing else.** Behind the front door there is a wall with one shelf, a phone and four coins (`story/room.ts`). It has the camera of the door, and the light on it comes through that door: a thin stripe while an approval is open, wide and red while somebody takes something, out after a revoke. No other rooms, no keys, safes, locks or shields: the door already is the approval, and Ajar warns but does not stop a thief. Who did not walk in does not read "You just walked in", because it would not be true.
+- **Nobody has to walk.** The check is on the first screen and works at once. With "reduce motion", without scripts, on paper and in a window lower than 34rem, the sentences of the story stand one under the other below the wall. The question is `WALK` in `door/frame.ts`, and `globals.css` and `story/story.css` ask the same.
 - **Never scenery.** No houses, no doors as icons for other things, no controls that look like parts of a door.
 - **Day and night** follow the theme. By day the room behind the front door is dark. By night its light falls into ours.
-- **It never carries the message alone.** Everything it shows is also in words, and the words never wait. On the home page a picture of the door and its words are there from the start, and stay when there is no WebGL. After a revoke there is only the headline then.
-- **It costs 150 kB**, loaded after the text: on the home page, after a press on Revoke, and with the example. No other page loads it. It stops drawing after 8 seconds without a visitor's hand, and draws fewer pixels on a slow machine.
+- **It never carries the message alone.** Everything it shows is also in words, and the words never wait. On the home page a picture of the door and its words are there from the start, and stay when there is no WebGL. The story is then told by its sentences alone, also when the browser takes the canvas away. After a revoke there is only the headline then.
+- **It costs 150 kB**, and the shelf 5 kB more, loaded after the text: on the home page, after a press on Revoke, and with the example. No other page loads it. It stops drawing after 8 seconds without a visitor's hand, and draws fewer pixels on a slow machine.
 
 ## Colour
 
@@ -55,7 +55,7 @@ Both themes use the same names. The page follows the visitor's system setting un
 | `edge` | `#84928f` | `#647572` | Borders of fields and buttons |
 | `fill` | `#ecf0ef` | `#1d2625` | Fields without a border, the track of a choice, and what we are waiting for |
 | `brand` | `#0f5c5a` | `#7cc4be` | Main button, links, focus |
-| `ours`, `on-ours` | `#0f5c5a`, `#ffffff` | `#17413f`, `#e6ecea` | Ajar itself, and the panel about alerts: the colour of the door by day and by night |
+| `ours`, `on-ours` | `#0f5c5a`, `#ffffff` | `#17413f`, `#e6ecea` | Ajar itself: the colour of the door by day and by night |
 | `hot` | `#c8321b` | `#ff7d60` | Can be taken now, and form errors |
 | `hot-tint` | `#fbede9` | `#291814` | A panel about something that can be taken now |
 | `warn-tint` | `#faf0cf` | `#2b2512` | Could not check |
@@ -73,8 +73,8 @@ These are all the text styles there are. Each is a token in `globals.css` with i
 
 | Style | Size / line | Use |
 |---|---|---|
-| `text-display` | 32–52 / 1.09, weight 500 | Home: the heading, and what we found, under the door |
-| `text-title` | 28–40 / 1.2, weight 500 | Page heading, verdict, the parts of the home page |
+| `text-display` | 32–52 / 1.09, weight 500 | Home: the heading, each sentence of the story, and the parts after it |
+| `text-title` | 28–40 / 1.2, weight 500 | Page heading, verdict |
 | `text-heading` | 24 / 1.25, weight 500 | Sections, the name of a panel, the key figures of a page |
 | `text-amount` | 20 / 1.25, weight 500 | The value a panel is about, the name of a small panel |
 | `text-wordmark` | 20 / 1.4, weight 600, -0.025em | "Ajar" in the header, nothing else |
@@ -106,13 +106,13 @@ These are all the steps there are. The number is the one in the class name: `gap
 | `6` | 24px | The same from 640px up, columns of figures |
 | `8` | 32px | Between the blocks of a page, and above the first one on phones |
 | `12` | 48px | Between two columns, and above the first block from 640px up |
-| `16` | 64px | Below the last block, and between the parts of the home page from 1024px up |
+| `16` | 64px | Below the last block |
 
 - **Closer means related.** The space inside a thing is never larger than the space around it.
 - **One left edge.** Text in a panel starts at `inset`, the same distance as at the side of the page. So the words of two panels in a stack line up.
 - **The parent sets the space** with `gap`. A heading or a paragraph has no margin of its own.
 - **Corners** are `rounded-xl` (12px) for panels, buttons and fields, `rounded-lg` (8px) for what stands 4px inside one of them, and `rounded-sm` (4px) for logos. `rounded-full` is for bars and round token logos. Tailwind's others are switched off.
-- **Not on this scale:** the door and the words beside it, because their place comes from `door/frame.ts`, and the first screen of the home page, which moves with the window.
+- **Not on this scale:** the door and the words beside it, because their place comes from `door/frame.ts`, and the home page, which moves with the window (`story/story.css`).
 - **Locked.** `test/space.test.ts` reads the steps from this table and refuses any other. A new step needs a row here first.
 
 ## Buttons
@@ -122,7 +122,6 @@ These are all the steps there are. The number is the one in the class name: `gap
 | Style | Look | Use |
 |---|---|---|
 | `primary` | Solid brand, raised | One per screen: check a wallet |
-| `onOurs` | `on-ours` with words in `ours` | The button on a panel in the colour of the door, and nowhere else |
 | `inField` | The same with 8px corners | The button inside the wallet field |
 | `secondary` | Outline. Turns to `ink` under the mouse | Next best step, retry |
 | `dense` | The outline, 36px on wide screens | Revoke when there is nothing to take now |
@@ -157,15 +156,17 @@ These are all the steps there are. The number is the one in the class name: `gap
 - On `/` the wall is as high as the window, or higher when its text needs that. What is inside stands in the middle of the window.
 - On `/` and after a revoke, the text stands on the wall. From 1024px it takes the left side, at most 620px wide. Below that the order is headline, door, details.
 - A result: the field and the verdict, then the hacks on the left and the six chain cards on the right, then alerts and the matrix. On phones it is one column: verdict, hacks, chain cards, alerts, matrix. When nothing was found, alerts are the next step and come before the chain cards.
-- **The home page tells one story, and the visitor is in it.** They open a door that was left ajar and walk in, and read "You just walked in. So did the thief." Then: what the thief took and that nearly nobody closed the door (two days), why it was open, that it keeps happening, the one we found ourselves, which of your doors are open, how you hear about the next hack. Then comes how Ajar works, which plays in the order of the work, and what is there to be read: Ajar and Revoke.cash, questions. It ends with "Is one of your doors still open?", set like the first words inside. Its button leads back out through the door, to the check. An earlier order was learned from [revoke.cash](https://revoke.cash), and showing instead of telling from [altana.network](https://www.altana.network), both on 31 December 2026. Not taken: quotes and numbers of users, because we have none to show.
-- **The door does not shut at the end of the page.** It shuts only when an approval is really gone.
-- **One picture for each part of the home page**, with a heading (`text-title`) and at most two short lines. What needs more words goes to Questions, or to a page of its own.
-- **The strongest measured fact comes first and is the largest.** Each has its day and what was counted. A figure that only describes our list (how many hacks, when updated) belongs to the list.
-- **Two loud moments on the home page:** the door, and the panel about alerts in the colour of the door. The rest is quiet, so these two are seen.
+- **The home page tells one story, and the visitor is in it.** They open a door that was left ajar and walk in, and read "You just walked in. So did the thief." One shelf stays in place, and the scroll changes what stands on it: 55 wallets lost USDC, you approve an app, the app is hacked, it keeps happening, the phone tells you, you revoke. Then they walk back out, and the wallet field stands under a new question: "Is one of your doors still open?"
+- **After the story comes how Ajar works**, told with the one hack that it found by itself, in the same way: one sentence at a time. Then what is there to be read: what it does with your wallet, Ajar and Revoke.cash, questions. An earlier order was learned from [revoke.cash](https://revoke.cash), and showing instead of telling from [altana.network](https://www.altana.network), both on 31 December 2026. Not taken: quotes and numbers of users, because we have none to show.
+- **We claim no more than the ledger says.** The Velo case has its times, says that we checked the proof by hand that day, and that it is one case. The phone says that its wallet is made up.
+- **The door does not shut in the story.** Only its light goes out. The door shuts when a real approval is gone.
+- **One sentence at a time**, with its day or subnet over it and one line under it. What needs more words goes to Questions, or to a page of its own.
+- **The strongest measured fact comes first.** Each has its day and what was counted. A figure that only describes our list (how many hacks, when updated) belongs to the list.
+- **One loud moment on the home page:** the door with its shelf. The rest is quiet.
 - **The pictures share one language.** A circle is somebody or something, and a line is what connects them: an approval, or work that is handed on, with an arrow where it has a direction. Whole is open, broken is gone, `hot` is a hacked contract that can take something. `brand` is a subnet, `ours` is Ajar. No doors, no locks, no shields.
-- **A picture of the product is made of its real parts** (`exposure.tsx`, the text of the bot), and is `inert`. So it always looks like the product. When it shows a button, a link lies over the whole picture, so a press leads to the example and is never lost.
-- The home page shows four hacks. The rest, and the choice of a chain, are on `/hacks`.
-- No page is a dead end. One without a list or a result ends with a `Notice` that leads to the check, and the home page with a scene of its own.
+- **A picture of the product is made of its real parts:** the phone on the shelf shows the text and the buttons that the bot would send.
+- The home page names the four latest hacks. The rest, the amounts and the choice of a chain are on `/hacks`.
+- No page is a dead end. One without a list or a result ends with a `Notice` that leads to the check. The story of the home page ends at the wallet field.
 
 ## Addresses
 
@@ -193,10 +194,9 @@ All of them are in `ui.tsx`. A page may give them a place (`className` with a wi
 | `ChainPanel` | One chain in a row of six: under a result and on `/status` |
 | `Row` | One thing in a list, with a border of its own in the colour of its tone |
 | `Choice` | One of a few, such as the chain on `/hacks`. The light part slides to what was chosen. Below 1024px an option with a logo shows only the logo |
-| `Bar` | A part of a whole, with its words in it. What is gone stays as a broken line |
 | `Skeleton` | Stands where an answer will be, with the same size |
 
-A panel has one of five tones, and the tone always means the same:
+A panel has one of four tones, and the tone always means the same:
 
 | Tone | Look | Meaning |
 |---|---|---|
@@ -204,7 +204,6 @@ A panel has one of five tones, and the tone always means the same:
 | `open` | `edge`, `surface` | An approval is open, and there is nothing to take now |
 | `now` | `hot`, `hot-tint` | Something can be taken now |
 | `unknown` | Dashed `ink`, `warn-tint` | We could not read it |
-| `ours` | `ours`, with text in `on-ours` | Ajar itself, in the picture of how it works, and the alerts on the home page. Nowhere else |
 
 A chain card and a row with the tone `now` have only its border, because there can be many of them.
 
@@ -220,17 +219,13 @@ From `styles.ts`: `button`, `iconButton`, `link`, `linkAlone`, `field`, `fieldBo
 | Door, closing door | `door/door.tsx` | Says that an old approval is like this door, before anybody touches it. Loading and no WebGL: a picture and the words. Ready: the door can be pushed. The place of the door is in `door/frame.ts` and in `globals.css`; change both together |
 | Share image | `opengraph-image.jpg` | One for every page: the headline and the door at night |
 | Menu | `nav.tsx` | With Alerts only when a bot is set |
-| Two days | `landing.tsx` | The day of the PoolTogether theft and two weeks later, as two bars of nearly one length. Under them how many NFT approvals are open on Ethereum. Counted by us; `running.md` says how. Every figure has its day |
-| Why the door was open | `landing.tsx` | Approved, hacked, revoked: the same two circles three times. The cards play one after the other |
-| It keeps happening | `page.tsx`, `hack-list.tsx` | The four latest hacks, and the way to all |
-| Ajar shows you which doors are open | `landing.tsx` | The two hacks of the example side by side, equally large, under one link to the example |
-| Hear about the next hack | `landing.tsx` | A panel in the colour of the door: the button, and a message of the bot. Only when a bot is set |
-| A hack we found ourselves | `landing.tsx` | The days of the Velo hack on a line, up to how many wallets were still open when we told about it. That is why three days later still helps. Says that it is one case |
-| How Ajar works | `landing.tsx` | What goes into the list, the list, and who gets it, each with the subnet that does it. The names come from `status/service.tsx` |
+| The story on the shelf | `story/shelf-story.tsx` | The words. Without a walk one under the other, and the last question is among them. When no bot is set, the phone speaks of the check and not of Telegram |
+| What the shelf shows | `story/story.ts`, `story/room.ts` | `story.ts` says for each moment which coins are there, how far the door is open and which sentence is said, and `test/story.test.ts` checks it. `room.ts` draws it. The light turns red once for all four hacks and never flashes |
+| How Ajar found the Velo hack | `story/found.tsx` | Six sentences and a line with six stops: down on phones, across on wide screens, and without names in a low window. Each time is in the ledger of the search |
+| Then it looks at your wallet | `story/yours.tsx` | Three facts, and the ways to all hacks, the alerts and the status. The names of the subnets come from `status/service.tsx`. Under them how many NFT approvals are open on Ethereum. Counted by us; `running.md` says how |
 | Ajar and Revoke.cash | `landing.tsx` | What each one does, with the day on which the prices were read. Says what we cannot do |
-| Is one of your doors still open? | `landing.tsx` | The end of the story: one question in the middle, 70% of the window high, and the button. It is a control, so it never waits for a picture |
 | Questions | `landing.tsx` | Shut, and slides open. Never promises that a wallet is safe |
-| One approval | `exposure.tsx` | One row: the token with its chain, what the wallet holds, what can be taken, the contract, and the button. Names stand over values, so rows can be compared. The address is short, and the whole one is under "What happened", to compare it with Revoke.cash. Shared by the result and the home page |
+| One approval | `exposure.tsx` | One row: the token with its chain, what the wallet holds, what can be taken, the contract, and the button. Names stand over values, so rows can be compared. The address is short, and the whole one is under "What happened", to compare it with Revoke.cash |
 | Failed page | `error.tsx` | Says that the fault is ours, and nothing about the wallet. Try again, or check a wallet |
 | Telegram alerts | `checker.tsx` | Under a finished check, only when a bot is set. Names our only bot |
 | Example | `checker.tsx`, `example.ts` | The whole way, with real hacks, made-up balances, and a label that says so from the start. Its Revoke opens nothing, and it shows no number of reads. Never a real exposed wallet |
@@ -265,11 +260,10 @@ These are all the times and curves there are. `test/motion.test.ts` refuses any 
 | Choice | The light part slides, fast | Shows what changed, and from what |
 | More text | Opens in base, closes in fast. The arrow turns over | Shows where the text came from |
 | Door | Swings on its hinge, passes its goal a little, and bumps on the frame | It has weight |
-| Going through the door | Follows the scroll, over two heights of the window. First the door opens and its light goes on, then the camera goes in. The words inside come in two beats and make room for the first section, over 1.2 more. Scrolling up leads back out. A link in or out is a walk too, of about a second | The one long movement we have. It has no clock, so nobody waits for it |
-| A part of the home page | Rises 56px and fades in over the first 260px of its way into the window. What stands side by side comes 70px later, one after the other (`arrive` in `globals.css`) | Leads the eye down the page, one thing at a time |
+| Going through the door | Follows the scroll, over two heights of the window. First the door opens and its light goes on, then the camera goes in. The words inside come in two beats and make room for the story, over 1.2 more. At the end of the story the same way leads back out, over 1.8. Scrolling up runs all of it back. A link in or out is a walk too, of about a second | It has no clock, so nobody waits for it |
+| The story | Follows the scroll, over eight heights of the window: the light, the coins, the phone and the sentences (`story/story.ts`). It stays in the window with `position: sticky`, so the page keeps its own speed. The Velo case does the same over 2.4 | The hand tells the story. Nothing plays by itself |
 | Closing door | The wall opens in 500 ms, the door is seen open for 1 s, then it shuts | The one reward we give |
 | Reading | A wave over the matrix and a sliding bar in each chain card, until that chain answers | The bar has no percentage, because we do not know one |
-| A picture | Plays once when it comes into view, then it stands still (`in-view.tsx`, `play-…` in `globals.css`): a line draws itself in 480 ms, a colour turns in base, a thing comes in 400 ms, a token runs along its line three times. Three cards take turns of 500 ms on wide screens. How Ajar works goes from the first subnet to the wallet | Tells what the picture means, in the order in which it happens. The story is told within 2 s and all is still within 5 s. Words never wait for it |
 | Waiting | `Skeleton` fades in and out, 1.2 s | The page has its size before it has its answers |
 | Answer | Each row settles from left to right, base per mark | Shows which chain just finished |
 | Result | Fades in and rises 8px, base. Each hack comes 45 ms after the one before, at most 8 of them | Draws the eye once, from the top |

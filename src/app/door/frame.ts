@@ -32,7 +32,7 @@ export const closingHeight = (text: number) => Math.max(460, Math.ceil((text + 1
 export const FOV = 26
 const EYE = 1.32 // how high the camera is
 const END = 0.35 // where the way ends, in front of the wall. The opening is wider than the window long before that
-const ROOM = 1.6 // how far behind the wall the first words inside stand
+export const ROOM = 1.6 // how far behind the wall the first words inside stand
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 // 0 up to a, 1 from b, and soft at both ends.

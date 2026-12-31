@@ -10,9 +10,9 @@ export type Found = ExposureView & { chainId: ChainId }
 
 export const contractUrl = (e: Found) => `${CHAINS[e.chainId].chain.blockExplorers?.default.url}/address/${e.contract}`
 
-export const HackHead = ({ hack: { name, date, stolen }, as: Heading = 'h2' }: { hack: Found; as?: 'h2' | 'p' }) => (
+export const HackHead = ({ hack: { name, date, stolen } }: { hack: Found }) => (
   <div className="flex flex-wrap items-baseline gap-x-3">
-    <Heading className="text-heading">{name}</Heading>
+    <h2 className="text-heading">{name}</h2>
     <p className="text-sm text-quiet">{formatDate(date)}, {stolenText(stolen)}</p>
   </div>
 )

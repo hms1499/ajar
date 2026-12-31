@@ -4,14 +4,12 @@ import { ChainLogo } from './logos.tsx'
 import { inset } from './styles.ts'
 
 // now: a hacked contract can take something today. open: it still has an approval, but there is nothing to take.
-// ours: Ajar itself, and the alerts that only Ajar sends. It has the colour of the door.
-export type Tone = 'plain' | 'open' | 'now' | 'unknown' | 'ours'
+export type Tone = 'plain' | 'open' | 'now' | 'unknown'
 const TONES: Record<Tone, { frame: string; tint: string }> = {
   plain: { frame: 'border-line', tint: 'bg-surface' },
   open: { frame: 'border-edge', tint: 'bg-surface' },
   now: { frame: 'border-hot', tint: 'bg-hot-tint' },
   unknown: { frame: 'border-dashed border-ink', tint: 'bg-warn-tint' },
-  ours: { frame: 'border-ours', tint: 'bg-ours text-on-ours' },
 }
 
 // enter: the panel comes in, after this many others.
@@ -67,14 +65,6 @@ export const ChainPanel = ({ id, tone, line, children }: { id: ChainId; tone: To
     </div>
     {children}
   </li>
-)
-
-// A part of a whole, with its words in it. What is gone stays as a broken line.
-export const Bar = ({ share, children }: { share: number; children: ReactNode }) => (
-  <div className="relative h-16">
-    {share < 1 && <span aria-hidden="true" className="absolute inset-0 rounded-lg border border-dashed border-edge" />}
-    <div className="relative flex h-full items-center justify-between gap-3 rounded-lg bg-ink px-5 text-ground" style={{ width: `${share * 100}%` }}>{children}</div>
-  </div>
 )
 
 // Stands where something we are waiting for will be, with the same size. className says how large.

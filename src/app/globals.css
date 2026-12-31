@@ -202,7 +202,7 @@
   .walk {
     --way: 200lvh; /* through the door. door.tsx knows it too */
     --stay: 120lvh; /* inside, until the first section is there */
-    height: calc(var(--wall) + var(--way) + var(--stay));
+    height: calc(var(--wall) + var(--way) + var(--stay) + var(--story, 0lvh)); /* --story: story/story.css */
   }
   /* The first words inside. Who did not walk in does not see them, because they would not be true. */
   .walk-line {
@@ -231,9 +231,6 @@
     height: 100lvh;
     padding-block: 0;
   }
-  .walk-inside li > :last-child {
-    clip-path: inset(0 calc((1 - var(--there, 1)) * 100%) 0 0); /* the bars grow while the visitor comes closer */
-  }
   .walk-end {
     display: block;
     position: absolute;
@@ -241,9 +238,6 @@
   }
   .walk #wallet {
     scroll-margin-top: 100lvh; /* a link to it leads to the top, where it can be seen */
-  }
-  .walk + * {
-    margin-top: -14lvh; /* the first section stands in the middle of the window, so there is room under it */
   }
   @media (width >= 64rem) and (height >= 48rem) {
     .walk-cue {
@@ -268,68 +262,6 @@
 }
 @keyframes over-wall {
   from { background-color: transparent; border-color: transparent; }
-}
-/* Each part of the home page rises into its place while it comes into view. This follows the hand too. A browser that cannot do it shows them at once. */
-@supports (animation-timeline: view()) {
-  @media screen and (prefers-reduced-motion: no-preference) {
-    .arrive > section > *,
-    .arrive > section > .grid > *,
-    .arrive > section > div > .grid > *,
-    .arrive > section > div > ul > li,
-    .arrive > section tbody > tr,
-    .arrive > section details {
-      animation: arrive cubic-bezier(0.23, 1, 0.32, 1) both;
-      animation-timeline: view();
-      animation-range: entry 0px entry calc(260px + var(--late, 0px));
-    }
-    /* What stands side by side comes from left to right, and a list from the top. */
-    .arrive :is(.grid, ul, tbody) > :nth-child(2) { --late: 70px; }
-    .arrive :is(.grid, ul, tbody) > :nth-child(3) { --late: 140px; }
-    .arrive :is(.grid, ul, tbody) > :nth-child(4) { --late: 210px; }
-    .arrive :is(.grid, tbody) > :nth-child(5) { --late: 280px; }
-  }
-}
-@keyframes arrive {
-  from { opacity: 0; transform: translateY(56px); }
-}
-/* A picture plays once, when somebody can see it (`in-view.tsx`). Until then it waits at its first moment, and without a script it is at its last. */
-/* Only what is drawn plays. Words never wait. --turn: when it is the turn of a card, --wait: of a part in it. */
-.group\/view:is([data-wait], [data-seen]) {
-  .play-draw,
-  .play-turn,
-  .play-flow,
-  .play-come {
-    animation-delay: calc(var(--turn, 0ms) + var(--wait, 0ms));
-    animation-fill-mode: backwards;
-    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  .play-draw { animation-name: draw; animation-duration: 480ms; }
-  .play-turn { animation-name: turn; animation-duration: 240ms; }
-  /* Three times and then still, so nothing keeps moving beside a text. */
-  .play-flow { animation-name: var(--flow, flow); animation-duration: 1.2s; animation-iteration-count: 3; animation-timing-function: linear; }
-  .play-come { animation-name: come; animation-duration: 400ms; animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
-}
-.group\/view[data-wait] :is(.play-draw, .play-turn, .play-flow, .play-come) {
-  animation-play-state: paused;
-}
-@keyframes flow {
-  from { left: 0; opacity: 0; }
-  20%, 80% { opacity: 1; }
-  to { left: 100%; opacity: 0; }
-}
-@keyframes flow-down {
-  from { top: 0; opacity: 0; }
-  20%, 80% { opacity: 1; }
-  to { top: 100%; opacity: 0; }
-}
-@keyframes draw {
-  from { scale: var(--from, 0 1); }
-}
-@keyframes turn {
-  from { background-color: var(--was, transparent); border-color: var(--was-line, var(--ink)); color: var(--ink); }
-}
-@keyframes come {
-  from { opacity: 0; translate: 0 var(--by, 8px); scale: 0.96; }
 }
 /* A filled button stands up from the page: light on its upper edge, shade on its lower one. */
 @utility raised {
