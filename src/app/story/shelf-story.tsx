@@ -5,25 +5,19 @@ import { Door, type Step } from '../door/door.tsx'
 import { part, WALK } from '../door/frame.ts'
 import { label } from '../styles.ts'
 import type { Room } from './room.ts'
-import { clock, HACKS, LEAVE, LONG, SAID, said } from './story.ts'
+import { clock, LEAVE, LONG, SAID, said } from './story.ts'
 import './story.css'
 
-type Props = { hero: ReactNode; hacks: number; rows: { name: string; date: string }[]; message: string; buttons: string[]; bot?: string }
+type Props = { hero: ReactNode; message: string; buttons: string[]; bot?: string }
 
-export function ShelfStory({ hero, hacks, rows, message, buttons, bot }: Props) {
+export function ShelfStory({ hero, message, buttons, bot }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const words = useRef<HTMLDivElement>(null)
-  const list = useRef<HTMLOListElement>(null)
   const room = useRef<Room>(null)
   const last = useRef<Step>(null)
   const parts: { when: string; title: string; text: string; more?: ReactNode }[] = [
-    { when: 'PoolTogether Pod Hack, 15 Dec 2026', title: '55 wallets lost USDC', text: 'Two weeks later, 53 were still exposed.' },
     { when: 'How it started', title: 'You approve an app', text: 'Its contract may now move your USDC. This never expires.' },
-    { when: 'Years later', title: 'The app is hacked', text: 'Your approval still works, now for the thief.' },
-    {
-      when: `The latest of ${hacks} hacks`, title: 'It keeps happening', text: 'What you receive later can be taken too.',
-      more: <ol ref={list} className="flex flex-col gap-2">{rows.map(({ name, date }) => <li key={name} className="flex max-w-xs items-baseline justify-between gap-4"><span>{name}</span><span className="text-sm text-soft">{date}</span></li>)}</ol>,
-    },
+    { when: 'PoolTogether Pod Hack, 15 Dec 2026', title: 'The app is hacked, and 55 wallets lose USDC', text: 'Your approval still works, now for the thief. Two weeks later, 53 were still exposed.' },
     {
       ...(bot
         ? { when: 'Free, on Telegram', title: 'Hear about the next hack', text: 'We look at your wallet every hour, and write only when something can be taken.' }
@@ -49,10 +43,6 @@ export function ShelfStory({ hero, hacks, rows, message, buttons, bot }: Props) 
         style.opacity = walks ? `${come * (1 - leave)}` : ''
         style.transform = walks ? `translateY(${(1 - come) * 28 - leave * 28}px)` : ''
       })
-      HACKS.forEach((when, i) => {
-        const row = list.current!.children[i] as HTMLElement | undefined
-        if (row) row.style.opacity = walks ? `${part(t, when - 0.05, when + 0.1)}` : ''
-      })
     }
     const tell = () => {
       const track = box.current!.closest<HTMLElement>('.walk')!
@@ -70,11 +60,11 @@ export function ShelfStory({ hero, hacks, rows, message, buttons, bot }: Props) 
         message, buttons, bot,
         ends: () => {
           const from = parseFloat(getComputedStyle(words.current!.closest('.walk-inside')!).paddingTop)
-          const [shelf, phone] = [3, 4].map(i => {
+          const [approve, hack, phone, revoke] = SAID.map((_, i) => {
             const lines = [...words.current!.children[i].children] as HTMLElement[]
             return lines.reduce((sum, line) => sum + line.offsetHeight, from + parseFloat(getComputedStyle(words.current!.children[i]).rowGap) * (lines.length - 1))
           })
-          return { shelf, phone }
+          return { shelf: Math.max(approve, hack, revoke), phone }
         },
         // Phones take a canvas away when memory is low. The words go on without it.
         onLost: () => {

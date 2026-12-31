@@ -3,7 +3,6 @@ import { coverage } from '../data.ts'
 import { exampleResult } from '../example.ts'
 import { toHacks } from '../hacks.ts'
 import { liveDataset } from '../live.ts'
-import { formatDate } from '../view.ts'
 import { Down } from './icons.tsx'
 import { Compared, MADE_UP, Questions } from './landing.tsx'
 import { FoundVelo } from './story/found.tsx'
@@ -29,14 +28,12 @@ export default async function Page() {
           </div>
           <WalletForm example={example.length > 0}><a href="#inside" className={`${linkAlone} walk-cue`}>See a real hack<Down /></a></WalletForm>
         </>}
-        hacks={hacks.length}
-        rows={hacks.slice(0, 4).reverse().map(({ name, date }) => ({ name: name.replace(/ Hack$/, ''), date: formatDate(date) }))}
         message={sent.text}
         buttons={sent.buttons?.flat().map(b => b.text) ?? []}
         bot={bot}
       />
-      <FoundVelo />
       <div className={`${page} after`}>
+        <FoundVelo />
         <Yours hacks={hacks.length} contracts={hacks.reduce((sum, h) => sum + h.contracts, 0)} bot={!!bot} />
         <Compared />
         <Questions covers={coverage(data)} />

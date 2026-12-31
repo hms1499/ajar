@@ -6,8 +6,8 @@ import { link } from './styles.ts'
 
 export const MADE_UP = '0x1234567890123456789012345678901234567890'
 
-export const Part = ({ title, text, children }: { title: string; text: string; children: ReactNode }) => (
-  <section className="flex min-w-0 flex-col gap-6">
+export const Part = ({ id, title, text, children }: { id?: string; title: string; text: string; children: ReactNode }) => (
+  <section id={id} className="flex min-w-0 flex-col gap-6">
     <div className="flex flex-col gap-4">
       <h2 className="text-display">{title}</h2>
       <p className="text-heading">{text}</p>

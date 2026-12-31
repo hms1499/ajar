@@ -98,7 +98,7 @@ export function Door({ hero, line, children, behind, onStep, leave = 0 }: { hero
       style.opacity = `${visible}`
       style.transform = `translateY(${below}px)`
     }
-    const [second, away, come] = [part(walk, 1.03, 1.2), part(walk, 1.38, 1.58), part(walk, 1.55, 1.78)] // the last two would meet on a phone
+    const [second, away, come] = [part(walk, 1.02, 1.15), part(walk, 1.45, 1.63), part(walk, 1.6, 1.82)] // the last two would meet on a phone
     show(said.current!.lastElementChild as HTMLElement, second, (1 - second) * 16)
     show(said.current!, 1 - away, -away * 0.24 * h)
     show(first.current!, come, (1 - come) * 0.26 * h)
@@ -120,7 +120,7 @@ export function Door({ hero, line, children, behind, onStep, leave = 0 }: { hero
       const before = stage.current!.offsetHeight - seen() // a wall that is higher than the window moves up first
       const gone = -track.current!.getBoundingClientRect().top - before
       const way = 2 * seen() // --way in globals.css
-      const stay = 1.2 * seen() // --stay in globals.css
+      const stay = 0.9 * seen() // --stay in globals.css
       return Math.min(1, Math.max(0, gone / way)) + Math.max(0, (gone - way) / stay) // over 2: the page goes on
     }
     const go = () => {

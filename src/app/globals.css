@@ -201,7 +201,7 @@
 @media screen and (prefers-reduced-motion: no-preference) and (height >= 34rem) and (scripting: enabled) {
   .walk {
     --way: 200lvh; /* through the door. door.tsx knows it too */
-    --stay: 120lvh; /* inside, until the first section is there */
+    --stay: 90lvh; /* inside, until the first section is there */
     height: calc(var(--wall) + var(--way) + var(--stay) + var(--story, 0lvh)); /* --story: story/story.css */
   }
   /* The first words inside. Who did not walk in does not see them, because they would not be true. */
