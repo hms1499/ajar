@@ -13,6 +13,8 @@ import { SERVICES } from './status/service.tsx'
 import { button, inset, label, link, linkAlone } from './styles.ts'
 import { Bar, Panel } from './ui.tsx'
 
+const at = (ms: number) => ({ '--wait': `${ms}ms` }) as CSSProperties // when a part of a picture plays
+
 export const MADE_UP = '0x1234567890123456789012345678901234567890'
 
 export const Part = ({ id, title, text, className = '', children }: { id?: string; title: string; text?: string; className?: string; children: ReactNode }) => (
@@ -60,7 +62,7 @@ function Link({ state }: { state: keyof typeof LINKS }) {
       <div className="flex w-16 flex-col items-center gap-2"><span className="relative grid size-14 place-items-center rounded-full border border-ink bg-ground"><Person />{state !== 'hacked' && <span className="absolute -right-1 -bottom-1">{token}</span>}</span>You</div>
       <div className="relative flex h-14 flex-1 items-center">
         <div className={`w-full border-t ${line}`} />
-        {state === 'hacked' && [0, 1, 2].map(i => <span key={i} className="play-flow absolute top-1/2 -translate-1/2" style={{ left: `${20 + i * 30}%`, '--wait': `${200 + i * 400}ms` } as CSSProperties}>{token}</span>)}
+        {state === 'hacked' && [0, 1, 2].map(i => <span key={i} className="play-flow absolute top-1/2 -translate-1/2" style={{ left: `${20 + i * 30}%`, ...at(200 + i * 400) }}>{token}</span>)}
         {state === 'gone' && <span className="play-draw absolute inset-x-1/3 h-2 bg-surface" />}
       </div>
       <div className="flex w-16 flex-col items-center gap-2"><span className={`grid size-14 place-items-center rounded-full border ${end}`}><Contract /></span>{state === 'hacked' ? 'Hacked contract' : 'Contract'}</div>
@@ -135,7 +137,7 @@ export const Velo = () => (
     <InView>
       <ol className="grid md:grid-cols-4">
         {VELO.map(([when, what], i) => (
-          <li key={when} className="relative flex flex-col gap-1 pb-6 pl-6 last:pb-0 md:pt-6 md:pr-6 md:pb-0 md:pl-0" style={{ '--wait': `${i * 300}ms` } as CSSProperties}>
+          <li key={when} className="relative flex flex-col gap-1 pb-6 pl-6 last:pb-0 md:pt-6 md:pr-6 md:pb-0 md:pl-0" style={at(i * 300)}>
             {i < VELO.length - 1 && <span aria-hidden="true" className="play-draw absolute top-0 left-0 origin-top-left bg-edge max-md:h-full max-md:w-px max-md:[--from:1_0] md:h-px md:w-full" />}
             <span aria-hidden="true" className={`play-turn absolute top-1 -left-2 size-4 rounded-full border-4 border-ground [--was-line:var(--ground)] [--was:var(--edge)] md:-top-2 md:left-0 ${i === 2 ? 'bg-brand' : 'bg-ink'}`} />
             <span className={label}>{when}</span>{what}
@@ -148,46 +150,49 @@ export const Velo = () => (
 )
 
 // A line between two parts of a picture: down on phones, across on wide screens. The dot runs the way the arrow points.
-const Wire = () => (
-  <div aria-hidden="true" className="relative mx-auto h-8 w-px bg-edge lg:mx-0 lg:h-px lg:w-full">
-    <span className="absolute size-2 rounded-full bg-brand opacity-0 max-lg:-left-1 lg:-top-1 max-lg:group-data-seen/view:animate-flow-down lg:group-data-seen/view:animate-flow" />
+const Wire = ({ wait }: { wait: number }) => (
+  <div aria-hidden="true" className="relative mx-auto h-8 w-px lg:mx-0 lg:h-px lg:w-full" style={at(wait)}>
+    <span className="play-draw absolute inset-0 origin-top-left bg-edge max-lg:[--from:1_0]" />
+    <span className="play-flow absolute size-2 rounded-full bg-brand opacity-0 max-lg:-left-1 max-lg:[--flow:flow-down] lg:-top-1" />
     <span className="absolute size-2 border-t border-r border-edge max-lg:bottom-0 max-lg:-left-1 max-lg:rotate-135 lg:-top-1 lg:right-0 lg:rotate-45" />
   </div>
 )
 
 const subnet = (n: number) => SERVICES.find(s => s.subnet === n)!.name
-const Step = ({ by, children }: { by?: number; children: ReactNode }) => (
-  <li className="relative flex items-baseline justify-between gap-3 border-l border-edge pb-4 pl-5 last:border-transparent last:pb-0">
-    <span aria-hidden="true" className={`absolute top-2 -left-1 size-2 rounded-full ${by ? 'bg-brand' : 'bg-ink'}`} />
+const Step = ({ by, wait, children }: { by?: number; wait: number; children: ReactNode }) => (
+  <li className="group/step relative flex items-baseline justify-between gap-3 pb-4 pl-5 last:pb-0" style={at(wait)}>
+    <span aria-hidden="true" className="play-draw absolute top-3 left-0 h-full w-px origin-top bg-edge [--from:1_0] group-last/step:hidden" />
+    <span aria-hidden="true" className={`play-turn absolute top-2 -left-1 size-2 rounded-full [--was:var(--edge)] ${by ? 'bg-brand' : 'bg-ink'}`} />
     <span>{by && <><span className="text-brand">{subnet(by)}</span>{' '}</>}{children}</span>
     {by && <span className={`${label} whitespace-nowrap`}>Subnet {by}</span>}
   </li>
 )
 
+// It plays in the order of the work: the subnets one after the other, the list, its locked copy, and the wallet.
 export const HowItWorks = ({ hacks, contracts, bot }: { hacks: number; contracts: number; bot: boolean }) => (
   <Part id="how" title="How Ajar works" text="Four Bittensor subnets search, prove and read. A person approves what they find.">
     <InView className="grid lg:grid-cols-[minmax(0,5fr)_1fr_minmax(0,3fr)_1fr_minmax(0,5fr)] lg:items-center">
       <div className="flex flex-col gap-4">
         <Panel className="flex flex-col gap-4">
           <h3 className="text-amount">New hacks</h3>
-          <ol><Step by={22}>finds the report</Step><Step by={67}>names the contract</Step><Step by={19}>looks for proof</Step><Step>A person approves</Step></ol>
+          <ol><Step by={22} wait={0}>finds the report</Step><Step by={67} wait={150}>names the contract</Step><Step by={19} wait={300}>looks for proof</Step><Step wait={450}>A person approves</Step></ol>
         </Panel>
         <Panel><h3 className="text-amount">Known hacks</h3><p className="text-soft">The public list of Revoke.cash</p></Panel>
       </div>
-      <Wire />
-      <div className="relative flex flex-col items-center">
-        <Panel tone="ours" className="flex w-full flex-col items-center gap-2 text-center">
+      <Wire wait={500} />
+      <div className="relative flex flex-col items-center" style={at(750)}>
+        <Panel tone="ours" className="play-turn flex w-full flex-col items-center gap-2 text-center [--was-line:var(--edge)] [--was:var(--surface)]">
           <p className="text-wordmark">Ajar</p>
           <p><span className="block text-heading">{hacks} hacks</span>{contracts} contracts</p>
         </Panel>
         {/* Below the block and out of the row, so the lines meet the middle of the block. */}
-        <p className="flex flex-col items-center text-center text-sm text-soft lg:absolute lg:top-full"><span aria-hidden="true" className="h-6 w-px bg-edge" /><span><span className="text-brand">{subnet(75)}</span> keeps a locked copy of what we proved</span><span className="text-quiet">Subnet 75</span></p>
+        <p className="flex flex-col items-center text-center text-sm text-soft lg:absolute lg:top-full"><span aria-hidden="true" className="play-draw h-6 w-px origin-top bg-edge [--from:1_0]" /><span><span className="text-brand">{subnet(75)}</span> keeps a locked copy of what we proved</span><span className="text-quiet">Subnet 75</span></p>
       </div>
-      <Wire />
+      <Wire wait={900} />
       <div className="flex flex-col gap-4">
         <Panel className="flex flex-col gap-4">
           <h3 className="text-amount">Your wallet, on six chains</h3>
-          <div className="flex flex-wrap gap-3">{CHAIN_IDS.map(id => <ChainLogo key={id} id={id} size={32} named />)}</div>
+          <div className="flex flex-wrap gap-3">{CHAIN_IDS.map((id, i) => <span key={id} className="play-come" style={at(1050 + i * 50)}><ChainLogo id={id} size={32} named /></span>)}</div>
           <p className="flex flex-wrap items-baseline justify-between gap-x-3"><span><span className="text-brand">{subnet(19)}</span> reads your approvals</span><span className={label}>Subnet 19</span></p>
         </Panel>
         {bot && <Panel><h3 className="text-amount">Your Telegram</h3><p className="text-soft">We look again every hour</p></Panel>}
@@ -247,5 +252,14 @@ export const Questions = ({ covers }: { covers: string }) => (
         </details>
       ))}
     </div>
+  </section>
+)
+
+// The last scene is set like the first words behind the door, and its button leads back out through it.
+export const Ending = () => (
+  <section className="flex min-h-[70lvh] flex-col items-center justify-center gap-6 text-center">
+    <h2 className="text-display">Is one of your doors still open?</h2>
+    <p className="text-soft">It takes a few seconds. There is nothing to connect, and nothing to sign.</p>
+    <a href="#check" className={button.primary}>Check a wallet</a>
   </section>
 )

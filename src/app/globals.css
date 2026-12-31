@@ -132,25 +132,12 @@
   --animate-enter: enter 240ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
   --animate-scan: scan 1.2s ease-in-out infinite;
   --animate-wait: scan 1.2s ease-in-out infinite;
-  /* Three times and then still, so nothing keeps moving beside a text. */
-  --animate-flow: flow 1.2s linear 3 backwards;
-  --animate-flow-down: flow-down 1.2s linear 3 backwards;
   --animate-slide: slide 1.2s ease-in-out infinite;
   @keyframes enter {
     from { opacity: 0; transform: translateY(8px); }
   }
   @keyframes scan {
     50% { opacity: 0.25; }
-  }
-  @keyframes flow {
-    from { left: 0; opacity: 0; }
-    20%, 80% { opacity: 1; }
-    to { left: 100%; opacity: 0; }
-  }
-  @keyframes flow-down {
-    from { top: 0; opacity: 0; }
-    20%, 80% { opacity: 1; }
-    to { top: 100%; opacity: 0; }
   }
   @keyframes slide {
     from { transform: translateX(-100%); }
@@ -296,10 +283,10 @@
       animation-range: entry 0px entry calc(260px + var(--late, 0px));
     }
     /* What stands side by side comes from left to right, and a list from the top. */
-    .arrive :is(.grid, ul) > :nth-child(2) { --late: 70px; }
-    .arrive :is(.grid, ul) > :nth-child(3) { --late: 140px; }
-    .arrive :is(.grid, ul) > :nth-child(4) { --late: 210px; }
-    .arrive .grid > :nth-child(5) { --late: 280px; }
+    .arrive :is(.grid, ul, tbody) > :nth-child(2) { --late: 70px; }
+    .arrive :is(.grid, ul, tbody) > :nth-child(3) { --late: 140px; }
+    .arrive :is(.grid, ul, tbody) > :nth-child(4) { --late: 210px; }
+    .arrive :is(.grid, tbody) > :nth-child(5) { --late: 280px; }
   }
 }
 @keyframes arrive {
@@ -318,11 +305,22 @@
   }
   .play-draw { animation-name: draw; animation-duration: 480ms; }
   .play-turn { animation-name: turn; animation-duration: 240ms; }
-  .play-flow { animation-name: flow; animation-duration: 1.2s; animation-iteration-count: 3; animation-timing-function: linear; }
+  /* Three times and then still, so nothing keeps moving beside a text. */
+  .play-flow { animation-name: var(--flow, flow); animation-duration: 1.2s; animation-iteration-count: 3; animation-timing-function: linear; }
   .play-come { animation-name: come; animation-duration: 400ms; animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
 }
 .group\/view[data-wait] :is(.play-draw, .play-turn, .play-flow, .play-come) {
   animation-play-state: paused;
+}
+@keyframes flow {
+  from { left: 0; opacity: 0; }
+  20%, 80% { opacity: 1; }
+  to { left: 100%; opacity: 0; }
+}
+@keyframes flow-down {
+  from { top: 0; opacity: 0; }
+  20%, 80% { opacity: 1; }
+  to { top: 100%; opacity: 0; }
 }
 @keyframes draw {
   from { scale: var(--from, 0 1); }

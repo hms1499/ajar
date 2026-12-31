@@ -6,9 +6,8 @@ import { formatDate } from '../view.ts'
 import { Door } from './door/door.tsx'
 import { HackList } from './hack-list.tsx'
 import { Arrow } from './icons.tsx'
-import { Alerts, Compared, HowItWorks, Part, Questions, Risk, Tells, TwoDays, Velo } from './landing.tsx'
+import { Alerts, Compared, Ending, HowItWorks, Part, Questions, Risk, Tells, TwoDays, Velo } from './landing.tsx'
 import { button, label, page } from './styles.ts'
-import { Notice } from './ui.tsx'
 import { WalletForm } from './wallet-form.tsx'
 
 export default async function Page() {
@@ -45,9 +44,7 @@ export default async function Page() {
         <HowItWorks hacks={hacks.length} contracts={contracts} bot={!!bot} />
         <Compared />
         <Questions covers={coverage(data)} />
-        <Notice title="Is one of your doors still open?" action={<a href="#check" className={button.primary}>Check a wallet</a>}>
-          It takes a few seconds. There is nothing to connect, and nothing to sign.
-        </Notice>
+        <Ending />
       </div>
     </main>
   )
