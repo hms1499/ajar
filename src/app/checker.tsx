@@ -262,7 +262,7 @@ export function ChainCard({ id, view, hacks }: { id: ChainId; view?: ChainView; 
     <ChainPanel id={id} tone={tone} line={<span className={`text-sm ${words}`}>{text}</span>}>
       {/* The bar stands where the number will be, so the card keeps its height. */}
       <div className="mt-auto flex h-5 items-center text-sm text-quiet">
-        {view ? `${hacks} hacks` : <div className="h-1 w-full overflow-hidden rounded-full bg-cell-off"><div className="h-full w-1/3 animate-slide rounded-full bg-bar" /></div>}
+        {view ? `${hacks} hacks ${state === 'unknown' ? 'not checked' : 'checked'}` : <div className="h-1 w-full overflow-hidden rounded-full bg-cell-off"><div className="h-full w-1/3 animate-slide rounded-full bg-bar" /></div>}
       </div>
     </ChainPanel>
   )

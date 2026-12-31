@@ -50,7 +50,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
               {groups.map(([name, links]) => (
                 <div key={name}>
                   <h2 className="text-ink">{name}</h2>
-                  <ul>{links.map(([text, href]) => <li key={href}><a href={href} className={navLink}>{text}</a></li>)}</ul>
+                  <ul>{links.map(([text, href]) => <li key={href}><a href={href} className={`${navLink} lg:min-h-8`}>{text}</a></li>)}</ul>
                 </div>
               ))}
             </nav>

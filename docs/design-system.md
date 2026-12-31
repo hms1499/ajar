@@ -215,7 +215,7 @@ From `styles.ts`: `button`, `iconButton`, `link`, `linkAlone`, `field`, `fieldBo
 | Component | File | States |
 |---|---|---|
 | Wallet field | `wallet-form.tsx` | Empty, filled, focus, looking up a name, invalid (red border, and the field gets the focus. A press on an empty field asks for an address, and does not call it wrong), checking again. Takes an address or an ENS name. 16px, because Safari on iPhones zooms in below that. A press on Check before the script has loaded is kept. The field has no name, so the wallet cannot get into the URL |
-| Chain card | `checker.tsx` | Reading, nothing found, could not check, open approvals. The bar is there only while we read, and then the number of hacks takes its place |
+| Chain card | `checker.tsx` | Reading, nothing found, could not check, open approvals. The bar is there only while we read, and then the number of hacks that were checked takes its place |
 | Hack with its approvals | `checker.tsx` | A heading, one row for each approval, and what happened. After a visit to Revoke.cash: reading again, still open, could not read. More than ten rows open on request |
 | Door, closing door | `door/door.tsx` | Says that an old approval is like this door, before anybody touches it. Loading and no WebGL: a picture and the words. Ready: the door can be pushed. The place of the door is in `door/frame.ts` and in `globals.css`; change both together |
 | Share image | `opengraph-image.jpg` | One for every page: the headline and the door at night |

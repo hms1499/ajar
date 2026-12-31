@@ -108,6 +108,8 @@ test('a chain card is red only when something there can be taken now', () => {
   expect(card(view(...example))).toContain('text-hot')
   expect(card(view(example[1]))).not.toContain('hot')
   expect(card(view(example[1]))).toContain('1 open approval')
+  expect(card(view())).toContain('1 hacks checked') // not "1 open approval, 1 hacks", which reads as if all of them had it
+  expect(card({ ...view(), state: 'unknown' })).toContain('1 hacks not checked')
   expect(card(view())).not.toContain('animate-slide') // the bar says that we are reading, and nothing else
   expect(renderToStaticMarkup(<ChainCard id={1} hacks={1} />)).toContain('animate-slide')
 })
