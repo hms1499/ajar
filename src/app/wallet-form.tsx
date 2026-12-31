@@ -2,9 +2,11 @@
 import { type ReactNode, useRef, useState } from 'react'
 import { useFormStatus } from 'react-dom'
 import type { Address } from 'viem'
+import { CHAIN_IDS } from '../chains.ts'
 import { parseWallet } from '../wallet.ts'
 import { askName } from './ask-name.ts'
 import { Arrow, Search } from './icons.tsx'
+import { ChainLogos } from './logos.tsx'
 import { button, fieldBox, input as inputLook, linkAlone } from './styles.ts'
 
 const INVALID = 'That is not a wallet address or an ENS name. An address is 0x followed by 40 characters. If yours looks right, check it for a typo.'
@@ -36,26 +38,31 @@ export function WalletForm({ wallet, again, invalid, example, children }: { wall
 
   return (
     <form action={check} noValidate className="flex flex-col gap-2">
-      <label htmlFor="wallet" className={again ? 'sr-only' : undefined}>Wallet address or ENS name</label>
+      <label htmlFor="wallet" className="sr-only">Wallet address or ENS name</label>
       <div className={`${fieldBox} ${error ? 'border-hot' : 'border-edge hover:border-ink'}`}>
         <span className="pointer-events-none pl-3 text-quiet"><Search /></span>
         <input
           ref={input}
           id="wallet"
           type="text"
-          placeholder={again ? 'Your own wallet, 0x…' : '0x… or name.eth'}
+          placeholder={again ? 'Your own wallet' : 'Wallet or ENS name'}
           defaultValue={text}
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
           aria-invalid={!!error}
           aria-describedby={error ? 'wallet-error' : undefined}
-          className={`${inputLook} font-mono`}
+          className={`${inputLook} font-mono placeholder:font-sans`}
         />
         <Submit again={!!wallet} />
       </div>
       {error && <p id="wallet-error" role="alert" className="animate-enter font-medium text-hot">{error}</p>}
-      {!again && <p className="text-soft">Free and read-only. We never ask you to connect or sign.</p>}
+      {!again && (
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <p className="text-sm text-quiet">Free and read-only. Nothing to connect or sign.</p>
+          <ChainLogos ids={CHAIN_IDS} />
+        </div>
+      )}
       <div className="flex flex-wrap gap-x-6 empty:hidden">
         {example && <a href="/check#example" className={linkAlone}>See an example result</a>}
         {children}
@@ -64,8 +71,8 @@ export function WalletForm({ wallet, again, invalid, example, children }: { wall
   )
 }
 
-// Finding the wallet of a name takes a moment.
+// Finding the wallet of a name takes a moment. On phones the arrow makes room for the words in the field.
 function Submit({ again }: { again: boolean }) {
   const { pending } = useFormStatus()
-  return <button type="submit" disabled={pending} className={button.inField}>{pending ? 'Looking up' : again ? 'Check again' : <>Check <Arrow /></>}</button>
+  return <button type="submit" disabled={pending} className={button.inField}>{pending ? 'Looking up' : again ? 'Check again' : <>Check <span className="max-sm:hidden"><Arrow /></span></>}</button>
 }

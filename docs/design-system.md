@@ -139,11 +139,11 @@ These are all the steps there are. The number is the one in the class name: `gap
 
 - 44px high, 12px corners, a magnifying glass on the left. While someone types, a 2px `ink` line stands inside the edge, so nothing moves.
 - `field` is a filter: `fill`, and no border. Its words stand in it, and its label is there for screen readers.
-- `fieldBox` is the wallet field: `ground` with an `edge` border, and the button inside. It has a border because it is the one thing we ask for, and because it stands on the wall.
+- `fieldBox` is the wallet field: `ground` with an `edge` border, and the button inside. Its name stands in it, and its label is there for screen readers. What is typed is in mono. Under it, except on a result, are one note and the logos of the chains we read. It has a border because it is the one thing we ask for, and because it stands on the wall.
 
 ## Header
 
-- 72px high from 1024px up, 64px below. The mark is on the left, the menu in the middle, the theme and GitHub on the right. GitHub is a quiet link: it leads away, so it must not be the loudest thing there.
+- 72px high from 1024px up, 64px below. The mark is on the left, the menu in the middle, the theme and GitHub on the right. GitHub is its mark in a quiet button, like the theme beside it, and opens in a new tab: it leads away, so it must not be the loudest thing there.
 - It stays in view while the page moves, except on a window lower than 30rem, where it would cover too much.
 - The page a visitor is on is `ink` with a line under it. The line grows from the left under the mouse.
 - On the home page it is clear, because the wall reaches up behind it. It fills when the door reaches it, or within the first 80px when nobody walks or the wall is higher than the window.
@@ -155,7 +155,7 @@ These are all the steps there are. The number is the one in the class name: `gap
 - Lines, not shadows, separate things. Only a filled button has a shadow.
 - Below 1024px, tables become stacked rows with every value still visible. Nothing scrolls sideways.
 - On `/` the wall is as high as the window, or higher when its text needs that. What is inside stands in the middle of the window.
-- The first screen has one button and two links under it: an example result, and "See a real hack", which leads through the door. The second one says that the page goes on, so it is there on every window in which the door can be walked through.
+- The first screen asks one question in two lines, says in one line what we check, and has the field. We check common tokens and not every token, so the line says "common". It has one button and two links under it: an example result, and "See a real hack", which leads through the door. The second one says that the page goes on, so it is there on every window in which the door can be walked through.
 - On `/` and after a revoke, the text stands on the wall. From 1024px it takes the left side, at most 620px wide. Below that the order is headline, door, details.
 - A result: the field and the verdict, then the hacks on the left and the six chain cards on the right, then alerts and what we checked. On phones it is one column: verdict, hacks, chain cards, alerts, what we checked. When nothing was found, alerts are the next step and come before the chain cards.
 - **The home page tells one story, and the visitor is in it.** They open a door that was left ajar and walk in, and read "You just walked in. So did the thief." One shelf stays in place, and the scroll changes what stands on it: you approve an app, the app is hacked and one transaction takes USDC from 55 wallets, the phone tells you about the next hack, you revoke. The coins are taken once. Then they walk back out, and the wallet field stands under a new question: "Is one of your doors still open?"

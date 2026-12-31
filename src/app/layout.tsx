@@ -4,9 +4,9 @@ import type { ReactNode } from 'react'
 import { SITE } from '../alerts/messages.ts'
 import { liveDataset } from '../live.ts'
 import { formatDate } from '../view.ts'
-import { Mark } from './icons.tsx'
+import { GitHub, Mark } from './icons.tsx'
 import { Nav } from './nav.tsx'
-import { button, navLink, page } from './styles.ts'
+import { iconButton, navLink, page } from './styles.ts'
 import { ThemeToggle, themeScript } from './theme-toggle.tsx'
 import './globals.css'
 
@@ -38,7 +38,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
             <Nav alerts={!!process.env.TELEGRAM_BOT_NAME} />
             <div className="ml-auto flex items-center gap-1 sm:gap-2">
               <ThemeToggle />
-              <a href={REPO} className={`${navLink} pl-2 max-sm:hidden`}>GitHub</a>
+              <a href={REPO} target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub. Opens in a new tab" className={`${iconButton} -mr-3 max-sm:hidden`}><GitHub /></a>
             </div>
           </div>
         </header>

@@ -22,9 +22,12 @@ export default async function Page() {
       <ShelfStory
         hero={<>
           {/* The story ends here too, and then asks its question in the place of the title. */}
-          <div className="story-heads">
-            <h1 className="text-display">Find out if a hacked contract can still take your tokens or NFTs</h1>
-            <p aria-hidden="true" className="story-last text-display">Is one of your doors still open?</p>
+          <div className="flex flex-col gap-4">
+            <div className="story-heads">
+              <h1 className="text-display">Can a hacked contract still take your tokens?</h1>
+              <p aria-hidden="true" className="story-last text-display">Is one of your doors still open?</p>
+            </div>
+            <p className="text-soft">Paste a wallet. We check common tokens and NFTs against {hacks.length} hacks.</p>
           </div>
           <WalletForm example={example.length > 0}><a href="#inside" className={`${linkAlone} walk-cue`}>See a real hack<Down /></a></WalletForm>
         </>}

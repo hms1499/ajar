@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vitest'
 import { asked } from '../src/app/check/asked.ts'
+import { CHAINS } from '../src/chains.ts'
 import { ChainCard, Exposures, TelegramAlerts } from '../src/app/checker.tsx'
 import { WalletForm } from '../src/app/wallet-form.tsx'
 import { loadDataset } from '../src/data.ts'
@@ -29,6 +30,12 @@ test('the address of a result says which wallet it is for, and anything else is 
   expect(asked('#')).toBeNull()
   expect(asked('#nonsense')).toBe('invalid')
   expect(asked(`#${wallet.replace('d8dA', 'D8da')}`)).toBe('invalid') // the checksum finds the typo
+})
+
+test('the field has a name for screen readers, and names the chains we read', () => {
+  const html = renderToStaticMarkup(<WalletForm />)
+  expect(html).toContain('<label for="wallet" class="sr-only">Wallet address or ENS name</label>')
+  for (const { name } of Object.values(CHAINS)) expect(html).toContain(`alt="${name}"`)
 })
 
 test('an address that is no wallet gets the field and the reason', () => {

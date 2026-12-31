@@ -102,7 +102,7 @@ test('the home page says what an approval is, and which subnets do the work', as
 test('the home page tells its story in order, and what is there to be read comes after it', async () => {
   vi.stubEnv('TELEGRAM_BOT_NAME', 'some_bot')
   const text = words(await home())
-  const story = ['Find out if', 'You just walked in. So did the thief.', 'You approve an app', 'The app is hacked', 'Hear about the next hack', 'You revoke', 'How Ajar found the Velo hack', 'Then it looks at your wallet', 'Ajar and Revoke.cash', 'Questions']
+  const story = ['Can a hacked contract still take your tokens?', 'We check common tokens and NFTs against', 'You just walked in. So did the thief.', 'You approve an app', 'The app is hacked', 'Hear about the next hack', 'You revoke', 'How Ajar found the Velo hack', 'Then it looks at your wallet', 'Ajar and Revoke.cash', 'Questions']
   const places = story.map(part => text.indexOf(part))
   expect(places).not.toContain(-1)
   expect(places).toEqual(places.toSorted((a, b) => a - b))
