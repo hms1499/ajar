@@ -55,7 +55,7 @@ export function WalletForm({ wallet, again, invalid, example, children }: { wall
         <Submit again={!!wallet} />
       </div>
       {error && <p id="wallet-error" role="alert" className="animate-enter font-medium text-hot">{error}</p>}
-      {!again && <p className="text-quiet">Free and read-only. We never ask you to connect or sign.</p>}
+      {!again && <p className="text-soft">Free and read-only. We never ask you to connect or sign.</p>}
       <div className="flex flex-wrap gap-x-6 empty:hidden">
         {example && <a href="/check#example" className={linkAlone}>See an example result</a>}
         {children}

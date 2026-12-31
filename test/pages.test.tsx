@@ -102,7 +102,7 @@ test('the home page says what an approval is, and which subnets do the work', as
 test('the home page tells its story in order, and what is there to be read comes after it', async () => {
   vi.stubEnv('TELEGRAM_BOT_NAME', 'some_bot')
   const text = words(await home())
-  const story = ['Find out if', 'You just walked in. So did the thief.', 'You approve an app', 'The app is hacked, and 55 wallets lose USDC', 'Hear about the next hack', 'You revoke', 'How Ajar found the Velo hack', 'Then it looks at your wallet', 'Ajar and Revoke.cash', 'Questions']
+  const story = ['Find out if', 'You just walked in. So did the thief.', 'You approve an app', 'The app is hacked', 'Hear about the next hack', 'You revoke', 'How Ajar found the Velo hack', 'Then it looks at your wallet', 'Ajar and Revoke.cash', 'Questions']
   const places = story.map(part => text.indexOf(part))
   expect(places).not.toContain(-1)
   expect(places).toEqual(places.toSorted((a, b) => a - b))
@@ -113,7 +113,7 @@ test('the home page tells its story in order, and what is there to be read comes
 test('the home page claims no more than we can show', async () => {
   vi.stubEnv('TELEGRAM_BOT_NAME', 'some_bot')
   const text = words(await home())
-  for (const said of ['That day we checked it by hand.', 'One case, not a statistic.', 'The hack is real. The wallet is made up.', 'Nobody can promise that', 'On 25 Dec 2026, 86,537 NFT approvals']) expect(text).toContain(said)
+  for (const said of ['One transaction takes USDC from 55 wallets.', 'That day we checked it by hand.', 'One case, not a statistic.', 'The hack is real. The wallet is made up.', 'Nobody can promise that', 'On 25 Dec 2026, 86,537 NFT approvals']) expect(text).toContain(said)
 })
 
 test('prices of Revoke.cash say in the same cell what is free there', async () => {

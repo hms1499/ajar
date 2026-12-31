@@ -18,3 +18,20 @@ test('every text style is in the design system, and pages use nothing else', () 
     expect(readFileSync(file, 'utf8').match(/\b(text-\[[\d.]+(px|r?em)\]|leading-[\w[]+|tracking-[\w[]+|font-(semibold|bold)|max-w-\[\d+ch\])/g), file).toBeNull()
   }
 })
+
+// What does the same job has the same size on every page.
+test('the largest style is only on the wall of the home page, and a quiet sentence is a small one', () => {
+  const wall = ['src/app/page.tsx', 'src/app/door/door.tsx', 'src/app/story/shelf-story.tsx']
+  for (const file of globSync('src/app/**/*.tsx')) {
+    const code = readFileSync(file, 'utf8')
+    if (!wall.includes(file)) expect(code, file).not.toContain('text-display')
+    expect([...code.matchAll(/<p className="([^"]*\btext-quiet\b[^"]*)"/g)].map(m => m[1]).filter(look => !look.includes('text-sm')), file).toEqual([])
+  }
+})
+
+test('a heading of the same level has the same size on every page', () => {
+  const sizes: Record<string, RegExp> = { h1: /text-(title|display)/, h2: /text-(title|heading|display)/, h3: /text-amount/ }
+  for (const file of globSync('src/app/**/*.tsx').filter(f => f !== 'src/app/layout.tsx')) { // the footer is small, with its headings
+    for (const [tag, level] of readFileSync(file, 'utf8').matchAll(/<(h[123])\b[^>]*>/g)) expect(tag, file).toMatch(sizes[level])
+  }
+})

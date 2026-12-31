@@ -73,15 +73,16 @@ These are all the text styles there are. Each is a token in `globals.css` with i
 
 | Style | Size / line | Use |
 |---|---|---|
-| `text-display` | 32–52 / 1.09, weight 500 | Home: the heading, each sentence of the story, and the parts after it |
-| `text-title` | 28–40 / 1.2, weight 500 | Page heading, verdict |
-| `text-heading` | 24 / 1.25, weight 500 | Sections, the name of a panel, the key figures of a page |
-| `text-amount` | 20 / 1.25, weight 500 | The value a panel is about, the name of a small panel |
+| `text-display` | 32–52 / 1.09, weight 500 | Home, on the wall and nowhere else: the heading, and the sentences of the story |
+| `text-title` | 28–40 / 1.2, weight 500 | The heading of a page, a verdict, and the parts of the home page that are there to be read |
+| `text-heading` | 24 / 1.25, weight 500 | Sections, the name of a panel, and the line under a sentence of the story |
+| `text-amount` | 20 / 1.25, weight 500 | The name of one thing among others: a stop, a fact, a question, a kind of message. The figures of a panel |
 | `text-wordmark` | 20 / 1.4, weight 600, -0.025em | "Ajar" in the header, nothing else |
 | `text-body` | 16 / 1.5 | Text, names, fields and buttons |
 | `text-sm` | 14 / 1.43 | Notes, table headers, names of figures. Together with `quiet`, because two pixels alone are not a difference |
 | `text-code` | 13 / 1.625 | Addresses and commands, in mono |
 
+- **One job, one size, on every page.** What does the same job has the same size, also on the home page: a heading is `text-title`, the line under it is `text-body` in `soft`, and a note is `text-sm` in `quiet`. Until 31 December 2026 the lower half of the home page had the sizes of the story, so its headings were larger than the heading of any other page. A cell or a sentence has one size, and weight and colour tell its parts apart. Only a heading may have a note beside it. `test/type.test.ts` checks it.
 - **Weight.** 500 for what leads: the four large styles have it built in, and so has a word that leads the text after it, a state that needs attention, and an error. 400 for the rest. 600 is the wordmark. There is no bold. Headings had 400 at first, and then a long page had no levels.
 - **Size and colour make the other levels.** A name is `ink`, what belongs to it is `soft`, what can be skipped is `quiet`.
 - **No capitals and no letter spacing.** A label is a short word in sentence case.
@@ -157,7 +158,7 @@ These are all the steps there are. The number is the one in the class name: `gap
 - The first screen has one button and two links under it: an example result, and "See a real hack", which leads through the door. The second one says that the page goes on, so it is there on every window in which the door can be walked through.
 - On `/` and after a revoke, the text stands on the wall. From 1024px it takes the left side, at most 620px wide. Below that the order is headline, door, details.
 - A result: the field and the verdict, then the hacks on the left and the six chain cards on the right, then alerts and what we checked. On phones it is one column: verdict, hacks, chain cards, alerts, what we checked. When nothing was found, alerts are the next step and come before the chain cards.
-- **The home page tells one story, and the visitor is in it.** They open a door that was left ajar and walk in, and read "You just walked in. So did the thief." One shelf stays in place, and the scroll changes what stands on it: you approve an app, the app is hacked and 55 wallets lose USDC, the phone tells you about the next hack, you revoke. The coins are taken once. Then they walk back out, and the wallet field stands under a new question: "Is one of your doors still open?"
+- **The home page tells one story, and the visitor is in it.** They open a door that was left ajar and walk in, and read "You just walked in. So did the thief." One shelf stays in place, and the scroll changes what stands on it: you approve an app, the app is hacked and one transaction takes USDC from 55 wallets, the phone tells you about the next hack, you revoke. The coins are taken once. Then they walk back out, and the wallet field stands under a new question: "Is one of your doors still open?"
 - **After the story comes how Ajar works**, told with the one hack that it found by itself: six stops, all there at once. It is the first part that is there to be read. Then what it does with your wallet, Ajar and Revoke.cash, questions. An earlier order was learned from [revoke.cash](https://revoke.cash), and showing instead of telling from [altana.network](https://www.altana.network), both on 31 December 2026. Not taken: quotes and numbers of users, because we have none to show.
 - **We claim no more than the ledger says.** The Velo case has its times, says that we checked the proof by hand that day, and that it is one case. The phone says that its wallet is made up.
 - **The door does not shut in the story.** Only its light goes out. The door shuts when a real approval is gone.

@@ -8,7 +8,7 @@ import { SERVICES } from '../status/service.tsx'
 import { label, linkAlone } from '../styles.ts'
 
 const Fact = ({ title, children }: { title: string; children: ReactNode }) => (
-  <li className="flex flex-col items-start gap-3 border-t border-edge pt-5"><h3 className="text-heading">{title}</h3>{children}</li>
+  <li className="flex flex-col items-start gap-3 border-t border-edge pt-5"><h3 className="text-amount">{title}</h3>{children}</li>
 )
 const Subnet = ({ n }: { n: number }) => <><span className="text-brand">{SERVICES.find(s => s.subnet === n)!.name}</span> (Subnet {n})</>
 

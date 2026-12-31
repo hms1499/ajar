@@ -17,7 +17,7 @@ export function ShelfStory({ hero, message, buttons, bot }: Props) {
   const last = useRef<Step>(null)
   const parts: { when: string; title: string; text: string; more?: ReactNode }[] = [
     { when: 'How it started', title: 'You approve an app', text: 'Its contract may now move your USDC. This never expires.' },
-    { when: 'PoolTogether Pod Hack, 15 Dec 2026', title: 'The app is hacked, and 55 wallets lose USDC', text: 'Your approval still works, now for the thief. Two weeks later, 53 were still exposed.' },
+    { when: 'PoolTogether Pod Hack, 15 Dec 2026', title: 'The app is hacked', text: 'Your approval still works, now for the thief. One transaction takes USDC from 55 wallets. Two weeks later, 53 were still exposed.' },
     {
       ...(bot
         ? { when: 'Free, on Telegram', title: 'Hear about the next hack', text: 'We look at your wallet every hour, and write only when something can be taken.' }

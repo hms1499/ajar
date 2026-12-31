@@ -1,4 +1,4 @@
-// What is there to be read on the home page, after the story (story/). It follows a story that is told in large words, so its headings are as large.
+// What is there to be read on the home page, after the story (story/). Its text has the same sizes as on every other page.
 import type { ReactNode } from 'react'
 import { REVOKE_NOTE } from '../view.ts'
 import { Down } from './icons.tsx'
@@ -8,9 +8,9 @@ export const MADE_UP = '0x1234567890123456789012345678901234567890'
 
 export const Part = ({ id, title, text, children }: { id?: string; title: string; text: string; children: ReactNode }) => (
   <section id={id} className="flex min-w-0 flex-col gap-6">
-    <div className="flex flex-col gap-4">
-      <h2 className="text-display">{title}</h2>
-      <p className="text-heading">{text}</p>
+    <div className="flex flex-col gap-3">
+      <h2 className="text-title">{title}</h2>
+      <p className="text-soft">{text}</p>
     </div>
     {children}
   </section>
@@ -26,18 +26,18 @@ const ROWS = [
 ] as const
 
 const Cell = ({ value: [big, small] }: { value: readonly [string, string] }) => (
-  <td className="px-2 py-6 sm:px-3"><span className={`text-heading ${big === 'No' ? 'text-quiet' : ''}`}>{big}</span> <span className="text-sm text-quiet max-sm:block">{small}</span></td>
+  <td className="px-2 py-4 sm:px-3"><span className={big === 'No' ? 'text-soft' : 'font-medium'}>{big}</span> <span className="text-soft max-sm:block">{small}</span></td>
 )
 
 export const Compared = () => (
   <Part title="Ajar and Revoke.cash" text="Use Revoke.cash to clean up a wallet, and Ajar to hear about the next hack.">
     <table className="w-full border-b border-line text-left">
       <thead>
-        <tr>{['', 'Ajar', 'Revoke.cash'].map(h => <th key={h} scope="col" className={`w-1/3 px-2 py-2 font-normal max-sm:text-sm sm:px-3 ${h === 'Ajar' ? 'text-brand' : ''}`}>{h || <span className="sr-only">What</span>}</th>)}</tr>
+        <tr>{['', 'Ajar', 'Revoke.cash'].map(h => <th key={h} scope="col" className={`w-1/3 px-2 py-2 text-sm font-normal sm:px-3 ${h === 'Ajar' ? 'text-brand' : 'text-quiet'}`}>{h || <span className="sr-only">What</span>}</th>)}</tr>
       </thead>
       <tbody>
         {ROWS.map(([what, ajar, revoke]) => (
-          <tr key={what} className="border-t border-line align-baseline"><th scope="row" className="py-6 pr-3 font-normal sm:text-amount">{what}</th><Cell value={ajar} /><Cell value={revoke} /></tr>
+          <tr key={what} className="border-t border-line align-baseline"><th scope="row" className="py-4 pr-3 font-normal">{what}</th><Cell value={ajar} /><Cell value={revoke} /></tr>
         ))}
       </tbody>
     </table>
@@ -48,7 +48,7 @@ export const Compared = () => (
 export const Questions = ({ covers }: { covers: string }) => (
   <section id="questions" className="grid gap-x-12 gap-y-6 lg:grid-cols-[1fr_2fr]">
     <div className="flex flex-col gap-2">
-      <h2 className="text-display">Questions</h2>
+      <h2 className="text-title">Questions</h2>
       <p className="text-soft">Something else? Ask us on <a className={link} href="https://github.com/hms1499/ajar/issues" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
     </div>
     <div className="border-t border-line">

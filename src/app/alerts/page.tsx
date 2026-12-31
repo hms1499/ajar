@@ -27,7 +27,7 @@ export default async function Page() {
         <h1 className="text-title">Hear about the next hack on Telegram</h1>
         <p className="text-soft">Send our bot a wallet address. We check it every hour, and the bot writes only when a hacked contract can take tokens from it. Free, and you can stop at any time.</p>
         <a className={`${button.primary} my-2`} href={`https://t.me/${bot}`} target="_blank" rel="noopener noreferrer">Open Telegram<External /></a>
-        <p className="text-quiet">Our only bot is @{bot}. It never asks you to connect a wallet, to sign, or for a seed phrase.</p>
+        <p className="text-soft">Our only bot is @{bot}. It never asks you to connect a wallet, to sign, or for a seed phrase.</p>
       </div>
       <div className="flex flex-wrap items-start gap-x-12 gap-y-8">
         <div className="flex min-w-0 flex-[999_1_min(520px,100%)] flex-col gap-8">
@@ -35,7 +35,7 @@ export default async function Page() {
             <ul className="border-t border-line">
               {MESSAGES.map(([when, what]) => (
                 <li key={when} className="flex flex-col gap-1 border-b border-line py-3">
-                  <h3 className="font-medium">{when}</h3>
+                  <h3 className="text-amount">{when}</h3>
                   <p className="text-soft">{what}</p>
                 </li>
               ))}

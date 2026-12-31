@@ -313,7 +313,7 @@ function HackPanel({ found, enter, example = false, again = {}, onRevoke = () =>
       </div>
       <details className="group/more">
         <summary className={opener}>What happened<Down /></summary>
-        <div className="flex flex-col items-start gap-3 pb-3 text-sm text-soft">
+        <div className="flex flex-col items-start gap-3 pb-3 text-soft">
           <p>{description}</p>
           {/* The rows show a short address. This is the whole one, to compare it with what Revoke.cash shows. */}
           <ul className="flex flex-col gap-1">{contracts.map(e => <li key={`${e.chainId}${e.contract}`} className="flex items-start gap-2"><ChainLogo id={e.chainId} size={18} named /><a className={`${link} ${mono} break-all`} href={contractUrl(e)} target="_blank" rel="noopener noreferrer">{e.contract}</a></li>)}</ul>
