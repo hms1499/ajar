@@ -4,11 +4,13 @@ import { formatDate, formatStolen } from '../view.ts'
 import { ChainLogos } from './logos.tsx'
 import { label } from './styles.ts'
 
-const columns = 'md:grid md:grid-cols-[110px_minmax(0,1fr)_130px_90px_80px] md:items-center md:gap-4'
+const columns = 'md:grid md:grid-cols-[110px_minmax(0,5fr)_minmax(130px,3fr)_90px_80px] md:items-center md:gap-4'
+// Under the header of the page, which stays in view on the same windows.
+const stays = '[@media(height>=30rem)]:sticky top-16 z-10 lg:top-18'
 
 export const HackList = ({ hacks }: { hacks: Hack[] }) => (
   <div>
-    <div aria-hidden="true" className={`hidden border-b border-line bg-surface px-3 py-2 ${columns} ${label}`}>
+    <div aria-hidden="true" className={`hidden border-b border-line bg-surface px-3 py-2 ${stays} ${columns} ${label}`}>
       <span>Date</span><span>Hack</span><span>Chains</span><span className="text-right">Contracts</span><span className="text-right">Stolen</span>
     </div>
     <ul>

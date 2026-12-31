@@ -18,13 +18,12 @@ export default async function Page() {
           <h1 className="text-title">{hacks.length} hacks that used old approvals</h1>
           <p className="text-soft">
             Together they took about {formatStolen(hacks.reduce((sum, h) => sum + (h.stolen ?? 0), 0))}. Any wallet that approved one of these contracts may still lose tokens until it revokes.
-            {skipped.length > 0 && ` Not listed: ${skipped.map(nameOf).join(', ')}, which has more than 500 contracts.`}
           </p>
         </div>
         <a href="/" className={button.primary}>Check a wallet <Arrow /></a>
       </div>
       <HackSearch hacks={hacks} />
-      <p className={`${label} max-w-none`}>Amounts are estimates, most of them by the Revoke.cash list. List updated {formatDate(listDate)}.</p>
+      <p className={`${label} max-w-none`}>Amounts are estimates, most of them by the Revoke.cash list. List updated {formatDate(listDate)}.{skipped.length > 0 && ` Not listed: ${skipped.map(nameOf).join(', ')}, which has more than 500 contracts.`}</p>
     </main>
   )
 }

@@ -232,7 +232,8 @@ From `styles.ts`: `button`, `iconButton`, `link`, `linkAlone`, `field`, `fieldBo
 | Telegram alerts | `checker.tsx` | Under a finished check, only when a bot is set. Names our only bot |
 | Example | `checker.tsx`, `example.ts` | The whole way, with real hacks, made-up balances, and a label that says so from the start. Its Revoke opens nothing, and it shows no number of reads. Never a real exposed wallet |
 | Hack matrix | `matrix.tsx` | One column per hack, one row per chain: reading, done, unknown, open. It stands under "What we checked", with what we did not check. That is open while the chains answer, and shuts when all have, so the result leads |
-| Hack list | `hack-list.tsx` | Table on wide screens, stacked rows on phones |
+| Page of a hack | `hacks/[slug]/page.tsx` | Four figures, then the question that matters to a visitor with the wallet field, then what happened and the sources. Of the contracts on a chain ten are shown, and the rest open on request |
+| Hack list | `hack-list.tsx` | Table on wide screens, stacked rows on phones. The names of the columns stay in view |
 | Hack search | `hack-search.tsx` | All, some, none, and the chain in words, because on phones the choice shows only logos. Narrows the list by name and chain. An empty answer never says that a project was not hacked |
 | Whose result it is | `checker.tsx` | The whole address under the verdict, with Copy, below 1280px, where the field above cuts it. From 1280px up the field shows all of it |
 | Service panel | `status/service.tsx` | Asking, working, or a dashed border with the reason. A full dot answers, an empty one does not or we do not know, and the word beside it says which. Never red: red is for exposure. blockmachine has the whole width and its figures in a row (`Figures`), the other three stand side by side with theirs in a list |

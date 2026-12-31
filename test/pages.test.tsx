@@ -83,6 +83,23 @@ test('the alerts page names our only bot, and shows a message exactly as the bot
   expect(html).toContain('The wallet is made up')
 })
 
+test('the picture of an alert stands before the details, with the buttons of a real one', async () => {
+  vi.stubEnv('TELEGRAM_BOT_NAME', 'some_bot')
+  const html = renderToStaticMarkup(await Alerts())
+  for (const { text } of alert(example[0].contract, example.slice(0, 1)).buttons!.flat()) expect(html).toContain(`>${text}</li>`)
+  expect(html.indexOf('<figure')).toBeLessThan(html.indexOf('When it writes'))
+})
+
+test('the page of a hack asks first if it concerns the visitor, and shows ten contracts before the rest', async () => {
+  const page = async (slug: string) => renderToStaticMarkup(await Hack({ params: Promise.resolve({ slug }) })).replaceAll('<!-- -->', '')
+  const html = await page('unlock-protocol')
+  expect(html.indexOf('Can it still take your tokens?')).toBeLessThan(html.indexOf('What happened'))
+  expect(html).toContain('Show 58 more')
+  expect(html.split('<details')[0].match(/basescan\.org\/address/g)).toHaveLength(10)
+  expect(html.match(/basescan\.org\/address/g)).toHaveLength(68)
+  expect(await page('pooltogether')).not.toContain('<details')
+})
+
 test('without a bot there is no alerts page', async () => {
   vi.stubEnv('TELEGRAM_BOT_NAME', '')
   await expect(Alerts()).rejects.toThrow('not found')

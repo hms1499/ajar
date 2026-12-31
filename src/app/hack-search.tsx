@@ -18,7 +18,7 @@ export function HackSearch({ hacks }: { hacks: Hack[] }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <label className={`${field} min-w-0 flex-[1_1_220px] sm:max-w-[320px]`}>
+        <label className={`${field} min-w-0 flex-[1_1_220px]`}>
           <span className="sr-only">Find a hack</span>
           <span className="text-quiet"><Search /></span>
           <input type="text" enterKeyHint="search" value={name} onChange={e => setName(e.target.value)} placeholder="Find a hack" autoComplete="off" spellCheck={false} className={input} />

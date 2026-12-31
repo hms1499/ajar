@@ -1,12 +1,16 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import type { Address, Chain } from 'viem'
 import { CHAIN_IDS, CHAINS, OTHER_CHAINS } from '../../../chains.ts'
 import { liveDataset, recordOf } from '../../../live.ts'
-import { formatDate, formatTime, sourceName, stolenText } from '../../../view.ts'
-import { ChainLogo } from '../../logos.tsx'
+import { formatDate, formatStolen, formatTime, sourceName } from '../../../view.ts'
+import { Down } from '../../icons.tsx'
+import { ChainLogo, ChainLogos } from '../../logos.tsx'
 import { link, linkAlone, main, mono } from '../../styles.ts'
-import { Section } from '../../ui.tsx'
+import { Figures, Section } from '../../ui.tsx'
 import { WalletForm } from '../../wallet-form.tsx'
+
+const SHOWN = 10 // a hack can have a hundred contracts on one chain
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -31,23 +35,36 @@ export default async function Page(props: Props) {
     return contracts.length ? [{ id, ...CHAINS[id], contracts }] : []
   })
   const external = { target: '_blank', rel: 'noopener noreferrer' }
+  const row = (chain: Chain) => ({ address }: { address: Address }) => (
+    <li key={address} className="border-b border-line">
+      <a className={`${link} ${mono} block py-3 wrap-anywhere`} href={`${chain.blockExplorers?.default.url}/address/${address}`} {...external}>{address}</a>
+    </li>
+  )
 
   return (
     <main className={main}>
       <div>
         <a className={linkAlone} href="/hacks">All hacks</a>
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-5">
           <h1 className="text-title">{incident.name}</h1>
-          <p className="text-soft">Hacked {formatDate(incident.date)}, {stolenText(incident.stolen)}</p>
+          <Figures
+            figures={[
+              ['Hacked', formatDate(incident.date)],
+              ['Stolen', formatStolen(incident.stolen)],
+              ['Contracts', incident.contracts.length],
+              chains.length === 1 ? ['Chain', chains[0].name] : ['Chains', <span key="chains" className="flex h-[1.25em] items-center"><ChainLogos ids={chains.map(c => c.id)} /></span>],
+            ]}
+            className="grid grid-cols-2 sm:flex sm:flex-wrap sm:gap-x-12"
+          />
         </div>
       </div>
       <div className="flex flex-wrap items-start gap-x-12 gap-y-8">
         <div className="flex min-w-0 flex-[999_1_min(520px,100%)] flex-col items-start gap-8">
-          <Section title="What happened">
-            <p>{incident.description}</p>
-          </Section>
           <Section title="Can it still take your tokens?" className="w-full max-w-[620px]">
             <WalletForm />
+          </Section>
+          <Section title="What happened">
+            <p className="text-soft">{incident.description}</p>
           </Section>
           <Section title="Sources" className="max-w-full">
             <ul className="flex max-w-[620px] flex-col">
@@ -73,13 +90,13 @@ export default async function Page(props: Props) {
         <div className="flex min-w-0 flex-[1_1_min(400px,100%)] flex-col gap-8">
           {chains.map(({ id, name, chain, contracts }) => (
             <Section key={name} title={<span className="flex items-center gap-2"><ChainLogo id={id} />{contracts.length} hacked contract{contracts.length === 1 ? '' : 's'} on {name}</span>}>
-              <ul className="border-t border-line">
-                {contracts.map(({ address }) => (
-                  <li key={address} className="border-b border-line">
-                    <a className={`${link} ${mono} block py-3 wrap-anywhere`} href={`${chain.blockExplorers?.default.url}/address/${address}`} {...external}>{address}</a>
-                  </li>
-                ))}
-              </ul>
+              <ul className="border-t border-line">{contracts.slice(0, SHOWN).map(row(chain))}</ul>
+              {contracts.length > SHOWN && (
+                <details className="group/more">
+                  <summary className={`${linkAlone} self-start`}>Show {contracts.length - SHOWN} more<Down /></summary>
+                  <ul className="border-t border-line">{contracts.slice(SHOWN).map(row(chain))}</ul>
+                </details>
+              )}
             </Section>
           ))}
           <p className="text-sm text-quiet">A hack can have contracts on more chains than these. {OTHER_CHAINS}</p>
