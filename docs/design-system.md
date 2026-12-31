@@ -235,7 +235,7 @@ From `styles.ts`: `button`, `iconButton`, `link`, `linkAlone`, `field`, `fieldBo
 | Hack list | `hack-list.tsx` | Table on wide screens, stacked rows on phones |
 | Hack search | `hack-search.tsx` | All, some, none, and the chain in words, because on phones the choice shows only logos. Narrows the list by name and chain. An empty answer never says that a project was not hacked |
 | Whose result it is | `checker.tsx` | The whole address under the verdict, with Copy, below 1280px, where the field above cuts it. From 1280px up the field shows all of it |
-| Service panel | `status/service.tsx` | Asking, working, or a dashed border with the reason. Never red: red is for exposure |
+| Service panel | `status/service.tsx` | Asking, working, or a dashed border with the reason. A full dot answers, an empty one does not or we do not know, and the word beside it says which. Never red: red is for exposure. blockmachine has the whole width and its figures in a row (`Figures`), the other three stand side by side with theirs in a list |
 | Theme toggle | `theme-toggle.tsx` | Follows the system until used |
 
 ## Motion
