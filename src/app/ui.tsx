@@ -48,6 +48,18 @@ export function Notice({ tone, title, action, enter, children }: Omit<PanelProps
   )
 }
 
+// A few figures with their names under them. className sets the columns.
+export const Figures = ({ figures, className }: { figures: [string, ReactNode][]; className: string }) => (
+  <dl className={`gap-x-6 gap-y-4 ${className}`}>
+    {figures.map(([term, value]) => (
+      <div key={term} className="flex flex-col-reverse justify-end">
+        <dt className="text-sm text-quiet">{term}</dt>
+        <dd className="text-amount">{value}</dd>
+      </div>
+    ))}
+  </dl>
+)
+
 // A part of a page. className is for its place on the page, never for the space inside.
 export const Section = ({ id, title, className = '', children }: { id?: string; title: ReactNode; className?: string; children: ReactNode }) => (
   <section id={id} className={`flex min-w-0 flex-col gap-3 ${className}`}>

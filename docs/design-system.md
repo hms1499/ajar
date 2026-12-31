@@ -228,6 +228,7 @@ From `styles.ts`: `button`, `iconButton`, `link`, `linkAlone`, `field`, `fieldBo
 | Questions | `landing.tsx` | Shut, and slides open. Never promises that a wallet is safe |
 | One approval | `exposure.tsx` | One row: the token with its chain, what the wallet holds, what can be taken, the contract, and the button. Names stand over values, so rows can be compared. The address is short, and the whole one is under "What happened", to compare it with Revoke.cash |
 | Failed page | `error.tsx` | Says that the fault is ours, and nothing about the wallet. Try again, or check a wallet |
+| Picture of an alert | `alerts/page.tsx` | Beside the heading, and on phones right under the button: what the bot writes, with the buttons it sends, from its own code. They look like the buttons of a chat (`chatButton`) and not like ours, because they cannot be pressed |
 | Telegram alerts | `checker.tsx` | Under a finished check, only when a bot is set. Names our only bot |
 | Example | `checker.tsx`, `example.ts` | The whole way, with real hacks, made-up balances, and a label that says so from the start. Its Revoke opens nothing, and it shows no number of reads. Never a real exposed wallet |
 | Hack matrix | `matrix.tsx` | One column per hack, one row per chain: reading, done, unknown, open. It stands under "What we checked", with what we did not check. That is open while the chains answer, and shuts when all have, so the result leads |

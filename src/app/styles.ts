@@ -15,6 +15,8 @@ export const button = {
   dense: `${base} ${dense} ${outline}`,
   danger: `${base} ${dense} raised border-transparent bg-hot text-on-hot hover:bg-hot-hover`,
 }
+// A picture of a button in a chat, which cannot be pressed.
+export const chatButton = 'grid min-h-9 place-items-center rounded-lg bg-fill px-3 text-sm text-brand'
 export const iconButton = 'grid size-11 cursor-pointer place-items-center rounded-xl text-quiet transition-colors duration-instant ease-hover hover:bg-fill hover:text-ink'
 export const link = 'group text-brand underline decoration-current/40 decoration-1 underline-offset-5 transition-colors duration-instant ease-hover hover:text-brand-hover hover:decoration-current'
 // A link on a line of its own is as high as a button, so a finger can hit it.
