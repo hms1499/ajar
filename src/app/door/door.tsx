@@ -68,13 +68,8 @@ export function Door({ hack }: { hack?: Named }) {
       {hack && (
         <div className="absolute right-[calc(30%+var(--door)*0.2714+14px)] bottom-[calc(var(--floor)+16px)] left-5 text-sm text-soft sm:left-6 lg:right-[max(24px,50%-640px)] lg:bottom-[calc(var(--floor)+138px)] lg:left-[calc(var(--foot)+var(--door)*0.295)] lg:max-w-[200px]">
           <h2><a href={`/hacks/${hack.slug}`} className={`${link} flex min-h-11 items-end`}>{hack.name}</a></h2>
-          <p aria-live="polite" className="mt-1 mb-1.5 lg:min-h-[7.15em]">
-            {/* Counted with `npm run demo` on 30 December 2026. */}
-            {tried
-              ? 'It does not stay shut. An old approval stays open until you revoke it.'
-              : hack.slug === 'pooltogether'
-                ? 'On 15 Dec 2026, one transaction took USDC from 55 wallets. Two weeks later, 53 of them still approved a hacked contract.'
-                : 'Old approvals to its contracts stay open until they are revoked.'}
+          <p aria-live="polite" className="mt-1 mb-1.5 lg:min-h-[5.72em]">
+            {tried ? 'It does not stay shut. An old approval stays open until you revoke it.' : 'An old approval is like this door. It stays open, even after the contract behind it is hacked.'}
           </p>
           <button type="button" onClick={push} className={`${link} flex min-h-11 cursor-pointer items-start text-left ${state === 'ready' ? '' : 'invisible'}`}>{tried ? 'Try again' : 'Try to close this door'}</button>
         </div>

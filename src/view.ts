@@ -14,6 +14,8 @@ export type ExposureView = {
   amount: string
   holding: string
   later: string
+  held: string // the same facts for a row: names stand over them, so they are no sentences
+  can: string
   revokeUrl: string
   empty: boolean // the wallet holds none of it now
 }
@@ -35,16 +37,19 @@ export function viewExposure(wallet: Address, { chainId, incident, contract, tok
   const { symbol, decimals } = token
   // An allowance of a quadrillion tokens or more is unlimited in practice. A smaller one is a real cap.
   const unlimited = allowance >= 10n ** BigInt(decimals + 15)
+  const empty = balance === 0n
   const wording = token.nft
     ? {
         amount: `every ${symbol} NFT you own`,
         holding: balance === null ? 'We could not count what you hold.' : `You hold ${formatAmount(balance, 0)} now.`,
         later: 'Any you receive later are at risk.',
+        can: empty ? `Any ${symbol} NFT you receive later` : `Every ${symbol} NFT, now and later`,
       }
     : {
         amount: unlimited ? `all your ${symbol}` : `up to ${formatAmount(allowance, decimals)} ${symbol}`,
         holding: balance === null ? 'Your balance could not be read.' : `You hold ${formatAmount(balance, decimals)} ${symbol} now.`,
         later: unlimited ? `Any ${symbol} you receive later is at risk.` : `This includes ${symbol} you receive later.`,
+        can: unlimited ? (empty ? `Any ${symbol} you receive later` : `All your ${symbol}, now and later`) : `Up to ${formatAmount(allowance, decimals)} ${symbol}${empty ? ' you receive later' : ''}`,
       }
   return {
     slug: incident.slug,
@@ -56,8 +61,9 @@ export function viewExposure(wallet: Address, { chainId, incident, contract, tok
     asset: token.address,
     symbol,
     ...wording,
+    held: balance === null ? 'Could not be read' : `${formatAmount(balance, token.nft ? 0 : decimals)} ${symbol}`,
     revokeUrl: `https://revoke.cash/address/${wallet}?chainId=${chainId}&spenderSearch=${contract}`,
-    empty: balance === 0n,
+    empty,
   }
 }
 

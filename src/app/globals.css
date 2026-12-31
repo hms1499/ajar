@@ -14,6 +14,8 @@
   --brand: #0f5c5a;
   --brand-hover: #0a4543;
   --on-brand: #fff;
+  --ours: #0f5c5a;
+  --on-ours: #fff;
   --hot: #c8321b;
   --hot-hover: #a62814;
   --on-hot: #fff;
@@ -37,6 +39,8 @@
   --brand: #7cc4be;
   --brand-hover: #9ad6d0;
   --on-brand: #0b1a19;
+  --ours: #17413f;
+  --on-ours: #e6ecea;
   --hot: #ff7d60;
   --hot-hover: #ff9a83;
   --on-hot: #1c0a05;
@@ -62,6 +66,8 @@
   --color-brand: var(--brand);
   --color-brand-hover: var(--brand-hover);
   --color-on-brand: var(--on-brand);
+  --color-ours: var(--ours);
+  --color-on-ours: var(--on-ours);
   --color-hot: var(--hot);
   --color-hot-hover: var(--hot-hover);
   --color-on-hot: var(--on-hot);
@@ -84,15 +90,19 @@
   --font-weight-normal: 400;
   --font-weight-medium: 500;
 
-  /* Size and colour make the levels, not weight. No style has letter spacing, but for the name in the header. */
+  /* What leads is 500, what follows is 400. No style has letter spacing, but for the name in the header. */
   --text-display: clamp(2rem, 4.2vw, 3.25rem);
   --text-display--line-height: 1.09;
+  --text-display--font-weight: 500;
   --text-title: clamp(1.75rem, 3.1vw, 2.5rem);
   --text-title--line-height: 1.2;
+  --text-title--font-weight: 500;
   --text-heading: 1.5rem;
   --text-heading--line-height: 1.25;
+  --text-heading--font-weight: 500;
   --text-amount: 1.25rem;
   --text-amount--line-height: 1.25;
+  --text-amount--font-weight: 500;
   --text-wordmark: 1.25rem;
   --text-wordmark--line-height: 1.4;
   --text-wordmark--letter-spacing: -0.025em;

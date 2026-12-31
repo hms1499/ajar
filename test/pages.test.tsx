@@ -25,7 +25,7 @@ const example = exampleResult(loadDataset())
 test('what the front door says is there before the 3D door, and without it', () => {
   const html = renderToStaticMarkup(<Door hack={{ slug: 'pooltogether', name: 'PoolTogether Pod Hack' }} />)
   expect(html).toContain('href="/hacks/pooltogether"')
-  expect(html).toContain('53 of them still approved a hacked contract')
+  expect(html).toContain('An old approval is like this door.')
   expect(html).toMatch(/<button[^>]*class="[^"]*\binvisible\b[^"]*"[^>]*>Try to close this door/) // there is no door to close yet
 })
 
@@ -98,17 +98,29 @@ test('the home page says what an approval is, and which subnets do the work', as
   expect(text).toContain('See if they are working right now')
 })
 
-test('the home page shows the real parts, and nothing in the pictures can be pressed', async () => {
+test('the home page shows the real parts, and a press on the picture of a result leads to the example', async () => {
   vi.stubEnv('TELEGRAM_BOT_NAME', 'some_bot')
   const html = await home()
   expect(html.match(/ inert=""/g)).toHaveLength(2)
   expect(html).toContain(example[0].contract)
+  expect(html).toMatch(/<a href="\/check#example" class="[^"]*after:absolute after:inset-0/) // lies over the picture
   for (const text of ['The wallet is made up', 'A hacked contract can take tokens from 0x1234…7890.', 'One case, not a statistic', 'Nobody can promise that', 'id="how"', 'id="questions"']) expect(html).toContain(text)
 })
 
 test('without a bot the home page does not offer messages', async () => {
   vi.stubEnv('TELEGRAM_BOT_NAME', '')
-  expect(await home()).not.toMatch(/Your Telegram|as a message/)
+  expect(await home()).not.toMatch(/Telegram alerts|alerts on Telegram|Your Telegram/)
+})
+
+test('the bars under the door are as long as their figures, and every figure has its day', async () => {
+  const html = await home()
+  expect([...html.matchAll(/style="width:([\d.]+)%"/g)].map(m => Number(m[1]))).toEqual([100, (53 / 55) * 100])
+  expect(words(html)).toMatch(/15 Dec 2026 ?55 wallets lose USDC.*30 Dec 2026 ?53 still exposed.*on 25 Dec 2026, 86,537 NFT approvals/)
+})
+
+// Phones used to miss this, because it stood in a part that only wide screens had.
+test('the home page says that the amounts are estimates', async () => {
+  expect(await home()).toContain('Amounts are estimates')
 })
 
 test('a page that is no list or result still leads to the check', async () => {

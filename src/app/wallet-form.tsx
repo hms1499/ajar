@@ -8,15 +8,17 @@ import { Arrow, Search } from './icons.tsx'
 import { button, fieldBox, input as inputLook, linkAlone } from './styles.ts'
 
 const INVALID = 'That is not a wallet address or an ENS name. An address is 0x followed by 40 characters. If yours looks right, check it for a typo.'
+const EMPTY = 'Paste a wallet address or type an ENS name first.'
 
 const find = async (text: string) => {
+  if (!text.trim()) return { error: EMPTY }
   const wallet = parseWallet(text)
   if (wallet) return { wallet }
   return text.includes('.') ? askName(text.trim()) : { error: INVALID }
 }
 
 // Leads to the result of a wallet, from any page.
-export function WalletForm({ wallet, again, invalid, example }: { wallet?: Address; again?: boolean; invalid?: boolean; example?: boolean }) {
+export function WalletForm({ wallet, again, invalid, example, alerts }: { wallet?: Address; again?: boolean; invalid?: boolean; example?: boolean; alerts?: boolean }) {
   const input = useRef<HTMLInputElement>(null)
   const [{ text, error }, setTyped] = useState<{ text?: string; error?: string }>({ text: wallet, error: invalid ? INVALID : undefined })
 
@@ -54,7 +56,10 @@ export function WalletForm({ wallet, again, invalid, example }: { wallet?: Addre
       </div>
       {error && <p id="wallet-error" role="alert" className="animate-enter font-medium text-hot">{error}</p>}
       {!again && <p className="text-quiet">Free and read-only. We never ask you to connect or sign.</p>}
-      {example && <a href="/check#example" className={`${linkAlone} self-start`}>See an example result</a>}
+      <div className="flex flex-wrap gap-x-6 empty:hidden">
+        {example && <a href="/check#example" className={linkAlone}>See an example result</a>}
+        {alerts && <a href="/alerts" className={linkAlone}>Get Telegram alerts</a>}
+      </div>
     </form>
   )
 }

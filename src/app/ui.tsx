@@ -4,24 +4,27 @@ import { ChainLogo } from './logos.tsx'
 import { inset } from './styles.ts'
 
 // now: a hacked contract can take something today. open: it still has an approval, but there is nothing to take.
-// ours: Ajar itself, in a picture of how things are connected.
+// ours: Ajar itself, and the alerts that only Ajar sends. It has the colour of the door.
 export type Tone = 'plain' | 'open' | 'now' | 'unknown' | 'ours'
 const TONES: Record<Tone, { frame: string; tint: string }> = {
   plain: { frame: 'border-line', tint: 'bg-surface' },
   open: { frame: 'border-edge', tint: 'bg-surface' },
   now: { frame: 'border-hot', tint: 'bg-hot-tint' },
   unknown: { frame: 'border-dashed border-ink', tint: 'bg-warn-tint' },
-  ours: { frame: 'border-brand', tint: 'bg-brand text-on-brand' },
+  ours: { frame: 'border-ours', tint: 'bg-ours text-on-ours' },
 }
 
 // enter: the panel comes in, after this many others.
 type PanelProps = { tone?: Tone; head?: ReactNode; enter?: number; className?: string; children: ReactNode }
 
+// Each part comes 45 ms after the one before it, at most 8 of them.
+export const after = (enter?: number) => (enter ? { animationDelay: `${Math.min(enter, 8) * 45}ms` } : undefined)
+
 // Without a head the whole panel has the tint and the space inside. With one, only the head has them, and what follows reaches the border.
 export function Panel({ tone = 'plain', head, enter, className = '', children }: PanelProps) {
   const { frame, tint } = TONES[tone]
   const box = `rounded-xl border ${frame} ${enter === undefined ? '' : 'animate-enter'} ${className}`
-  const style = enter ? { animationDelay: `${Math.min(enter, 8) * 45}ms` } : undefined
+  const style = after(enter)
   if (!head) return <section style={style} className={`p-5 sm:p-6 ${tint} ${box}`}>{children}</section>
   return (
     <section style={style} className={`overflow-hidden ${box}`}>
@@ -30,6 +33,9 @@ export function Panel({ tone = 'plain', head, enter, className = '', children }:
     </section>
   )
 }
+
+// One thing in a list, with a border of its own. className sets its columns.
+export const Row = ({ tone, className, children }: { tone: Tone; className: string; children: ReactNode }) => <li className={`rounded-xl border bg-ground p-4 ${TONES[tone].frame} ${className}`}>{children}</li>
 
 // A panel that says one thing and has one button for it.
 export function Notice({ tone, title, action, enter, children }: Omit<PanelProps, 'head' | 'className'> & { title: string; action: ReactNode }) {
@@ -61,6 +67,14 @@ export const ChainPanel = ({ id, tone, line, children }: { id: ChainId; tone: To
     </div>
     {children}
   </li>
+)
+
+// A part of a whole, with its words in it. What is gone stays as a broken line.
+export const Bar = ({ share, children }: { share: number; children: ReactNode }) => (
+  <div className="relative h-16">
+    {share < 1 && <span aria-hidden="true" className="absolute inset-0 rounded-lg border border-dashed border-edge" />}
+    <div className="relative flex h-full items-center justify-between gap-3 rounded-lg bg-ink px-5 text-ground" style={{ width: `${share * 100}%` }}>{children}</div>
+  </div>
 )
 
 // Stands where something we are waiting for will be, with the same size. className says how large.

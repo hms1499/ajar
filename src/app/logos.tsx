@@ -11,9 +11,9 @@ export const ChainLogos = ({ ids }: { ids: ChainId[] }) => (
   <span className="flex gap-1">{ids.map(id => <ChainLogo key={id} id={id} size={18} named />)}</span>
 )
 
-export const TokenLogo = ({ symbol }: { symbol: string }) =>
+export const TokenLogo = ({ symbol, size = 28 }: { symbol: string; size?: number }) =>
   TOKENS.includes(symbol) ? (
-    <img src={`/tokens/${symbol}.svg`} width={28} height={28} alt="" className="shrink-0 rounded-full" />
+    <img src={`/tokens/${symbol}.svg`} width={size} height={size} alt="" className="shrink-0 rounded-full" />
   ) : (
-    <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full border border-edge text-sm">{[...symbol][0]}</span>
+    <span aria-hidden="true" style={{ width: size, height: size }} className="grid shrink-0 place-items-center rounded-full border border-edge text-sm">{[...symbol][0]}</span>
   )

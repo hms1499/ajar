@@ -49,6 +49,8 @@ test('an unlimited approval covers everything, now and later', () =>
         amount: 'all your USDC',
         holding: 'You hold 0 USDC now.',
         later: 'Any USDC you receive later is at risk.',
+        held: '0 USDC',
+        can: 'Any USDC you receive later',
         revokeUrl: `https://revoke.cash/address/${W}?chainId=1&spenderSearch=${POD}`,
         empty: true,
       },
@@ -60,10 +62,15 @@ test('a capped approval is stated as its limit', () =>
     amount: 'up to 91.19 USDC',
     holding: 'You hold 5 USDC now.',
     later: 'This includes USDC you receive later.',
+    held: '5 USDC',
+    can: 'Up to 91.19 USDC',
   }))
 
 test('a balance that could not be read is stated, never shown as zero', () =>
-  expect(toView(W, result(5n, null)).exposures[0].holding).toBe('Your balance could not be read.'))
+  expect(toView(W, result(2n ** 256n - 1n, null)).exposures[0]).toMatchObject({ holding: 'Your balance could not be read.', held: 'Could not be read', can: 'All your USDC, now and later' }))
+
+test('a capped approval of a wallet that holds none is about what comes later', () =>
+  expect(toView(W, result(91_190_000n, 0n)).exposures[0].can).toBe('Up to 91.19 USDC you receive later'))
 
 test('an exposed chain with failed reads is marked incomplete', () => expect(toView(W, result(5n, 5n, 3)).incomplete).toBe(true))
 
@@ -83,6 +90,8 @@ test('an NFT approval covers the whole collection, now and later', () =>
     amount: 'every Apes NFT you own',
     holding: 'You hold 2 now.',
     later: 'Any you receive later are at risk.',
+    held: '2 Apes',
+    can: 'Every Apes NFT, now and later',
   }))
 
 test('an NFT count that could not be read is stated, never shown as zero', () =>

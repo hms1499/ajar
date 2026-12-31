@@ -5,12 +5,12 @@ import { alert } from '../alerts/messages.ts'
 import { CHAIN_IDS } from '../chains.ts'
 import { REVOKE_NOTE } from '../view.ts'
 import { Exposure, type Found, HackHead } from './exposure.tsx'
-import { Arrow, Contract, Down, Mark, Person } from './icons.tsx'
+import { Arrow, Contract, Down, External, Person } from './icons.tsx'
 import { InView } from './in-view.tsx'
 import { ChainLogo } from './logos.tsx'
 import { SERVICES } from './status/service.tsx'
-import { button, label, link, linkAlone } from './styles.ts'
-import { Panel } from './ui.tsx'
+import { button, inset, label, link, linkAlone } from './styles.ts'
+import { Bar, Panel } from './ui.tsx'
 
 export const MADE_UP = '0x1234567890123456789012345678901234567890'
 
@@ -21,6 +21,27 @@ export const Part = ({ id, title, text, className = '', children }: { id?: strin
       {text && <p className="text-soft">{text}</p>}
     </div>
     {children}
+  </section>
+)
+
+// Counted with `npm run demo` on 30 December 2026, and with the scan of 25 December 2026. docs/running.md says how. Count again before you change a date.
+const LOST = 55
+const DAYS = [['15 Dec 2026', LOST, 'wallets lose USDC'], ['30 Dec 2026', 53, 'still exposed']] as const
+
+export const TwoDays = () => (
+  <section className="grid items-center gap-x-12 gap-y-6 lg:grid-cols-[1fr_2fr]">
+    <h2 className="text-display">Two weeks later, almost nothing had changed</h2>
+    <div className="flex flex-col gap-4">
+      <ol className="flex flex-col gap-4">
+        {DAYS.map(([day, wallets, what]) => (
+          <li key={day} className="grid items-center gap-x-6 gap-y-2 sm:grid-cols-[6rem_1fr]">
+            <span className={label}>{day}</span>
+            <Bar share={wallets / LOST}><span className="text-heading">{wallets}</span> <span>{what}</span></Bar>
+          </li>
+        ))}
+      </ol>
+      <p className={label}>PoolTogether Pod Hack. It is not the only one: on 25 Dec 2026, 86,537 NFT approvals to hacked contracts were open on Ethereum, in the collections we cover.</p>
+    </div>
   </section>
 )
 
@@ -72,60 +93,60 @@ export const Risk = () => (
   </Part>
 )
 
-const Feature = ({ title, text, href, more, children }: { title: string; text: string; href: string; more: string; children: ReactNode }) => (
-  <li className="flex min-w-0 flex-col gap-4">
-    {/* Made of the parts of the real page, so it always looks like it. It is a picture: the words under it say the same. */}
-    <div inert className="flex min-w-0 flex-1 flex-col *:flex-1">{children}</div>
-    <div className="flex flex-col items-start gap-1">
-      <h3 className="text-amount">{title}</h3>
-      <p className="text-soft">{text}</p>
-      <a href={href} className={linkAlone}>{more}<Arrow /></a>
-    </div>
-  </li>
-)
-
-const VELO = [['26 Dec 2026', '730 wallets lose tokens in 10 seconds'], ['29 Dec 2026', 'Our search finds the reports on X'], ['15 minutes later', 'It is on Ajar, proven on the chain']]
-
-// example: the first approval of the example. bot: the name of our bot, when alerts are on. velo: that hack is on our list.
-export const Features = ({ example, bot, velo }: { example?: Found; bot?: string; velo: boolean }) => (
-  <Part title="What Ajar tells you" text={example && 'The hacks in these examples are real. The wallet is made up.'}>
-    <ul className="grid gap-x-12 gap-y-8 lg:grid-cols-[3fr_2fr]">
-      {example && (
-        <Feature title="What can be taken, and by which contract" text="The warning after the Velo hack named neither the contract nor the network." href="/check#example" more="See an example result">
-          <Panel tone="now" head={<HackHead hack={example} as="p" />}>
-            <ul className="*:border-b-0"><Exposure exposure={example} action={<span className={`${button.danger} max-sm:w-full`}>Revoke</span>} /></ul>
-          </Panel>
-        </Feature>
-      )}
-      {example && bot && (
-        <Feature title="The next hack, as a message" text="Free, on Telegram. Only when something can be taken." href="/alerts" more="How alerts work">
-          <Panel head={<p className="flex items-center gap-2"><Mark />@{bot}</p>}>
-            <p className="max-h-32 overflow-hidden mask-b-from-60% px-5 pt-4 text-sm wrap-anywhere whitespace-pre-line sm:px-6">{alert(MADE_UP, [example]).text}</p>
-          </Panel>
-        </Feature>
-      )}
-    </ul>
-    {velo && (
-      <div className="flex flex-col gap-4 border-t border-line pt-6">
-        <h3 className="text-amount">A hack that the public list did not have yet</h3>
-        <ol className="grid sm:grid-cols-3">
-          {VELO.map(([when, what], i) => (
-            <li key={when} className="relative flex flex-col gap-1 border-edge pb-6 pl-6 last:border-transparent max-sm:border-l sm:border-t sm:pt-6 sm:pr-6 sm:pb-0 sm:pl-0">
-              <span aria-hidden="true" className={`absolute top-1 -left-2 size-4 rounded-full border-4 border-ground sm:-top-2 sm:left-0 ${i === 2 ? 'bg-brand' : 'bg-ink'}`} />
-              <span className={label}>{when}</span>{what}
-            </li>
-          ))}
-        </ol>
-        <p className="max-w-none text-sm text-quiet">One case, not a statistic. Most hacks here come from the public list. <a className={link} href="/hacks/velo-farm-bridge">See the Velo hack</a></p>
+// The hacks are real, the wallet is made up. What is `inert` is a picture, made of the parts of the real page, so it always looks like it.
+// The link lies over all of it, so a press on any part of the picture leads to the example.
+export const Tells = ({ example }: { example: Found[] }) => (
+  <Part title="What Ajar tells you" text="Which hacked contract can take what from you. You close it on Revoke.cash.">
+    <div className="relative flex flex-col gap-4">
+      <div inert className="grid gap-6 md:grid-cols-2 lg:gap-x-12">
+        {example.map(e => <div key={e.slug} className="flex min-w-0 flex-col gap-2"><HackHead hack={e} as="p" /><ul className="@container"><Exposure exposure={e} action={<span className={e.empty ? button.dense : button.danger}>Revoke<External /></span>} /></ul></div>)}
       </div>
-    )}
+      <div className="flex flex-wrap items-center justify-between gap-x-12">
+        <p className={label}>The hacks are real. The wallet is made up.</p>
+        <a href="/check#example" className={`${linkAlone} after:absolute after:inset-0`}>See an example result<Arrow /></a>
+      </div>
+    </div>
   </Part>
 )
 
-// A line between two parts of a picture: down on phones, across on wide screens. The dot runs in the direction of the work.
+// What only Ajar does for free, so it has the colour of the door. bot: the name of our bot.
+export const Alerts = ({ example, bot }: { example: Found[]; bot: string }) => (
+  <Panel tone="ours" className="grid items-center gap-x-12 gap-y-6 md:grid-cols-2">
+    <div className="flex flex-col items-start gap-4">
+      <h2 className="text-title">Hear about the next hack</h2>
+      <p>We look at your wallet every hour. Our bot writes only when a hacked contract can take something from it. Free.</p>
+      <a href="/alerts" className={button.onOurs}>Get alerts on Telegram <Arrow /></a>
+    </div>
+    <div inert className="min-w-0 text-ink">
+      <Panel className="bg-ground" head={<p className="flex flex-wrap items-baseline gap-x-3"><span className="text-heading">Telegram</span><span className="text-sm text-quiet">@{bot}</span></p>}>
+        <p className={`${inset} max-h-52 max-w-none overflow-hidden mask-b-from-60% pt-4 text-sm wrap-anywhere whitespace-pre-line`}>{alert(MADE_UP, example.slice(0, 1)).text}</p>
+      </Panel>
+    </div>
+  </Panel>
+)
+
+// All of it is in the README and in data/own.json, with the day on which it was counted.
+const VELO = [['26 Dec 2026', '730 wallets lose tokens in 10 seconds'], ['29 Dec 2026', 'Our search finds the reports on X'], ['15 minutes later', 'It is on Ajar, proven on the chain'], ['The same day', '580 of the 730 are still open']]
+
+export const Velo = () => (
+  <Part title="A hack we found ourselves">
+    <ol className="grid md:grid-cols-4">
+      {VELO.map(([when, what], i) => (
+        <li key={when} className="relative flex flex-col gap-1 border-edge pb-6 pl-6 last:border-transparent last:pb-0 max-md:border-l md:border-t md:pt-6 md:pr-6 md:pb-0 md:pl-0">
+          <span aria-hidden="true" className={`absolute top-1 -left-2 size-4 rounded-full border-4 border-ground md:-top-2 md:left-0 ${i === 2 ? 'bg-brand' : 'bg-ink'}`} />
+          <span className={label}>{when}</span>{what}
+        </li>
+      ))}
+    </ol>
+    <p className="max-w-none text-sm text-quiet">One case, not a statistic. Most hacks here come from the public list of Revoke.cash, which did not have this one a day later. <a className={link} href="/hacks/velo-farm-bridge">See the Velo hack</a></p>
+  </Part>
+)
+
+// A line between two parts of a picture: down on phones, across on wide screens. The dot runs the way the arrow points.
 const Wire = () => (
   <div aria-hidden="true" className="relative mx-auto h-8 w-px bg-edge lg:mx-0 lg:h-px lg:w-full">
     <span className="absolute size-2 rounded-full bg-brand opacity-0 max-lg:-left-1 lg:-top-1 max-lg:group-data-seen/view:animate-flow-down lg:group-data-seen/view:animate-flow" />
+    <span className="absolute size-2 border-t border-r border-edge max-lg:bottom-0 max-lg:-left-1 max-lg:rotate-135 lg:-top-1 lg:right-0 lg:rotate-45" />
   </div>
 )
 
@@ -139,7 +160,7 @@ const Step = ({ by, children }: { by?: number; children: ReactNode }) => (
 )
 
 export const HowItWorks = ({ hacks, contracts, bot }: { hacks: number; contracts: number; bot: boolean }) => (
-  <Part id="how" title="How Ajar works" text="Four Bittensor subnets do the work. A person decides.">
+  <Part id="how" title="How Ajar works" text="Four Bittensor subnets search, prove and read. A person approves what they find.">
     <InView className="grid lg:grid-cols-[minmax(0,5fr)_1fr_minmax(0,3fr)_1fr_minmax(0,5fr)] lg:items-center">
       <div className="flex flex-col gap-4">
         <Panel className="flex flex-col gap-4">
@@ -185,7 +206,7 @@ const Cell = ({ value: [big, small] }: { value: readonly [string, string] }) => 
 )
 
 export const Compared = () => (
-  <Part title="Ajar and Revoke.cash" text="Use Revoke.cash to clean up a wallet. Use Ajar to hear when an old approval becomes a danger.">
+  <Part title="Ajar and Revoke.cash" text="Use Revoke.cash to clean up a wallet, and Ajar to hear about the next hack.">
     <table className="w-full border-b border-line text-left">
       <thead>
         <tr>{['', 'Ajar', 'Revoke.cash'].map(h => <th key={h} scope="col" className={`w-1/3 px-2 py-2 font-normal max-sm:text-sm sm:px-3 ${h === 'Ajar' ? 'text-brand' : ''}`}>{h || <span className="sr-only">What</span>}</th>)}</tr>

@@ -53,8 +53,9 @@ Both themes use the same names. The page follows the visitor's system setting un
 | `edge` | `#84928f` | `#647572` | Borders of fields and buttons |
 | `fill` | `#ecf0ef` | `#1d2625` | Fields without a border, the track of a choice, and what we are waiting for |
 | `brand` | `#0f5c5a` | `#7cc4be` | Main button, links, focus |
+| `ours`, `on-ours` | `#0f5c5a`, `#ffffff` | `#17413f`, `#e6ecea` | Ajar itself, and the panel about alerts: the colour of the door by day and by night |
 | `hot` | `#c8321b` | `#ff7d60` | Can be taken now, and form errors |
-| `hot-tint` | `#fbede9` | `#291814` | Header of a hack that can take something now |
+| `hot-tint` | `#fbede9` | `#291814` | A panel about something that can be taken now |
 | `warn-tint` | `#faf0cf` | `#2b2512` | Could not check |
 | `cell-off`, `cell-on`, `cell-done`, `bar` | | | Hack matrix and progress bars |
 
@@ -64,23 +65,23 @@ Text reaches at least 4.5:1 on every background it is used on. Tailwind's defaul
 
 **Instrument Sans** for everything a person reads. **Geist Mono** only for what is compared letter by letter or typed: addresses and commands. Both are open source and served from our own domain.
 
-How the text is set was learned from [near.org](https://www.near.org/blog/near-hackathon-build-beyond-boundaries) on 31 December 2026: few sizes with large steps between them, one weight, no capitals, no letter spacing. Their font, FK Grotesk, is sold under a licence. Instrument Sans is the open one that comes closest.
+How the text is set was learned from [near.org](https://www.near.org/blog/near-hackathon-build-beyond-boundaries) on 31 December 2026: few sizes with large steps between them, no capitals, no letter spacing. Their font, FK Grotesk, is sold under a licence. Instrument Sans is the open one that comes closest.
 
 These are all the text styles there are. Each is a token in `globals.css` with its line height. Sizes are shown in pixels at the browser's normal setting, and written in `rem`.
 
 | Style | Size / line | Use |
 |---|---|---|
-| `text-display` | 32–52 / 1.09 | Home heading, once |
-| `text-title` | 28–40 / 1.2 | Page heading, verdict |
-| `text-heading` | 24 / 1.25 | Sections, the name of a panel, the key figures of a page |
-| `text-amount` | 20 / 1.25 | The value a panel is about: what can be taken, a figure of a service |
+| `text-display` | 32–52 / 1.09, weight 500 | Home: the heading, and what we found, under the door |
+| `text-title` | 28–40 / 1.2, weight 500 | Page heading, verdict, the parts of the home page |
+| `text-heading` | 24 / 1.25, weight 500 | Sections, the name of a panel, the key figures of a page |
+| `text-amount` | 20 / 1.25, weight 500 | The value a panel is about, the name of a small panel |
 | `text-wordmark` | 20 / 1.4, weight 600, -0.025em | "Ajar" in the header, nothing else |
 | `text-body` | 16 / 1.5 | Text, names, fields and buttons |
 | `text-sm` | 14 / 1.43 | Notes, table headers, names of figures. Together with `quiet`, because two pixels alone are not a difference |
 | `text-code` | 13 / 1.625 | Addresses and commands, in mono |
 
-- **Weight.** 400 everywhere, headings too. 500 is for a word that leads the text after it, a state that needs attention, and an error. 600 is the wordmark. There is no bold.
-- **Size and colour make the levels.** A name is `ink`, what belongs to it is `soft`, what can be skipped is `quiet`.
+- **Weight.** 500 for what leads: the four large styles have it built in, and so has a word that leads the text after it, a state that needs attention, and an error. 400 for the rest. 600 is the wordmark. There is no bold. Headings had 400 at first, and then a long page had no levels.
+- **Size and colour make the other levels.** A name is `ink`, what belongs to it is `soft`, what can be skipped is `quiet`.
 - **No capitals and no letter spacing.** A label is a short word in sentence case.
 - **Figures** all have one width (`tabular-nums`, set once for the page). They line up in a column without a mono font, and a 1 does not stick to the word after it.
 - **Links** have a thin line 5px below the words, at 40% of their colour. Under the mouse the line is full.
@@ -119,8 +120,9 @@ These are all the steps there are. The number is the one in the class name: `gap
 | Style | Look | Use |
 |---|---|---|
 | `primary` | Solid brand, raised | One per screen: check a wallet |
+| `onOurs` | `on-ours` with words in `ours` | The button on a panel in the colour of the door, and nowhere else |
 | `inField` | The same with 8px corners | The button inside the wallet field |
-| `secondary` | Outline. Turns to `ink` under the mouse | Next best step, retry, GitHub |
+| `secondary` | Outline. Turns to `ink` under the mouse | Next best step, retry |
 | `dense` | The outline, 36px on wide screens | Revoke when there is nothing to take now |
 | `danger` | Solid hot, raised, 36px on wide screens | Revoke when something can be taken now, and nothing else |
 
@@ -139,7 +141,7 @@ These are all the steps there are. The number is the one in the class name: `gap
 
 ## Header
 
-- 72px high from 1024px up, 64px below. The mark is on the left, the menu in the middle, the theme and GitHub on the right.
+- 72px high from 1024px up, 64px below. The mark is on the left, the menu in the middle, the theme and GitHub on the right. GitHub is a quiet link: it leads away, so it must not be the loudest thing there.
 - It stays in view while the page moves, except on a window lower than 30rem, where it would cover too much.
 - The page a visitor is on is `ink` with a line under it. The line grows from the left under the mouse.
 - On the home page it is clear, because the wall reaches up behind it, and fills within the first 80px.
@@ -152,11 +154,13 @@ These are all the steps there are. The number is the one in the class name: `gap
 - Below 1024px, tables become stacked rows with every value still visible. Nothing scrolls sideways.
 - On `/` and after a revoke, the text stands on the wall. From 1024px it takes the left side, at most 620px wide. Below that the order is headline, door, details.
 - A result: the field and the verdict, then the hacks on the left and the six chain cards on the right, then alerts and the matrix. On phones it is one column: verdict, hacks, chain cards, alerts, matrix. When nothing was found, alerts are the next step and come before the chain cards.
-- The home page answers in this order: am I exposed, is this real (figures and hacks), what will it tell me, how does it work, why not only Revoke.cash, and what else people ask. It ends where it began, with the check. The order was learned from [revoke.cash](https://revoke.cash), and showing instead of telling from [altana.network](https://www.altana.network), both on 31 December 2026. Not taken: quotes and numbers of users, because we have none to show.
+- The home page answers in this order: am I exposed, does anybody close them (two days), why, what will Ajar tell me, how do I hear about the next one, does it find anything itself, what happened lately, why not only Revoke.cash, how does it work, and what else people ask. It ends where it began, with the check. The first idea for an order was learned from [revoke.cash](https://revoke.cash), and showing instead of telling from [altana.network](https://www.altana.network), both on 31 December 2026. Not taken: quotes and numbers of users, because we have none to show.
 - **One picture for each part of the home page**, with a heading (`text-title`) and at most two short lines. What needs more words goes to Questions, or to a page of its own.
-- **The pictures share one language.** A circle is somebody or something, and a line is what connects them: an approval, or work that is handed on. Whole is open, broken is gone, `hot` is a hacked contract that can take something. `brand` is a subnet or Ajar. No doors, no locks, no shields.
-- **A picture of the product is made of its real parts** (`exposure.tsx`, the text of the bot), and is `inert`. So it always looks like the product, and nobody presses a button that does nothing.
-- On phones the home page shows three hacks and no list by chain, because `/hacks` has both.
+- **The strongest measured fact comes first and is the largest.** Each has its day and what was counted. A figure that only describes our list (how many hacks, when updated) belongs to the list.
+- **Two loud moments on the home page:** the door, and the panel about alerts in the colour of the door. The rest is quiet, so these two are seen.
+- **The pictures share one language.** A circle is somebody or something, and a line is what connects them: an approval, or work that is handed on, with an arrow where it has a direction. Whole is open, broken is gone, `hot` is a hacked contract that can take something. `brand` is a subnet, `ours` is Ajar. No doors, no locks, no shields.
+- **A picture of the product is made of its real parts** (`exposure.tsx`, the text of the bot), and is `inert`. So it always looks like the product. When it shows a button, a link lies over the whole picture, so a press leads to the example and is never lost.
+- The home page shows four hacks. The rest, and the choice of a chain, are on `/hacks`.
 - No page is a dead end. One without a list or a result ends with a `Notice` that leads to the check.
 
 ## Addresses
@@ -183,7 +187,9 @@ All of them are in `ui.tsx`. A page may give them a place (`className` with a wi
 | `Notice` | A panel that says one thing and has one button for it: alerts, "This is not an all-clear" |
 | `Section` | A heading and what belongs to it |
 | `ChainPanel` | One chain in a row of six: under a result and on `/status` |
+| `Row` | One thing in a list, with a border of its own in the colour of its tone |
 | `Choice` | One of a few, such as the chain on `/hacks`. The light part slides to what was chosen. Below 1024px an option with a logo shows only the logo |
+| `Bar` | A part of a whole, with its words in it. What is gone stays as a broken line |
 | `Skeleton` | Stands where an answer will be, with the same size |
 
 A panel has one of five tones, and the tone always means the same:
@@ -194,9 +200,9 @@ A panel has one of five tones, and the tone always means the same:
 | `open` | `edge`, `surface` | An approval is open, and there is nothing to take now |
 | `now` | `hot`, `hot-tint` | Something can be taken now |
 | `unknown` | Dashed `ink`, `warn-tint` | We could not read it |
-| `ours` | `brand` | Ajar itself, in a picture of how things are connected. Once on a page |
+| `ours` | `ours`, with text in `on-ours` | Ajar itself, in the picture of how it works, and the alerts on the home page. Nowhere else |
 
-A chain card with the tone `now` keeps `surface`, because the tint belongs to the hack.
+A chain card and a row with the tone `now` have only its border, because there can be many of them.
 
 From `styles.ts`: `button`, `iconButton`, `link`, `linkAlone`, `field`, `fieldBox`, `input`, `label`, `mono`, `inset`, and `main` for a whole page.
 
@@ -204,18 +210,21 @@ From `styles.ts`: `button`, `iconButton`, `link`, `linkAlone`, `field`, `fieldBo
 
 | Component | File | States |
 |---|---|---|
-| Wallet field | `wallet-form.tsx` | Empty, filled, focus, looking up a name, invalid (red border, and the field gets the focus), checking again. Takes an address or an ENS name. 16px, because Safari on iPhones zooms in below that. A press on Check before the script has loaded is kept. The field has no name, so the wallet cannot get into the URL |
+| Wallet field | `wallet-form.tsx` | Empty, filled, focus, looking up a name, invalid (red border, and the field gets the focus. A press on an empty field asks for an address, and does not call it wrong), checking again. Takes an address or an ENS name. 16px, because Safari on iPhones zooms in below that. A press on Check before the script has loaded is kept. The field has no name, so the wallet cannot get into the URL |
 | Chain card | `checker.tsx` | Reading, nothing found, could not check, open approvals |
-| Hack panel | `checker.tsx` | One per hack, with one row and one Revoke button per approval. After a visit to Revoke.cash: reading again, still open, could not read |
-| Door, closing door | `door/door.tsx` | Loading and no WebGL: a picture and the words. Ready: the door can be pushed. The place of the door is in `door/frame.ts` and in `globals.css`; change both together |
+| Hack with its approvals | `checker.tsx` | A heading, one row for each approval, and what happened. After a visit to Revoke.cash: reading again, still open, could not read. More than ten rows open on request |
+| Door, closing door | `door/door.tsx` | Says that an old approval is like this door, before anybody touches it. Loading and no WebGL: a picture and the words. Ready: the door can be pushed. The place of the door is in `door/frame.ts` and in `globals.css`; change both together |
 | Share image | `opengraph-image.jpg` | One for every page: the headline and the door at night |
 | Menu | `nav.tsx` | With Alerts only when a bot is set |
+| Two days | `landing.tsx` | The day of the PoolTogether theft and two weeks later, as two bars of nearly one length. Under them how many NFT approvals are open on Ethereum. Counted by us; `running.md` says how. Every figure has its day |
 | Why an old approval is a risk | `landing.tsx` | Approved, hacked, revoked: the same two circles three times |
-| What Ajar tells you | `landing.tsx` | The real thing with its words under it, and the days of the Velo hack on a line. Without a bot there is no message |
+| What Ajar tells you | `landing.tsx` | The two hacks of the example side by side, equally large, under one link to the example |
+| Hear about the next hack | `landing.tsx` | A panel in the colour of the door: the button, and a message of the bot. Only when a bot is set |
+| A hack we found ourselves | `landing.tsx` | The days of the Velo hack on a line, up to how many wallets were still open when we told about it. That is why three days later still helps. Says that it is one case |
 | How Ajar works | `landing.tsx` | What goes into the list, the list, and who gets it, each with the subnet that does it. The names come from `status/service.tsx` |
 | Ajar and Revoke.cash | `landing.tsx` | What each one does, with the day on which the prices were read. Says what we cannot do |
 | Questions | `landing.tsx` | Shut, and slides open. Never promises that a wallet is safe |
-| One approval | `exposure.tsx` | Shared by the result and the home page. The button comes from the page |
+| One approval | `exposure.tsx` | One row: the token with its chain, what the wallet holds, what can be taken, the contract, and the button. Names stand over values, so rows can be compared. The address is short, and the whole one is under "What happened", to compare it with Revoke.cash. Shared by the result and the home page |
 | Failed page | `error.tsx` | Says that the fault is ours, and nothing about the wallet. Try again, or check a wallet |
 | Telegram alerts | `checker.tsx` | Under a finished check, only when a bot is set. Names our only bot |
 | Example | `checker.tsx`, `example.ts` | The whole way, with real hacks, made-up balances, and a label that says so from the start. Its Revoke opens nothing, and it shows no number of reads. Never a real exposed wallet |
@@ -264,7 +273,7 @@ With "reduce motion" on, all of it is off. The door is still there, and changes 
 ## Words
 
 - Say what was found, never "safe". Clear reads "No exposure found", and says at once how many tokens on each chain we ask about and which chains we do not read. The number comes from the data, never from a text.
-- Every Revoke button comes with the warning about fake copies of Revoke.cash.
+- Every list with a Revoke button has the warning about fake copies of Revoke.cash under it, once.
 - After a revoke, name the hack that "can no longer take your USDC" only when nothing of it is left open and every chain answered.
 - Name the source that answered. If PublicNode answered part of a check, the page says how much.
 - Dates are written `24 Dec 2026`. Amounts are `$165k` or `$3.2M`, and are the list's estimates.

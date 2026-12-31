@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vitest'
 import { asked } from '../src/app/check/asked.ts'
-import { ChainCard, HackPanel, TelegramAlerts } from '../src/app/checker.tsx'
+import { ChainCard, Exposures, TelegramAlerts } from '../src/app/checker.tsx'
 import { WalletForm } from '../src/app/wallet-form.tsx'
 import { loadDataset } from '../src/data.ts'
 import { exampleResult } from '../src/example.ts'
@@ -47,8 +47,8 @@ test('the page names our only bot, so a copy can be recognised', () => {
 })
 
 const example = exampleResult(loadDataset())
-type Panel = Parameters<typeof HackPanel>[0]
-const shown = (o: Partial<Panel> = {}) => renderToStaticMarkup(<HackPanel found={example.slice(0, 1)} {...o} />).replaceAll('<!-- -->', '')
+type Panel = Parameters<typeof Exposures>[0]
+const shown = (o: Partial<Panel> = {}) => renderToStaticMarkup(<Exposures found={example.slice(0, 1)} {...o} />).replaceAll('<!-- -->', '')
 
 test('the example has a token that can be taken now and one that cannot, from hacks on our list', () => {
   expect(example.map(e => [e.slug, e.symbol, e.empty])).toEqual([['pooltogether', 'USDC', false], ['butter-network', 'USDT', true]])
@@ -67,13 +67,17 @@ test('for a real wallet, Revoke opens Revoke.cash in a new tab, next to the warn
   const html = shown({ found: [{ ...example[0], revokeUrl }] })
   expect(html).toMatch(/<a [^>]*href="https:\/\/revoke\.cash\/address\/0x1\?chainId=1&amp;spenderSearch=0x2" target="_blank" rel="noopener noreferrer"[^>]*>Revoke/)
   expect(html).toContain('Fake copies appear after big hacks')
-  expect(html).toContain(example[0].contract) // the whole address, to compare
+  expect(html).toContain(`>${example[0].contract}</a>`) // the whole address, to compare
   expect(html).not.toContain('This is an example')
 })
 
 test('red is only for what can be taken now', () => {
-  expect(shown()).toMatch(/border-hot.*bg-hot-tint.*text-hot.*bg-hot/s)
+  expect(shown()).toMatch(/border-hot.*text-hot.*bg-hot/s)
   expect(shown({ found: example.slice(1) })).not.toMatch(/-hot/)
+})
+
+test('the warning about fake pages stands once, however many hacks there are', () => {
+  expect(shown({ found: example }).match(/Fake copies appear/g)).toHaveLength(1)
 })
 
 test('after a visit to Revoke.cash the page says what it knows, and never that a failed read is good news', () => {

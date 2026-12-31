@@ -38,7 +38,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
             <Nav alerts={!!process.env.TELEGRAM_BOT_NAME} />
             <div className="ml-auto flex items-center gap-1 sm:gap-2">
               <ThemeToggle />
-              <a href={REPO} className={`${button.secondary} max-sm:hidden`}>GitHub</a>
+              <a href={REPO} className={`${navLink} pl-2 max-sm:hidden`}>GitHub</a>
             </div>
           </div>
         </header>

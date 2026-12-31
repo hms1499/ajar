@@ -5,13 +5,14 @@ import { CHAIN_IDS, CHAINS, type ChainId, OTHER_CHAINS } from '../chains.ts'
 import { type ChainView, closedHacks, goneSince, goneText, heldFirst, readSummary, REVOKE_NOTE, summarize } from '../view.ts'
 import { asked } from './check/asked.ts'
 import { ClosingDoor } from './door/door.tsx'
-import { Exposure, type Found, HackHead } from './exposure.tsx'
+import { contractUrl, Exposure, type Found, HackHead } from './exposure.tsx'
 import { Arrow, Down, External } from './icons.tsx'
+import { ChainLogo } from './logos.tsx'
 import { type HackMark, Matrix } from './matrix.tsx'
 import { readAgain } from './read-again.ts'
 import { requestCheck } from './request-check.ts'
-import { button, inset, label, link, linkAlone, main, mono, page } from './styles.ts'
-import { ChainPanel, Notice, Panel, Section, type Tone } from './ui.tsx'
+import { button, label, link, linkAlone, main, mono, page } from './styles.ts'
+import { after, ChainPanel, Notice, Section, type Tone } from './ui.tsx'
 import { WalletForm } from './wallet-form.tsx'
 
 type Props = { hacks: HackMark[]; covers: string; notChecked: string; example: Found[]; bot?: string }
@@ -182,8 +183,8 @@ function Result({ wallet, example, hacks, covers, notChecked, bot }: Props & { w
         {/* With nothing to revoke, alerts are the next step, so on phones they come before the chains. */}
         {clear && alerts}
         {(slugs.length > 0 || unknown.length > 0) && (
-          <div className="flex flex-col gap-4">
-            {slugs.map((slug, i) => <HackPanel key={slug} enter={i} found={found.filter(e => e.slug === slug)} example={!wallet} again={again} onRevoke={revoke} onRead={id => lookAgain(id, controller.current!.signal)} />)}
+          <div className="flex min-w-0 flex-col gap-6">
+            {slugs.length > 0 && <Exposures found={found} example={!wallet} again={again} onRevoke={revoke} onRead={id => lookAgain(id, controller.current!.signal)} />}
             {unknown.length > 0 && (
               <Notice tone="unknown" title="This is not an all-clear" enter={slugs.length} action={<button type="button" className={button.secondary} onClick={() => unknown.forEach(v => retry(v.chainId))}>Check {unknown.length === 1 ? missing : `${unknown.length} chains`} again</button>}>
                 {unknown.some(v => v.limited)
@@ -264,7 +265,7 @@ export function ChainCard({ id, view, hacks }: { id: ChainId; view?: ChainView; 
 const SHOWN = 10 // a wallet can have dozens of NFT approvals to one marketplace
 
 function ExposureRow({ exposure: e, example, reading, onRevoke }: { exposure: Found; example: boolean; reading: boolean; onRevoke: (e: Found) => void }) {
-  const look = `${e.empty ? button.dense : button.danger} max-sm:w-full`
+  const look = e.empty ? button.dense : button.danger
   const what = <span className="sr-only"> {e.symbol} on {CHAINS[e.chainId].name}{!example && '. Opens Revoke.cash in a new tab'}</span>
   return (
     <Exposure exposure={e} action={example ? (
@@ -275,27 +276,28 @@ function ExposureRow({ exposure: e, example, reading, onRevoke }: { exposure: Fo
   )
 }
 
-const opener = `${link} flex cursor-pointer items-center gap-2 py-3 ${inset}`
+const opener = `${linkAlone} self-start`
 
-type HackProps = { found: Found[]; enter?: number; example?: boolean; again?: Again; onRevoke?: (e: Found) => void; onRead?: (chainId: ChainId) => void }
+type Hacks = { found: Found[]; example?: boolean; again?: Again; onRevoke?: (e: Found) => void; onRead?: (chainId: ChainId) => void }
 
-export function HackPanel({ found, enter = 0, example = false, again = {}, onRevoke = () => {}, onRead = () => {} }: HackProps) {
+function HackPanel({ found, enter, example = false, again = {}, onRevoke = () => {}, onRead = () => {} }: Hacks & { enter: number }) {
   const { slug, description } = found[0]
-  const now = found.some(e => !e.empty) // red is only for what can be taken today
   const chains = [...new Set(found.map(e => e.chainId))].filter(id => again[id])
+  const contracts = [...new Map(found.map(e => [`${e.chainId}${e.contract}`, e])).values()]
   const row = (e: Found) => <ExposureRow key={`${e.chainId}${e.contract}${e.asset}`} exposure={e} example={example} reading={again[e.chainId] === 'reading'} onRevoke={onRevoke} />
   return (
-    <Panel tone={now ? 'now' : 'open'} head={<HackHead hack={found[0]} />} enter={enter}>
-      <ul>{found.slice(0, SHOWN).map(row)}</ul>
+    <section style={after(enter)} className="flex animate-enter flex-col gap-2">
+      <HackHead hack={found[0]} />
+      <ul className="@container flex flex-col gap-2">{found.slice(0, SHOWN).map(row)}</ul>
       {found.length > SHOWN && (
         <details className="group/more">
-          <summary className={`${opener} border-b border-line`}>Show {found.length - SHOWN} more<Down /></summary>
-          <ul>{found.slice(SHOWN).map(row)}</ul>
+          <summary className={opener}>Show {found.length - SHOWN} more<Down /></summary>
+          <ul className="@container flex flex-col gap-2">{found.slice(SHOWN).map(row)}</ul>
         </details>
       )}
       <div role="status">
         {!example && chains.map(id => (
-          <p key={id} className={`flex min-h-15 max-w-none flex-wrap items-center gap-x-3 border-b border-line bg-surface py-2 text-sm ${inset}`}>
+          <p key={id} className="flex min-h-11 max-w-none flex-wrap items-center gap-x-3 text-sm">
             {again[id] === 'reading' && `Reading ${CHAINS[id].name} again. A revoke can take a minute to confirm.`}
             {again[id] === 'open' && `Still open on ${CHAINS[id].name}. A revoke can take a minute to confirm.`}
             {again[id] === 'failed' && `We could not read ${CHAINS[id].name} just now, so this is what we knew before.`}
@@ -303,14 +305,23 @@ export function HackPanel({ found, enter = 0, example = false, again = {}, onRev
           </p>
         ))}
       </div>
-      <details className="group/more border-b border-line">
+      <details className="group/more">
         <summary className={opener}>What happened<Down /></summary>
-        <div className={`flex flex-col items-start gap-1 pb-3 text-sm text-soft ${inset}`}>
+        <div className="flex flex-col items-start gap-3 pb-3 text-sm text-soft">
           <p>{description}</p>
+          {/* The rows show a short address. This is the whole one, to compare it with what Revoke.cash shows. */}
+          <ul className="flex flex-col gap-1">{contracts.map(e => <li key={`${e.chainId}${e.contract}`} className="flex items-start gap-2"><ChainLogo id={e.chainId} size={18} named /><a className={`${link} ${mono} break-all`} href={contractUrl(e)} target="_blank" rel="noopener noreferrer">{e.contract}</a></li>)}</ul>
           <a className={linkAlone} href={`/hacks/${slug}`}>Contracts and sources<Arrow /></a>
         </div>
       </details>
-      <p className={`py-3 text-sm text-quiet ${inset}`}>{example && 'This is an example, so nothing opens. With your own wallet: '}{REVOKE_NOTE}</p>
-    </Panel>
+    </section>
   )
 }
+
+// Every hack that is still open, and under them once what to know before a Revoke.
+export const Exposures = ({ found, ...rest }: Hacks) => (
+  <>
+    {[...Map.groupBy(found, e => e.slug).values()].map((of, i) => <HackPanel key={of[0].slug} enter={i} found={of} {...rest} />)}
+    <p className="text-sm text-quiet">{rest.example && 'This is an example, so nothing opens. With your own wallet: '}{REVOKE_NOTE}</p>
+  </>
+)
