@@ -12,7 +12,7 @@ import { type HackMark, Matrix } from './matrix.tsx'
 import { readAgain } from './read-again.ts'
 import { requestCheck } from './request-check.ts'
 import { button, label, link, linkAlone, main, mono, page } from './styles.ts'
-import { after, ChainPanel, Notice, Section, type Tone } from './ui.tsx'
+import { after, ChainPanel, Notice, type Tone } from './ui.tsx'
 import { WalletForm } from './wallet-form.tsx'
 
 type Props = { hacks: HackMark[]; covers: string; notChecked: string; example: Found[]; bot?: string }
@@ -162,9 +162,9 @@ function Result({ wallet, example, hacks, covers, notChecked, bot }: Props & { w
             <h1 ref={heading} tabIndex={-1} aria-live="polite" className="text-title outline-none">
               {title}
             </h1>
-            {/* The field above can be changed and is too short on phones, so this is where the result says whose it is. */}
+            {/* Below 1280px the field above is too short for an address, so there the result says whose it is. */}
             {wallet && (
-              <p className={`${mono} flex flex-wrap items-center gap-x-4 text-soft`}><span className="break-all">{wallet}</span><Copy text={wallet} what="the wallet address" /></p>
+              <p className={`${mono} flex flex-wrap items-center gap-x-4 text-soft xl:hidden`}><span className="break-all">{wallet}</span><Copy text={wallet} what="the wallet address" /></p>
             )}
             {news && <p className="text-soft">{summary}.</p>}
             {clear && (
@@ -199,11 +199,18 @@ function Result({ wallet, example, hacks, covers, notChecked, bot }: Props & { w
         </ul>
         <div className="flex flex-col gap-8 lg:col-start-1">
           {!clear && alerts}
-          <Section title={finished && !unknown.length ? `Checked against all ${hacks.length} hacks` : `${hacks.length} hacks to check against`}>
-            <p className="text-sm text-quiet">Each column is one hack, oldest on the left.{found.length > 0 && ' The highlighted marks are still open for this wallet.'}</p>
-            <Matrix hacks={hacks} rows={rowsOf(views)} label={finished ? summary : 'Checking'} />
-            <p className="text-sm text-quiet">{wallet && finished && `${readSummary(done)} `}Not checked: {notChecked}</p>
-          </Section>
+          <div className="flex flex-col">
+            {wallet && finished && <p className="text-sm text-quiet">{readSummary(done)}</p>}
+            {/* Open while we read, because it shows which chains have answered. Then the result leads. */}
+            <details open={!finished} className="group/more">
+              <summary className={opener}>{finished ? 'What we checked' : 'What we check'}<Down /></summary>
+              <div className="flex flex-col gap-3 pb-3">
+                <p className="text-sm text-quiet">Each column is one of {hacks.length} hacks, oldest on the left.{found.length > 0 && ' The highlighted marks are still open for this wallet.'}</p>
+                <Matrix hacks={hacks} rows={rowsOf(views)} label={finished ? summary : 'Checking'} />
+                <p className="text-sm text-quiet">Not checked: {notChecked}</p>
+              </div>
+            </details>
+          </div>
         </div>
       </div>
     </main>
@@ -245,18 +252,17 @@ export function ChainCard({ id, view, hacks }: { id: ChainId; view?: ChainView; 
     unknown: 'Could not check',
     exposed: `${count} open approval${count === 1 ? '' : 's'}${view?.incomplete ? ', maybe more' : ''}`,
   }[state]
-  const [tone, words, bar] = ({
-    loading: ['plain', 'text-quiet', 'w-1/3 animate-slide bg-bar'],
-    clear: ['plain', 'text-quiet', 'w-full bg-bar'],
-    unknown: ['unknown', 'font-medium', 'w-0'],
-    exposed: later ? ['open', 'font-medium', 'w-full bg-ink'] : ['now', 'font-medium text-hot', 'w-full bg-hot'],
-  } satisfies Record<string, [Tone, string, string]>)[state]
+  const [tone, words] = ({
+    loading: ['plain', 'text-quiet'],
+    clear: ['plain', 'text-quiet'],
+    unknown: ['unknown', 'font-medium'],
+    exposed: later ? ['open', 'font-medium'] : ['now', 'font-medium text-hot'],
+  } satisfies Record<string, [Tone, string]>)[state]
   return (
     <ChainPanel id={id} tone={tone} line={<span className={`text-sm ${words}`}>{text}</span>}>
-      <div className="mt-auto h-1 overflow-hidden rounded-full bg-cell-off"><div className={`h-full rounded-full ${bar}`} /></div>
-      <div className="flex flex-wrap justify-between gap-x-3 text-sm text-quiet">
-        <span>{view && (view.reads || view.state === 'unknown') ? `${view.reads.toLocaleString('en-US')} reads` : ' '}</span>
-        <span>{hacks} hacks</span>
+      {/* The bar stands where the number will be, so the card keeps its height. */}
+      <div className="mt-auto flex h-5 items-center text-sm text-quiet">
+        {view ? `${hacks} hacks` : <div className="h-1 w-full overflow-hidden rounded-full bg-cell-off"><div className="h-full w-1/3 animate-slide rounded-full bg-bar" /></div>}
       </div>
     </ChainPanel>
   )
@@ -318,10 +324,10 @@ function HackPanel({ found, enter, example = false, again = {}, onRevoke = () =>
   )
 }
 
-// Every hack that is still open, and under them once what to know before a Revoke.
+// What to know before a Revoke, once, and under it every hack that is still open.
 export const Exposures = ({ found, ...rest }: Hacks) => (
   <>
+    <p className="animate-enter text-soft">{rest.example && 'This is an example, so nothing opens. With your own wallet: '}{REVOKE_NOTE}</p>
     {[...Map.groupBy(found, e => e.slug).values()].map((of, i) => <HackPanel key={of[0].slug} enter={i} found={of} {...rest} />)}
-    <p className="text-sm text-quiet">{rest.example && 'This is an example, so nothing opens. With your own wallet: '}{REVOKE_NOTE}</p>
   </>
 )

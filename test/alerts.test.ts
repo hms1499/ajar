@@ -83,7 +83,7 @@ test('signing up from the web page stores the wallet and tells its state at once
   expect(await all('subscriptions')).toMatchObject([{ wallet: W }])
   const [text] = texts()
   expect(text).toMatch('0xd8dA…6045')
-  expect(text).toMatch('No exposure found on any of the six chains')
+  expect(text).toMatch('We found no hacked contract that can take your tokens')
   expect(text).toMatch(/checks \d+ to \d+ common tokens on each chain, not every token/)
   expect(text).toMatch('does not read other chains yet, such as Avalanche')
   expect(await hour()).toEqual([])

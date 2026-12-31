@@ -72,7 +72,7 @@ We took each part away on 30 December 2026, and looked at what a visitor gets. `
 |---|---|
 | Subnet 19 | PublicNode answers, and the result says so |
 | Subnet 19 and PublicNode | "We could not check this wallet", with a button for each chain. Never an all-clear |
-| One chain | "No exposure found so far, but Polygon could not be checked" |
+| One chain | "We found nothing so far, but Polygon could not be checked" |
 | Desearch, for 3 hours | The public list still works. The first search afterwards reaches back, and found the hack that was reported meanwhile |
 | Harnyx, for 2 hours | The report waits. It was researched once when Harnyx was back, and paid for once |
 | Hippius | The site works, and a decision of the owner still counts. The next hourly run writes what is missing |

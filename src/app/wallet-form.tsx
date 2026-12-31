@@ -1,5 +1,5 @@
 'use client'
-import { useRef, useState } from 'react'
+import { type ReactNode, useRef, useState } from 'react'
 import { useFormStatus } from 'react-dom'
 import type { Address } from 'viem'
 import { parseWallet } from '../wallet.ts'
@@ -17,8 +17,8 @@ const find = async (text: string) => {
   return text.includes('.') ? askName(text.trim()) : { error: INVALID }
 }
 
-// Leads to the result of a wallet, from any page.
-export function WalletForm({ wallet, again, invalid, example, alerts }: { wallet?: Address; again?: boolean; invalid?: boolean; example?: boolean; alerts?: boolean }) {
+// Leads to the result of a wallet, from any page. children: one more link beside the example.
+export function WalletForm({ wallet, again, invalid, example, children }: { wallet?: Address; again?: boolean; invalid?: boolean; example?: boolean; children?: ReactNode }) {
   const input = useRef<HTMLInputElement>(null)
   const [{ text, error }, setTyped] = useState<{ text?: string; error?: string }>({ text: wallet, error: invalid ? INVALID : undefined })
 
@@ -58,7 +58,7 @@ export function WalletForm({ wallet, again, invalid, example, alerts }: { wallet
       {!again && <p className="text-quiet">Free and read-only. We never ask you to connect or sign.</p>}
       <div className="flex flex-wrap gap-x-6 empty:hidden">
         {example && <a href="/check#example" className={linkAlone}>See an example result</a>}
-        {alerts && <a href="/alerts" className={linkAlone}>Get Telegram alerts</a>}
+        {children}
       </div>
     </form>
   )

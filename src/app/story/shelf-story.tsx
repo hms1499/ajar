@@ -8,9 +8,9 @@ import type { Room } from './room.ts'
 import { clock, HACKS, LEAVE, LONG, SAID, said } from './story.ts'
 import './story.css'
 
-type Props = { hack?: { slug: string; name: string }; hero: ReactNode; hacks: number; rows: { name: string; date: string }[]; message: string; buttons: string[]; bot?: string }
+type Props = { hero: ReactNode; hacks: number; rows: { name: string; date: string }[]; message: string; buttons: string[]; bot?: string }
 
-export function ShelfStory({ hack, hero, hacks, rows, message, buttons, bot }: Props) {
+export function ShelfStory({ hero, hacks, rows, message, buttons, bot }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const words = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLOListElement>(null)
@@ -102,7 +102,6 @@ export function ShelfStory({ hack, hero, hacks, rows, message, buttons, bot }: P
 
   return (
     <Door
-      hack={hack}
       hero={hero}
       leave={LEAVE}
       line={['You just walked in.', 'So did the thief.']}

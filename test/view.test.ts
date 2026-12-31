@@ -2,7 +2,7 @@ import type { Address } from 'viem'
 import { expect, test } from 'vitest'
 import type { ChainId } from '../src/chains.ts'
 import type { ChainResult, Exposure } from '../src/check.ts'
-import { type ChainView, formatAmount, formatDate, formatStolen, heldFirst, readSummary, summarize, toView } from '../src/view.ts'
+import { type ChainView, formatAmount, formatDate, formatStolen, heldFirst, nameOf, readSummary, sourceName, summarize, toView } from '../src/view.ts'
 import { parseWallet } from '../src/wallet.ts'
 
 const W: Address = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045'
@@ -128,9 +128,9 @@ test.each<[string, ChainView[], ReturnType<typeof summarize>]>([
   ['two approvals of one hack count once', [chain(1, 'exposed', ['a', 'a']), ...rest], { tone: 'exposed', heading: 'This wallet is still exposed to 1 past hack' }],
   ['the same hack on two chains counts once', [chain(1, 'exposed', ['a']), chain(56, 'exposed', ['a'])], { tone: 'exposed', heading: 'This wallet is still exposed to 1 past hack' }],
   ['two hacks', [chain(1, 'exposed', ['a', 'b']), ...rest], { tone: 'exposed', heading: 'This wallet is still exposed to 2 past hacks' }],
-  ['all clear', [chain(1, 'clear'), ...rest], { tone: 'clear', heading: 'No exposure found on any of the six chains' }],
-  ['one chain not checked', [chain(1, 'clear'), chain(56, 'clear'), chain(8453, 'clear'), chain(42161, 'unknown')], { tone: 'unknown', heading: 'No exposure found so far, but Arbitrum could not be checked' }],
-  ['two chains not checked', [chain(1, 'clear'), chain(56, 'clear'), chain(8453, 'unknown'), chain(42161, 'unknown')], { tone: 'unknown', heading: 'No exposure found so far, but Base and Arbitrum could not be checked' }],
+  ['all clear', [chain(1, 'clear'), ...rest], { tone: 'clear', heading: 'We found no hacked contract that can take your tokens' }],
+  ['one chain not checked', [chain(1, 'clear'), chain(56, 'clear'), chain(8453, 'clear'), chain(42161, 'unknown')], { tone: 'unknown', heading: 'We found nothing so far, but Arbitrum could not be checked' }],
+  ['two chains not checked', [chain(1, 'clear'), chain(56, 'clear'), chain(8453, 'unknown'), chain(42161, 'unknown')], { tone: 'unknown', heading: 'We found nothing so far, but Base and Arbitrum could not be checked' }],
   ['nothing checked', [chain(1, 'unknown'), chain(56, 'unknown'), chain(8453, 'unknown'), chain(42161, 'unknown')], { tone: 'unknown', heading: 'We could not check this wallet' }],
 ])('heading: %s', (_label, chains, expected) => expect(summarize(chains)).toEqual(expected))
 
@@ -155,4 +155,15 @@ test('names Subnet 19 alone only when it answered everything', () => {
 test('reads that failed are not counted as read', () => {
   expect(toView(W, result(5n, 5n, 3)).reads).toBe(7)
   expect(readSummary([{ ...chain(1, 'unknown'), reads: 0 }])).toBe('No approvals could be read.')
+})
+
+test('a hack that is only a slug in the list gets a name that can be read', () => {
+  expect(nameOf('arcadia-finance')).toBe('Arcadia Finance')
+  expect(nameOf('1inch')).toBe('1inch')
+})
+
+test('a transaction is named by its short hash, and any other source by its address', () => {
+  expect(sourceName(`https://bscscan.com/tx/0x589f${'a'.repeat(56)}2247`)).toBe('Transaction 0x589f…2247')
+  expect(sourceName('https://x.com/veloprotocol/status/2137503829646008428')).toBe('x.com/veloprotocol/status/2137503829646008428')
+  expect(sourceName(`https://etherscan.io/address/${POD}`)).toBe(`etherscan.io/address/${POD}`)
 })

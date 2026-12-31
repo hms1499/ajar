@@ -76,8 +76,10 @@ test('red is only for what can be taken now', () => {
   expect(shown({ found: example.slice(1) })).not.toMatch(/-hot/)
 })
 
-test('the warning about fake pages stands once, however many hacks there are', () => {
-  expect(shown({ found: example }).match(/Fake copies appear/g)).toHaveLength(1)
+test('the warning about fake pages stands once, before the first Revoke button', () => {
+  const html = shown({ found: example })
+  expect(html.match(/Fake copies appear/g)).toHaveLength(1)
+  expect(html.indexOf('Fake copies appear')).toBeLessThan(html.search(/<a [^>]*href="https:\/\/revoke\.cash/))
 })
 
 test('after a visit to Revoke.cash the page says what it knows, and never that a failed read is good news', () => {
@@ -99,7 +101,6 @@ test('a chain card is red only when something there can be taken now', () => {
   expect(card(view(...example))).toContain('text-hot')
   expect(card(view(example[1]))).not.toContain('hot')
   expect(card(view(example[1]))).toContain('1 open approval')
-  expect(card(view())).toContain('1 reads')
-  expect(card({ ...view(), state: 'unknown', reads: 0 })).toContain('0 reads')
-  expect(card({ ...view(), state: 'clear', reads: 0 })).not.toContain('reads') // the example: nothing was read
+  expect(card(view())).not.toContain('animate-slide') // the bar says that we are reading, and nothing else
+  expect(renderToStaticMarkup(<ChainCard id={1} hacks={1} />)).toContain('animate-slide')
 })

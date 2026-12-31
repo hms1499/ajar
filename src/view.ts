@@ -83,10 +83,10 @@ export function summarize(chains: ChainView[]): { tone: ChainView['state']; head
   const hacks = new Set(chains.flatMap(c => c.exposures.map(e => e.slug))).size
   if (hacks) return { tone: 'exposed', heading: `This wallet is still exposed to ${hacks} past hack${hacks === 1 ? '' : 's'}` }
   const unknown = chains.filter(c => c.state === 'unknown').map(c => CHAINS[c.chainId].name)
-  if (!unknown.length) return { tone: 'clear', heading: 'No exposure found on any of the six chains' }
+  if (!unknown.length) return { tone: 'clear', heading: 'We found no hacked contract that can take your tokens' }
   if (unknown.length === chains.length) return { tone: 'unknown', heading: 'We could not check this wallet' }
   const names = new Intl.ListFormat('en').format(unknown)
-  return { tone: 'unknown', heading: `No exposure found so far, but ${names} could not be checked` }
+  return { tone: 'unknown', heading: `We found nothing so far, but ${names} could not be checked` }
 }
 
 // Approvals that are not there any more. A failed or partial answer proves nothing, so then none of them is.
@@ -106,6 +106,15 @@ export function goneText(gone: ExposureView[], left: ExposureView[], complete: b
     return `The ${name} can no longer take your ${new Intl.ListFormat('en').format(new Set(gone.map(g => g.symbol)))}`
   }
   return gone.length === 1 ? 'One open approval is gone' : `${gone.length} open approvals are gone`
+}
+
+// A hack with too many contracts is not read, so all we have of it is `arcadia-finance`.
+export const nameOf = (slug: string) => slug.replace(/(^|-)([a-z])/g, (_, dash, first) => `${dash && ' '}${first.toUpperCase()}`)
+
+// A transaction has no name, and its hash is longer than a line.
+export function sourceName(url: string): string {
+  const hash = url.match(/\/tx\/(0x[0-9a-f]{64})$/i)?.[1]
+  return hash ? `Transaction ${hash.slice(0, 6)}…${hash.slice(-4)}` : url.replace('https://', '')
 }
 
 export function formatDate(date: string): string {

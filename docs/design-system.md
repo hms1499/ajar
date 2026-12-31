@@ -28,7 +28,7 @@ The door is our signature. It is in two places, and nowhere else.
 
 | Moment | What happens |
 |---|---|
-| Home | The door of a real hack stands ajar. It can be pushed shut, and opens again: an old approval does not close by itself. Who scrolls opens it and goes through it, the way the thief went, to a shelf that tells what happened. At the end they walk back out, and stand before it again |
+| Home | A door stands ajar. It can be pushed shut, and opens again: an old approval does not close by itself. Who scrolls opens it and goes through it, the way the thief went, to a shelf that tells what happened. At the end they walk back out, and stand before it again |
 | A revoke is confirmed | A wall comes in behind the headline. The door stands open for a second, red if something could be taken and warm if not. Then it shuts, and its light goes out |
 
 - **One loud moment.** It is good news, and rare. A result with open approvals is plain, because bad news needs facts and a button. We looked at how other products carry one idea before we decided this.
@@ -154,8 +154,9 @@ These are all the steps there are. The number is the one in the class name: `gap
 - Lines, not shadows, separate things. Only a filled button has a shadow.
 - Below 1024px, tables become stacked rows with every value still visible. Nothing scrolls sideways.
 - On `/` the wall is as high as the window, or higher when its text needs that. What is inside stands in the middle of the window.
+- The first screen has one button and two links under it: an example result, and "See a real hack", which leads through the door. The second one says that the page goes on, so it is there on every window in which the door can be walked through.
 - On `/` and after a revoke, the text stands on the wall. From 1024px it takes the left side, at most 620px wide. Below that the order is headline, door, details.
-- A result: the field and the verdict, then the hacks on the left and the six chain cards on the right, then alerts and the matrix. On phones it is one column: verdict, hacks, chain cards, alerts, matrix. When nothing was found, alerts are the next step and come before the chain cards.
+- A result: the field and the verdict, then the hacks on the left and the six chain cards on the right, then alerts and what we checked. On phones it is one column: verdict, hacks, chain cards, alerts, what we checked. When nothing was found, alerts are the next step and come before the chain cards.
 - **The home page tells one story, and the visitor is in it.** They open a door that was left ajar and walk in, and read "You just walked in. So did the thief." One shelf stays in place, and the scroll changes what stands on it: 55 wallets lost USDC, you approve an app, the app is hacked, it keeps happening, the phone tells you, you revoke. Then they walk back out, and the wallet field stands under a new question: "Is one of your doors still open?"
 - **After the story comes how Ajar works**, told with the one hack that it found by itself, in the same way: one sentence at a time. Then what is there to be read: what it does with your wallet, Ajar and Revoke.cash, questions. An earlier order was learned from [revoke.cash](https://revoke.cash), and showing instead of telling from [altana.network](https://www.altana.network), both on 31 December 2026. Not taken: quotes and numbers of users, because we have none to show.
 - **We claim no more than the ledger says.** The Velo case has its times, says that we checked the proof by hand that day, and that it is one case. The phone says that its wallet is made up.
@@ -214,7 +215,7 @@ From `styles.ts`: `button`, `iconButton`, `link`, `linkAlone`, `field`, `fieldBo
 | Component | File | States |
 |---|---|---|
 | Wallet field | `wallet-form.tsx` | Empty, filled, focus, looking up a name, invalid (red border, and the field gets the focus. A press on an empty field asks for an address, and does not call it wrong), checking again. Takes an address or an ENS name. 16px, because Safari on iPhones zooms in below that. A press on Check before the script has loaded is kept. The field has no name, so the wallet cannot get into the URL |
-| Chain card | `checker.tsx` | Reading, nothing found, could not check, open approvals |
+| Chain card | `checker.tsx` | Reading, nothing found, could not check, open approvals. The bar is there only while we read, and then the number of hacks takes its place |
 | Hack with its approvals | `checker.tsx` | A heading, one row for each approval, and what happened. After a visit to Revoke.cash: reading again, still open, could not read. More than ten rows open on request |
 | Door, closing door | `door/door.tsx` | Says that an old approval is like this door, before anybody touches it. Loading and no WebGL: a picture and the words. Ready: the door can be pushed. The place of the door is in `door/frame.ts` and in `globals.css`; change both together |
 | Share image | `opengraph-image.jpg` | One for every page: the headline and the door at night |
@@ -229,10 +230,10 @@ From `styles.ts`: `button`, `iconButton`, `link`, `linkAlone`, `field`, `fieldBo
 | Failed page | `error.tsx` | Says that the fault is ours, and nothing about the wallet. Try again, or check a wallet |
 | Telegram alerts | `checker.tsx` | Under a finished check, only when a bot is set. Names our only bot |
 | Example | `checker.tsx`, `example.ts` | The whole way, with real hacks, made-up balances, and a label that says so from the start. Its Revoke opens nothing, and it shows no number of reads. Never a real exposed wallet |
-| Hack matrix | `matrix.tsx` | One column per hack, one row per chain, under a result: reading, done, unknown, open |
+| Hack matrix | `matrix.tsx` | One column per hack, one row per chain: reading, done, unknown, open. It stands under "What we checked", with what we did not check. That is open while the chains answer, and shuts when all have, so the result leads |
 | Hack list | `hack-list.tsx` | Table on wide screens, stacked rows on phones |
 | Hack search | `hack-search.tsx` | All, some, none, and the chain in words, because on phones the choice shows only logos. Narrows the list by name and chain. An empty answer never says that a project was not hacked |
-| Whose result it is | `checker.tsx` | The whole address under the verdict, with Copy. The field above can be changed and cuts it on phones |
+| Whose result it is | `checker.tsx` | The whole address under the verdict, with Copy, below 1280px, where the field above cuts it. From 1280px up the field shows all of it |
 | Service panel | `status/service.tsx` | Asking, working, or a dashed border with the reason. Never red: red is for exposure |
 | Theme toggle | `theme-toggle.tsx` | Follows the system until used |
 
@@ -274,8 +275,10 @@ With "reduce motion" on, all of it is off. The door is still there, changes at o
 
 ## Words
 
-- Say what was found, never "safe". Clear reads "No exposure found", and says at once how many tokens on each chain we ask about and which chains we do not read. The number comes from the data, never from a text.
-- Every list with a Revoke button has the warning about fake copies of Revoke.cash under it, once.
+- Say what was found, never "safe". Clear reads "We found no hacked contract that can take your tokens", and says at once how many tokens on each chain we ask about and which chains we do not read. The number comes from the data, never from a text.
+- Every list with a Revoke button has the warning about fake copies of Revoke.cash over it, once, so it is read before the first button.
+- A price of somebody else stands with what they give for free, in the same cell.
+- A transaction is named `Transaction 0x589f…2247`. Any other source is its address on one line, cut where the line ends.
 - After a revoke, name the hack that "can no longer take your USDC" only when nothing of it is left open and every chain answered.
 - Name the source that answered. If PublicNode answered part of a check, the page says how much.
 - Dates are written `24 Dec 2026`. Amounts are `$165k` or `$3.2M`, and are the list's estimates.

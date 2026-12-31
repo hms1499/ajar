@@ -24,8 +24,7 @@ afterEach(() => vi.unstubAllEnvs())
 const example = exampleResult(loadDataset())
 
 test('what the front door says is there before the 3D door, and without it', () => {
-  const html = renderToStaticMarkup(<Door hack={{ slug: 'pooltogether', name: 'PoolTogether Pod Hack' }} hero="The check" line={['You just walked in.', 'So did the thief.']}>What happened</Door>)
-  expect(html).toContain('href="/hacks/pooltogether"')
+  const html = renderToStaticMarkup(<Door hero="The check" line={['You just walked in.', 'So did the thief.']}>What happened</Door>)
   expect(html).toContain('An old approval is like this door.')
   expect(html.indexOf('The check')).toBeLessThan(html.indexOf('What happened')) // also the order for a screen reader
   expect(html).toMatch(/<button[^>]*class="[^"]*\binvisible\b[^"]*"[^>]*>Try to close this door/) // there is no door to close yet
@@ -123,10 +122,18 @@ test('the latest hacks are named with their day, the newest last', async () => {
   expect([...html.matchAll(/<li class="flex max-w-xs[^>]*><span>([^<]+)<\/span><span[^>]*>\d+ \w+ \d{4}</g)].map(m => m[1])).toEqual(latest)
 })
 
+test('prices of Revoke.cash say in the same cell what is free there', async () => {
+  expect(words(await home())).toContain('$99 a year, or free one chain at a time')
+})
+
+test('no page shows a hack by its slug', async () => {
+  expect(renderToStaticMarkup(await Hacks())).toContain('Not listed: Arcadia Finance')
+})
+
 test('every way on from the home page is there', async () => {
   vi.stubEnv('TELEGRAM_BOT_NAME', 'some_bot')
   const html = await home()
-  for (const way of ['href="/hacks"', 'href="/hacks/velo-farm-bridge"', 'href="/alerts"', 'href="/status"', 'href="/check#example"', 'id="how"', 'id="questions"', 'id="check"']) expect(html).toContain(way)
+  for (const way of ['href="/hacks"', 'href="/hacks/velo-farm-bridge"', 'href="/alerts"', 'href="/status"', 'href="/check#example"', 'href="#inside"', 'id="how"', 'id="questions"', 'id="check"']) expect(html).toContain(way)
 })
 
 test('without a bot the home page does not offer messages', async () => {

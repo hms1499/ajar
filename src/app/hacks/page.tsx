@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { toHacks } from '../../hacks.ts'
 import { liveDataset } from '../../live.ts'
-import { formatDate, formatStolen } from '../../view.ts'
+import { formatDate, formatStolen, nameOf } from '../../view.ts'
 import { HackSearch } from '../hack-search.tsx'
 import { Arrow } from '../icons.tsx'
 import { button, label, main } from '../styles.ts'
@@ -18,7 +18,7 @@ export default async function Page() {
           <h1 className="text-title">{hacks.length} hacks that used old approvals</h1>
           <p className="text-soft">
             Together they took about {formatStolen(hacks.reduce((sum, h) => sum + (h.stolen ?? 0), 0))}. Any wallet that approved one of these contracts may still lose tokens until it revokes.
-            {skipped.length > 0 && ` Not listed: ${skipped.join(', ')}, which has more than 500 contracts.`}
+            {skipped.length > 0 && ` Not listed: ${skipped.map(nameOf).join(', ')}, which has more than 500 contracts.`}
           </p>
         </div>
         <a href="/" className={button.primary}>Check a wallet <Arrow /></a>

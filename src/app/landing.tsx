@@ -18,7 +18,7 @@ export const Part = ({ title, text, children }: { title: string; text: string; c
 
 // Read on https://revoke.cash and https://revoke.cash/premium on 31 December 2026. Look again before you change the date.
 const ROWS = [
-  ['Past hacks, on several chains', ['Free', 'on six chains'], ['$99', 'a year']],
+  ['Past hacks, on several chains', ['Free', 'on six chains'], ['$99', 'a year, or free one chain at a time']],
   ['Watching a wallet', ['Free', 'by message'], ['$199', 'a year, and it revokes for you']],
   ['Hacks not on the public list yet', ['Yes', 'after a proof and a review'], ['No', '']],
   ['All approvals, on 70+ networks', ['No', ''], ['Yes', '']],
@@ -41,7 +41,7 @@ export const Compared = () => (
         ))}
       </tbody>
     </table>
-    <p className="text-sm text-quiet">Prices on 31 Dec 2026. On Revoke.cash, one chain at a time is free.</p>
+    <p className="text-sm text-quiet">Prices on 31 Dec 2026.</p>
   </Part>
 )
 

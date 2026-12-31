@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { CHAIN_IDS, CHAINS, OTHER_CHAINS } from '../../../chains.ts'
 import { liveDataset, recordOf } from '../../../live.ts'
-import { formatDate, formatTime, stolenText } from '../../../view.ts'
+import { formatDate, formatTime, sourceName, stolenText } from '../../../view.ts'
 import { ChainLogo } from '../../logos.tsx'
 import { link, linkAlone, main, mono } from '../../styles.ts'
 import { Section } from '../../ui.tsx'
@@ -50,10 +50,10 @@ export default async function Page(props: Props) {
             <WalletForm />
           </Section>
           <Section title="Sources" className="max-w-full">
-            <ul className="flex flex-col">
+            <ul className="flex max-w-[620px] flex-col">
               {incident.sources.map(url => (
                 <li key={url}>
-                  <a className={`${link} inline-flex min-h-11 items-center py-2 wrap-anywhere`} href={url} {...external}>{url.replace('https://', '')}</a>
+                  <a className={`${link} block w-fit max-w-full truncate py-3`} href={url} {...external}>{sourceName(url)}</a>
                 </li>
               ))}
             </ul>

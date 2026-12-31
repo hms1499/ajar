@@ -239,10 +239,8 @@
   .walk #wallet {
     scroll-margin-top: 100lvh; /* a link to it leads to the top, where it can be seen */
   }
-  @media (width >= 64rem) and (height >= 48rem) {
-    .walk-cue {
-      display: inline-flex;
-    }
+  .walk-cue {
+    display: inline-flex;
   }
 }
 /* The header stays in view. Over the wall it is clear, until the door reaches it. A browser that cannot do this has the plain header. */

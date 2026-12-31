@@ -32,7 +32,7 @@ export const Exposure = ({ exposure: e, action }: { exposure: Found; action: Rea
     <dl className="contents">
       <Pair name="You hold">{e.held}</Pair>
       <Pair name="It can take" className="@max-2xl:order-1 @max-2xl:col-span-2 @max-md:col-span-3"><span className={e.empty ? '' : 'text-hot'}>{e.can}</span></Pair>
-      <Pair name="Contract"><a className={`${link} ${mono}`} href={contractUrl(e)} title={e.contract} target="_blank" rel="noopener noreferrer">{shortAddress(e.contract)}</a></Pair>
+      <Pair name="Contract"><a className={`${link} ${mono} -my-3 inline-block py-3`} href={contractUrl(e)} title={e.contract} target="_blank" rel="noopener noreferrer">{shortAddress(e.contract)}</a></Pair>
     </dl>
     <div className="@max-2xl:order-2 @max-md:col-span-3 @max-md:*:w-full">{action}</div>
   </Row>

@@ -1,11 +1,8 @@
 'use client'
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react'
-import { Down } from '../icons.tsx'
-import { link, linkAlone, page } from '../styles.ts'
+import { link, page } from '../styles.ts'
 import { closingHeight, type Frame, framing, H, look, part, type Place, W, WALK, WIDE } from './frame.ts'
 import type { DoorScene, Hooks } from './scene.ts'
-
-type Named = { slug: string; name: string }
 
 // three.js comes after the text, and only when it is wanted.
 function useScene(place: Place, wanted: boolean, hooks: Hooks = {}) {
@@ -60,7 +57,7 @@ export type Step = { walk: number; now: ReturnType<typeof look>; w: number; h: n
 // leave: over how many heights of the window the visitor walks back out at the end. Then the first screen is there again.
 // The layout is `walk` in globals.css.
 // A picture of the door and all words are there from the start. The 3D door comes in over the picture, and only then can it be pushed.
-export function Door({ hack, hero, line, children, behind, onStep, leave = 0 }: { hack?: Named; hero: ReactNode; line: readonly [string, string]; children: ReactNode; behind?: ReactNode; onStep?: (step: Step) => void; leave?: number }) {
+export function Door({ hero, line, children, behind, onStep, leave = 0 }: { hero: ReactNode; line: readonly [string, string]; children: ReactNode; behind?: ReactNode; onStep?: (step: Step) => void; leave?: number }) {
   const track = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const wall = useRef<HTMLDivElement>(null)
@@ -162,10 +159,9 @@ export function Door({ hack, hero, line, children, behind, onStep, leave = 0 }: 
         <div ref={words} onFocus={() => words.current!.style.zIndex && scrollTo(0, 0)} className="walk-wall pointer-events-none z-2">
           <div className={`${page} relative flex h-full flex-col gap-6 pt-24 pb-[calc(var(--floor)+44px)] *:pointer-events-auto lg:pt-[clamp(104px,17svh,168px)] lg:*:max-w-[min(620px,52vw)]`}>
             {hero}
-            <a href="#inside" className={`${linkAlone} walk-cue mt-auto self-start`}>Go in and see what happened<Down /></a>
           </div>
           {state === 'ready' && frame && <Grip frame={frame} scene={scene.current!} push={push} tried={() => setTried(true)} />}
-          {hack && <Label hack={hack} tried={tried} push={push} ready={state === 'ready'} />}
+          <Label tried={tried} push={push} ready={state === 'ready'} />
         </div>
         <div ref={inside} className="walk-inside">
           <p ref={said} className="walk-line text-display">{line[0]} <span>{line[1]}</span></p>
@@ -177,10 +173,9 @@ export function Door({ hack, hero, line, children, behind, onStep, leave = 0 }: 
 }
 
 // On phones the words stand before the door, on wide screens beside it, like the label of a picture.
-const Label = ({ hack, tried, push, ready }: { hack: Named; tried: boolean; push: () => void; ready: boolean }) => (
+const Label = ({ tried, push, ready }: { tried: boolean; push: () => void; ready: boolean }) => (
   <div className="pointer-events-auto absolute right-[calc(30%+var(--door)*0.2714+14px)] bottom-[calc(var(--floor)+16px)] left-5 text-sm text-soft sm:left-6 lg:right-[max(24px,50%-640px)] lg:bottom-[calc(var(--floor)+138px)] lg:left-[calc(var(--foot)+var(--door)*0.295)] lg:max-w-[200px]">
-    <h2><a href={`/hacks/${hack.slug}`} className={`${link} flex min-h-11 items-end`}>{hack.name}</a></h2>
-    <p aria-live="polite" className="mt-1 mb-1.5 lg:min-h-[5.72em]">
+    <p aria-live="polite" className="mb-1.5 lg:min-h-[5.72em]">
       {tried ? 'It does not stay shut. An old approval stays open until you revoke it.' : 'An old approval is like this door. It stays open, even after the contract behind it is hacked.'}
     </p>
     <button type="button" onClick={push} className={`${link} flex min-h-11 cursor-pointer items-start text-left ${ready ? '' : 'invisible'}`}>{tried ? 'Try again' : 'Try to close this door'}</button>
