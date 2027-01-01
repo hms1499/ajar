@@ -12,6 +12,7 @@ export const Arrow = () => (
 // Turns over when what it belongs to is open.
 export const Down = () => <Icon className="transition-transform duration-fast ease-move group-open/more:rotate-180"><path d="M3 5l4 4 4-4" /></Icon>
 export const Search = () => <Icon><circle cx="6" cy="6" r="4.6" /><path d="M9.4 9.4 12.6 12.6" /></Icon>
+export const Close = () => <Icon><path d="M3 3l8 8M11 3l-8 8" /></Icon>
 export const External = () => <Icon><path d="M3.5 10.5l7-7M4.5 3.5h6v6" /></Icon>
 export const Moon = () => <Icon><path d="M12 8.4A5.3 5.3 0 0 1 5.6 2a5.3 5.3 0 1 0 6.4 6.4z" /></Icon>
 export const Sun = () => <Icon><circle cx="7" cy="7" r="2.5" /><path d="M7 .8v1.4M7 11.8v1.4M.8 7h1.4M11.8 7h1.4M2.6 2.6l1 1M10.4 10.4l1 1M2.6 11.4l1-1M10.4 3.6l1-1" /></Icon>

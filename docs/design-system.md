@@ -143,11 +143,11 @@ These are all the steps there are. The number is the one in the class name: `gap
 
 ## Header
 
-- 72px high from 1024px up, 64px below. The mark is on the left, the menu in the middle, the theme and GitHub on the right. GitHub is its mark in a quiet button, like the theme beside it, and opens in a new tab: it leads away, so it must not be the loudest thing there.
+- 72px high from 1024px up, 64px below. The mark is on the left, the menu in the middle, the search, the theme and GitHub on the right. GitHub is its mark in a quiet button, like the theme beside it, and opens in a new tab: it leads away, so it must not be the loudest thing there.
 - It stays in view while the page moves, except on a window lower than 30rem, where it would cover too much.
 - The page a visitor is on is `ink` with a line under it. The line grows from the left under the mouse.
 - On the home page it is clear, because the wall reaches up behind it. It fills when the door reaches it, or within the first 80px when nobody walks or the wall is higher than the window.
-- The menu is Check a wallet, Hacks, Alerts, Status. On phones the mark leads to the check and Status is in the footer, so two are left and there is no menu to open.
+- The menu is Check a wallet, Hacks, Alerts, Status. On phones the mark leads to the check and Status is in the footer, so two are left and there is no menu to open. Below 360px the search is not there, because the header would need two lines.
 
 ## Layout
 
@@ -208,7 +208,7 @@ A panel has one of four tones, and the tone always means the same:
 
 A chain card and a row with the tone `now` have only its border, because there can be many of them.
 
-From `styles.ts`: `button`, `iconButton`, `link`, `linkAlone`, `field`, `fieldBox`, `input`, `label`, `mono`, `inset`, and `main` for a whole page.
+From `styles.ts`: `button`, `iconButton`, `link`, `linkAlone`, `field`, `fieldBox`, `input`, `label`, `mono`, `inset`, `sheet` and `option` for the search, and `main` for a whole page.
 
 ## Components
 
@@ -234,6 +234,7 @@ From `styles.ts`: `button`, `iconButton`, `link`, `linkAlone`, `field`, `fieldBo
 | Hack matrix | `matrix.tsx` | One column per hack, one row per chain: reading, done, unknown, open. It stands under "What we checked", with what we did not check. That is open while the chains answer, and shuts when all have, so the result leads |
 | Page of a hack | `hacks/[slug]/page.tsx` | Four figures, then the question that matters to a visitor with the wallet field, then what happened and the sources. Of the contracts on a chain ten are shown, and the rest open on request |
 | Hack list | `hack-list.tsx` | Table on wide screens, stacked rows on phones. The names of the columns stay in view |
+| Search | `palette.tsx` | Every page, the theme and every hack, from every page: Ctrl K, ⌘K, or the glass in the header. Arrows and Enter choose, Esc or a press beside it closes. A pasted wallet leads to its check. It is the only window that opens over a page, and the page behind it steps back under `ground` at 80%, with no shadow and no blur |
 | Hack search | `hack-search.tsx` | All, some, none, and the chain in words, because on phones the choice shows only logos. Narrows the list by name and chain. An empty answer never says that a project was not hacked, and has one button that shows all again |
 | Whose result it is | `checker.tsx` | The whole address under the verdict, with Copy, below 1280px, where the field above cuts it. From 1280px up the field shows all of it |
 | Service panel | `status/service.tsx` | Asking, working, or a dashed border with the reason. A full dot answers, an empty one does not or we do not know, and the word beside it says which. Never red: red is for exposure. blockmachine has the whole width and its figures in a row (`Figures`), the other three stand side by side with theirs in a list |
@@ -262,6 +263,7 @@ These are all the times and curves there are. `test/motion.test.ts` refuses any 
 | Arrow | 3px, fast | Points at the next step |
 | Choice | The light part slides, fast | Shows what changed, and from what |
 | More text | Opens in base, closes in fast. The arrow turns over | Shows where the text came from |
+| Search | Rises 8px and opens in base, closes in fast | It answers a key, so it can be typed into at once |
 | A hack that was pressed | Its name fades in and out like `Skeleton`, until its page is there | On a slow line nothing else says that the press arrived |
 | Door | Swings on its hinge, passes its goal a little, and bumps on the frame | It has weight |
 | Going through the door | Follows the scroll, over two heights of the window. First the door opens and its light goes on, then the camera goes in. The words inside come in two beats and make room for the story, over 0.9 more. At the end of the story the same way leads back out, over 1.8. Scrolling up runs all of it back. A link in or out is a walk too, of about a second | It has no clock, so nobody waits for it |

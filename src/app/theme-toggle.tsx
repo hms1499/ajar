@@ -6,7 +6,7 @@ import { iconButton } from './styles.ts'
 export const themeScript =
   "try{document.documentElement.dataset.theme=localStorage.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{}"
 
-function toggle() {
+export function toggleTheme() {
   const { dataset } = document.documentElement
   dataset.theme = dataset.theme === 'dark' ? 'light' : 'dark'
   try {
@@ -15,7 +15,7 @@ function toggle() {
 }
 
 export const ThemeToggle = () => (
-  <button type="button" onClick={toggle} aria-label="Switch between light and dark" className={iconButton}>
+  <button type="button" onClick={toggleTheme} aria-label="Switch between light and dark" className={iconButton}>
     <span className="dark:hidden"><Moon /></span>
     <span className="hidden dark:block"><Sun /></span>
   </button>

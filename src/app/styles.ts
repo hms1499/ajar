@@ -32,6 +32,10 @@ export const field = `${box} h-11 bg-fill pl-4`
 export const fieldBox = `${box} border bg-ground p-1 transition-colors duration-instant ease-hover`
 // Never below 16px: Safari on iPhones zooms into the page when a smaller field is pressed.
 export const input = 'h-11 min-w-0 flex-1 bg-transparent px-3 text-ellipsis outline-none'
+// The one window that opens over a page. How it comes in is in globals.css.
+export const sheet = 'mx-auto mt-5 w-[calc(100%-2.5rem)] max-w-[620px] rounded-xl border border-edge bg-ground text-ink sm:mt-16'
+// A line in it that can be chosen with the arrows or the mouse, with one mark for both.
+export const option = 'flex min-h-11 w-full cursor-pointer items-center justify-between gap-4 rounded-lg px-3 text-left aria-selected:bg-fill'
 // Where text starts: at the sides of the page, and in every panel.
 export const inset = 'px-5 sm:px-6'
 export const page = `mx-auto w-full max-w-[1328px] grow ${inset}`

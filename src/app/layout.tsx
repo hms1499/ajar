@@ -2,10 +2,12 @@ import type { Metadata } from 'next'
 import { Geist_Mono, Instrument_Sans } from 'next/font/google'
 import type { ReactNode } from 'react'
 import { SITE } from '../alerts/messages.ts'
+import { toHacks } from '../hacks.ts'
 import { liveDataset } from '../live.ts'
 import { formatDate } from '../view.ts'
 import { GitHub, Mark } from './icons.tsx'
 import { Nav } from './nav.tsx'
+import { Palette } from './palette.tsx'
 import { iconButton, navLink, page } from './styles.ts'
 import { ThemeToggle, themeScript } from './theme-toggle.tsx'
 import './globals.css'
@@ -21,12 +23,15 @@ export const metadata: Metadata = {
 }
 
 export default async function Layout({ children }: { children: ReactNode }) {
-  const { listDate } = await liveDataset()
+  const { incidents, listDate } = await liveDataset()
   const groups: [string, [string, string][]][] = [
     ['Ajar', [['Check a wallet', '/'], ['Hacks', '/hacks'], ...(process.env.TELEGRAM_BOT_NAME ? [['Alerts', '/alerts'] as [string, string]] : []), ['Status', '/status']]],
     ['Learn', [['How Ajar works', '/#how'], ['Questions', '/#questions'], ['Example result', '/check#example']]],
     ['Sources', [['Source code', REPO], ['Hack list', 'https://github.com/RevokeCash/approval-exploit-list']]],
   ]
+  const notes: Record<string, string> = { '/alerts': 'On Telegram', '/status': 'Bittensor subnets' }
+  const pages = groups.slice(0, 2).flatMap(([, links]) => links.map(([name, href]) => ({ name, href, note: notes[href] })))
+  const hacks = toHacks(incidents).map(h => ({ name: h.name, href: `/hacks/${h.slug}`, note: formatDate(h.date) }))
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
@@ -37,6 +42,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
             <a href="/" className="flex min-h-11 items-center gap-2 justify-self-start text-wordmark"><Mark />Ajar</a>
             <Nav alerts={!!process.env.TELEGRAM_BOT_NAME} />
             <div className="ml-auto flex items-center gap-1 sm:gap-2">
+              <Palette pages={pages} hacks={hacks} />
               <ThemeToggle />
               <a href={REPO} target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub. Opens in a new tab" className={`${iconButton} -mr-3 max-sm:hidden`}><GitHub /></a>
             </div>
