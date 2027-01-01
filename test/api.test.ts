@@ -30,6 +30,10 @@ test('allows 60 requests a minute per key, then refuses until the minute has pas
   expect(allow('a', 61_000)).toBe(true)
 })
 
+test('a key can have a lower limit', () => {
+  expect([1, 2, 3].map(() => allow('low', 1_000, 2))).toEqual([true, true, false])
+})
+
 test('forgets keys that have been quiet for a minute', () => {
   for (let i = 0; i < 100; i++) allow(`quiet-${i}`, 1_000_000)
   allow('new', 2_000_000)

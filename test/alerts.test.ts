@@ -12,7 +12,7 @@ vi.mock('../src/check.ts', async original => ({ ...(await original<object>()), l
 vi.mock('../src/db.ts', async original => ({ ...(await original<object>()), withDb: (work: (db: unknown) => unknown) => work(world.db) }))
 vi.mock('../src/live.ts', () => ({ liveDataset: async () => world.data }))
 vi.mock('next/server', () => ({ after: (work: () => Promise<unknown>) => world.later.push(work) }))
-const { checkAll } = await import('../src/alerts/subscriptions.ts')
+const { checkAll, MAX_TOTAL } = await import('../src/alerts/subscriptions.ts')
 const { handle } = await import('../src/alerts/bot.ts')
 const { webhookSecret } = await import('../src/alerts/telegram.ts')
 const { recent } = await import('../src/rate-limit.ts')
@@ -256,6 +256,35 @@ test('at most 5 wallets a chat, and the same wallet only once', async () => {
   expect(await all('subscriptions')).toHaveLength(6)
 })
 
+test('when every place is taken, new wallets are refused, and nobody who is watched loses anything', async () => {
+  vi.stubEnv('TELEGRAM_OWNER_ID', '99')
+  await db.query(`insert into subscriptions (chat_id, wallet) select 1000 + n, '0x' || n from generate_series(1, $1::int) n`, [MAX_TOTAL - 1])
+  await say(W)
+  expect(sent.map(m => String(m.chat_id))).toEqual(['99', '7'])
+  expect(texts()[0]).toMatch('The bot is full')
+
+  world.reader.mockClear()
+  await say(W2, 8)
+  expect(texts()).toEqual([expect.stringContaining(`https://ajar-five.vercel.app/check#${W2}`)])
+  expect(world.reader).not.toHaveBeenCalled()
+  expect(await all('subscriptions')).toHaveLength(MAX_TOTAL)
+
+  await say(W)
+  expect(texts()).toEqual([expect.stringMatching(/^Watching/)])
+  await say('/delete')
+  await say(W2, 8)
+  expect(texts().at(-1)).toMatch(/^Watching/)
+})
+
+test('the last place is given out also when the owner cannot be told', async () => {
+  vi.stubEnv('TELEGRAM_OWNER_ID', '99')
+  await db.query(`insert into subscriptions (chat_id, wallet) select 1000 + n, '0x' || n from generate_series(1, $1::int) n`, [MAX_TOTAL - 1])
+  answer = (method, body) => (method === 'sendMessage' && body.chat_id === '99' ? forbidden() : Response.json({ ok: true, result: {} }))
+  await say(W)
+  expect(texts()).toEqual([expect.stringMatching(/^Watching/)])
+  expect(await all('subscriptions')).toHaveLength(MAX_TOTAL)
+})
+
 test('lists wallets, and removes the one that was meant, also when the command is sent twice', async () => {
   await say(W)
   await say(W2)
@@ -314,6 +343,15 @@ test('one chat cannot start checks without end', async () => {
   for (let i = 0; i < 20; i++) await say('/check')
   expect(world.reader.mock.calls.length).toBeLessThanOrEqual(60)
   expect(texts().at(-1)).toMatch('Try again in a minute')
+})
+
+test('a flood of messages gets 20 answers and one notice, and others still get theirs', async () => {
+  for (let i = 0; i < 40; i++) await say('hello')
+  const answers = texts()
+  expect(answers).toHaveLength(21)
+  expect(answers[20]).toMatch('did not read')
+  await say('hello', 8)
+  expect(texts()).toHaveLength(1)
 })
 
 test('an error inside is told to the person, without details', async () => {

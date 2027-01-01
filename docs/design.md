@@ -241,7 +241,7 @@ The tables are in [db/schema.sql](../db/schema.sql).
 | `posts` | Posts that Desearch found | The post |
 | `leads` | Posts about one project, and the answer of Harnyx | A number, which is also the idempotency key at Harnyx |
 | `proposals` | The proof for a lead, and what the owner decided | The lead |
-| `subscriptions` | Chat id and wallet, at most 5 wallets per chat | Chat and wallet |
+| `subscriptions` | Chat id and wallet, at most 5 wallets per chat and 100 in all | Chat and wallet |
 | `alerts` | What we told a chat about one wallet and one hacked contract | Chat, wallet, chain and contract, which prevents duplicates |
 | `chain_reads` | How many approvals each source answered. No wallets | Day and chain |
 

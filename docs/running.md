@@ -38,6 +38,8 @@ A person sends the bot a wallet, or presses the button under a check. `POST /api
 
 We store the chat id, the wallet and what we sent. `/delete`, or blocking the bot, erases it.
 
+One person can watch 5 wallets, and everyone together 100, which is about what one hourly run can check. When all places are taken, the bot says so to new people and links to the web page, and the owner gets a message. The people who are watched keep their hourly check. The bot reads at most 20 messages a minute from one person, and checks at most 10 wallets.
+
 To run your own: create a bot with [@BotFather](https://t.me/BotFather), set `DATABASE_URL`, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_BOT_NAME`, then run `npm run db:setup`. After the site is deployed, run `npm run telegram:setup -- https://your-site`.
 
 ## Early detection

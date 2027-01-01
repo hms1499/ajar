@@ -9,13 +9,13 @@ export const recent = new Map<string, number[]>()
 export const callerOf = (request: Request) => request.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'unknown'
 export const TOO_MANY = 'Too many checks. Try again in a minute.'
 
-export function allow(key: string, now = Date.now()): boolean {
+export function allow(key: string, now = Date.now(), limit = LIMIT): boolean {
   for (const [old, times] of recent) {
     if (times.at(-1)! > now - WINDOW) break
     recent.delete(old)
   }
   const times = (recent.get(key) ?? []).filter(t => t > now - WINDOW)
-  if (times.length >= LIMIT) return false
+  if (times.length >= limit) return false
   recent.delete(key)
   recent.set(key, [...times, now])
   return true

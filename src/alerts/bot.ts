@@ -6,10 +6,12 @@ import { liveDataset } from '../live.ts'
 import { allow } from '../rate-limit.ts'
 import { shortAddress } from '../report.ts'
 import { INVALID_WALLET, parseWallet } from '../wallet.ts'
-import { hacked, list, removeCommand, welcome } from './messages.ts'
-import { decide, isOwner, proveAgain } from './review.ts'
-import { erase, MAX_WALLETS, remove, subscribe, tellStatus, wallets } from './subscriptions.ts'
+import { full, hacked, list, removeCommand, welcome } from './messages.ts'
+import { decide, isOwner, proveAgain, tellOwner } from './review.ts'
+import { erase, MAX_TOTAL, MAX_WALLETS, remove, subscribe, tellStatus, wallets } from './subscriptions.ts'
 import { Blocked, callTelegram, type Message, send } from './telegram.ts'
+
+const MESSAGES = 20 // from one person in a minute
 
 type Chat = { id: number; type: string }
 type Update = {
@@ -34,6 +36,11 @@ export async function handle(update: Update): Promise<void> {
   if (message?.chat.type !== 'private' || typeof message.text !== 'string') return
   const chatId = String(message.chat.id)
   const text = message.text.trim()
+  if (!allow(`messages:${chatId}`, Date.now(), MESSAGES)) {
+    // Said once a minute, because it can be a /delete that we drop here.
+    if (allow(`flood:${chatId}`, Date.now(), 1)) await send(chatId, { text: 'Too many messages. I did not read the last one. Try again in a minute.' }).catch(() => {})
+    return
+  }
   await withDb(async db => {
     try {
       const reply = await answer(db, chatId, text)
@@ -80,8 +87,10 @@ async function answer(db: Db, chatId: string, text: string): Promise<Message | u
   if (!wallet) return { text: INVALID_WALLET }
   const hack = hackOf((await liveDataset()).incidents, wallet)
   if (hack) return hacked(hack)
-  if (!mine.includes(wallet) && mine.length >= MAX_WALLETS) return { text: `You can watch at most ${MAX_WALLETS} wallets. /list shows them, with a command to remove one.` }
-  await subscribe(db, chatId, wallet)
+  const place = await subscribe(db, chatId, wallet)
+  if (place === 'chat') return { text: `You can watch at most ${MAX_WALLETS} wallets. /list shows them, with a command to remove one.` }
+  if (place === 'full') return full(wallet)
+  if (place === 'last') await tellOwner({ text: `The bot is full: it watches ${MAX_TOTAL} wallets, and turns new ones away.` })
   return (await tell(db, chatId, wallet, true)) ? undefined : TOO_MANY
 }
 

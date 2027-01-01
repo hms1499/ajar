@@ -18,6 +18,10 @@ const SHOWN = 10 // contracts, and tokens, in one message
 const TIME_FOR_ONE = 120_000
 const owner = () => process.env.TELEGRAM_OWNER_ID || null
 export const isOwner = (id: number | string) => owner() !== null && String(id) === owner()
+export async function tellOwner(message: Message): Promise<void> {
+  const id = owner()
+  if (id) await send(id, message).catch(error => console.error('The owner could not be told.', error))
+}
 
 type Lead = { id: unknown; key: string; result: string }
 type Post = { id: string; author: string; text: string }

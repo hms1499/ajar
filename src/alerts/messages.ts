@@ -83,6 +83,10 @@ export const hacked = ({ slug, name }: { slug: string; name: string }): Message 
   buttons: [[{ text: 'Evidence', url: `${SITE}/hacks/${slug}` }]],
 })
 
+export const full = (wallet: Address): Message => ({
+  text: `I cannot watch more wallets right now, so I did not add this one. You can still check it yourself at any time: ${SITE}/check#${wallet}`,
+})
+
 export const welcome: Message = {
   text: 'Ajar tells you when a hacked contract can take tokens from your wallet.\n\nSend me a wallet address to start. I never ask you to connect a wallet, sign anything, or share a seed phrase or private key.',
 }
