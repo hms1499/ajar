@@ -24,7 +24,7 @@ Ajar is for people who used DeFi or NFT apps, forgot what they approved, and do 
 
 On 26 December 2026, old approvals to Velo Protocol were used to take tokens from 730 wallets. [The project's warning](https://unchainedcrypto.com/crypto-payments-project-velo-says-220-million-of-its-tokens-were-taken-from-users-wallets) named neither the contract nor the network.
 
-On 29 December, the first run of our search found the reports through Desearch. Harnyx named the contracts, and we proved three of them on the chain. Fifteen minutes after the search started, [the hack was on our site](https://ajar-five.vercel.app/hacks/velo-farm-bridge). A day later, the public list we also use still did not have it.
+On 29 December, the first run of our search found the reports through Desearch. Harnyx named the contracts, and we proved three of them on the chain. Fifteen minutes after the search started, [the hack was on our site](https://ajar-five.vercel.app/hacks/velo-farm-bridge). On 1 January 2027, the public list we also use still did not have it.
 
 This is one case, not a statistic. We are measuring the speed until 17 January.
 
