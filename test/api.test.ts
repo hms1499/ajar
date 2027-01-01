@@ -67,6 +67,13 @@ test('a hack that was added after the build is checked too', async () => {
   expect(new Set(exposures.map((e: { slug: string }) => e.slug))).toEqual(new Set(['fresh']))
 })
 
+// Nothing is approved by a contract that was hacked, so without this it would read as clear.
+test('the address of a hacked contract is named as such, on every chain', async () => {
+  const { slug, name, contracts: [{ address }] } = loadDataset().incidents.find(i => i.slug === 'pooltogether')!
+  for (const chainId of [1, 8453]) expect(await (await post({ wallet: address.toLowerCase(), chainId })).json()).toMatchObject({ hack: { slug, name } })
+  expect(await (await post({ wallet: W, chainId: 1 })).json()).not.toHaveProperty('hack')
+})
+
 test('a reader that throws gives unknown, not an error page and not clear', async () => {
   reader.mockRejectedValue(new Error('down'))
   const res = await post({ wallet: W, chainId: 1 })

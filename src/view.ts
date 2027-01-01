@@ -1,4 +1,4 @@
-import { type Address, formatUnits } from 'viem'
+import { type Address, formatUnits, maxUint96 } from 'viem'
 import { CHAINS, type ChainId } from './chains.ts'
 import type { ChainResult, Exposure } from './check.ts'
 
@@ -19,7 +19,7 @@ export type ExposureView = {
   revokeUrl: string
   empty: boolean // the wallet holds none of it now
 }
-export type ChainView = { chainId: ChainId; state: ChainResult['state']; incomplete: boolean; reads: number; backup: number; exposures: ExposureView[]; limited?: true } // limited: we refused, because one network asked too often
+export type ChainView = { chainId: ChainId; state: ChainResult['state']; incomplete: boolean; reads: number; backup: number; exposures: ExposureView[]; limited?: true; hack?: { slug: string; name: string } } // limited: we refused, because one network asked too often. hack: the address is a contract of this hack, and no wallet
 
 // An empty answer never says that a project was not hacked.
 export const NOT_LISTED = 'It can still have been hacked: we list only hacks that took tokens through old approvals, on six chains.'
@@ -38,8 +38,8 @@ export function formatAmount(raw: bigint, decimals: number): string {
 
 export function viewExposure(wallet: Address, { chainId, incident, contract, token, allowance, balance }: Exposure): ExposureView {
   const { symbol, decimals } = token
-  // An allowance of a quadrillion tokens or more is unlimited in practice. A smaller one is a real cap.
-  const unlimited = allowance >= 10n ** BigInt(decimals + 15)
+  // An allowance of a quadrillion tokens or more is unlimited in practice. A smaller one is a real cap, unless it is the most that the token can store: UNI and COMP have 96 bits.
+  const unlimited = allowance >= 10n ** BigInt(decimals + 15) || allowance === maxUint96
   const empty = balance === 0n
   const wording = token.nft
     ? {
@@ -91,6 +91,9 @@ export function summarize(chains: ChainView[]): { tone: ChainView['state']; head
   const names = new Intl.ListFormat('en').format(unknown)
   return { tone: 'unknown', heading: `We found nothing so far, but ${names} could not be checked` }
 }
+
+// Chains that we cannot speak for. One that answered only in part can have more than was found there.
+export const unread = (chains: ChainView[]): ChainView[] => chains.filter(c => c.state === 'unknown' || c.incomplete)
 
 // Approvals that are not there any more. A failed or partial answer proves nothing, so then none of them is.
 export const goneSince = (before: ChainView, after: ChainView): ExposureView[] =>

@@ -1,5 +1,6 @@
 'use client'
 import { type KeyboardEvent as Key, useEffect, useRef, useState } from 'react'
+import { writeFilter } from '../hacks.ts'
 import { shortAddress } from '../report.ts'
 import { NOT_LISTED } from '../view.ts'
 import { parseWallet } from '../wallet.ts'
@@ -10,10 +11,13 @@ import { toggleTheme } from './theme-toggle.tsx'
 type Item = { name: string; note?: string; href?: string } // without href it is the theme
 const THEME: Item = { name: 'Switch theme', note: 'Light or dark' }
 
-// Every word has to be in the name or in the note. A wallet leads to its check, because here is where somebody may paste it.
+// Every word has to be in the name or in the note. A pasted address leads to its check, and then to the list of hacks, because it can be a contract too.
 export function results(pages: Item[], hacks: Item[], text: string): [string, Item[]][] {
   const wallet = parseWallet(text)
-  if (wallet) return [['Wallet', [{ name: 'Check this wallet', note: shortAddress(wallet), href: `/check#${wallet}` }]]]
+  if (wallet) {
+    const note = shortAddress(wallet)
+    return [['Wallet', [{ name: 'Check this wallet', note, href: `/check#${wallet}` }]], ['Hacks', [{ name: 'Look for this contract', note, href: `/hacks${writeFilter({ name: wallet })}` }]]]
+  }
   const words = text.toLowerCase().split(/\s+/)
   const groups: [string, Item[]][] = [['Pages', pages], ['Settings', [THEME]], ['Hacks', hacks]]
   return groups

@@ -1,7 +1,8 @@
+import type { Address } from 'viem'
 import { CHAIN_IDS, type ChainId } from './chains.ts'
 import type { Incident } from './data.ts'
 
-export type Hack = { slug: string; name: string; date: string; stolen: number | null; chains: ChainId[]; contracts: number }
+export type Hack = { slug: string; name: string; date: string; stolen: number | null; chains: ChainId[]; contracts: number; addresses: string[] }
 
 export const toHacks = (incidents: Incident[]): Hack[] =>
   incidents
@@ -12,11 +13,19 @@ export const toHacks = (incidents: Incident[]): Hack[] =>
       stolen,
       chains: CHAIN_IDS.filter(id => contracts.some(c => c.chainId === id)),
       contracts: contracts.length,
+      addresses: [...new Set(contracts.map(c => c.address.toLowerCase()))],
     }))
     .sort((a, b) => b.date.localeCompare(a.date))
 
-export const findHacks = (hacks: Hack[], name: string, chain?: ChainId): Hack[] =>
-  hacks.filter(h => h.name.toLowerCase().includes(name.trim().toLowerCase()) && (!chain || h.chains.includes(chain)))
+// text: a part of the name, or the whole address of a contract.
+export function findHacks(hacks: Hack[], text: string, chain?: ChainId): Hack[] {
+  const wanted = text.trim().toLowerCase()
+  return hacks.filter(h => (h.name.toLowerCase().includes(wanted) || h.addresses.includes(wanted)) && (!chain || h.chains.includes(chain)))
+}
+
+// The hack that this address is a contract of.
+export const hackOf = (incidents: Incident[], address: Address): Incident | undefined =>
+  incidents.find(i => i.contracts.some(c => c.address.toLowerCase() === address.toLowerCase()))
 
 export type Filter = { name: string; chain?: ChainId }
 

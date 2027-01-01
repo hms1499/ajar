@@ -19,8 +19,12 @@ test('every word has to be in the name or in the note, in any order', () => {
 })
 
 // The wallet stands after #, so the browser never sends it to a server.
-test('a pasted wallet leads to its check', () => {
-  expect(results(PAGES, HACKS, ' 0xd8da6bf26964af9d7eed9e03e53415d37aa96045 ')).toEqual([['Wallet', [{ name: 'Check this wallet', note: '0xd8dA…6045', href: '/check#0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045' }]]])
+// It can also be the address of a contract, so the list of hacks comes second.
+test('a pasted address leads to its check, and to the list of hacks', () => {
+  expect(results(PAGES, HACKS, ' 0xd8da6bf26964af9d7eed9e03e53415d37aa96045 ')).toEqual([
+    ['Wallet', [{ name: 'Check this wallet', note: '0xd8dA…6045', href: '/check#0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045' }]],
+    ['Hacks', [{ name: 'Look for this contract', note: '0xd8dA…6045', href: '/hacks#find=0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045' }]],
+  ])
   expect(names('0xd8da6bf26964af9d7eed9e03e53415d37aa9604')).toEqual([])
 })
 

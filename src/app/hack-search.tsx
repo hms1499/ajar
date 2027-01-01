@@ -33,9 +33,9 @@ export function HackSearch({ hacks }: { hacks: Hack[] }) {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <label className={`${field} min-w-0 flex-[1_1_220px]`}>
-          <span className="sr-only">Find a hack</span>
+          <span className="sr-only">Find a hack by its name or by the address of a contract</span>
           <span className="text-quiet"><Search /></span>
-          <input ref={search} type="text" enterKeyHint="search" value={name} onChange={e => choose({ name: e.target.value, chain })} placeholder="Find a hack" autoComplete="off" spellCheck={false} className={input} />
+          <input ref={search} type="text" enterKeyHint="search" value={name} onChange={e => choose({ name: e.target.value, chain })} placeholder="Hack or contract address" autoComplete="off" spellCheck={false} className={input} />
         </label>
         <Choice label="Chain" options={OPTIONS} value={String(chain ?? '')} onChange={v => choose({ name, chain: (Number(v) || undefined) as ChainId | undefined })} />
         <p role="status" className="w-full max-w-none text-sm text-quiet">{found.length === hacks.length ? `${hacks.length} hacks` : `${found.length} of ${hacks.length} hacks`}{chain && ` on ${CHAINS[chain].name}`}</p>

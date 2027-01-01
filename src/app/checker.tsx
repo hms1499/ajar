@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { Address } from 'viem'
 import { CHAIN_IDS, CHAINS, type ChainId, OTHER_CHAINS } from '../chains.ts'
-import { type ChainView, closedHacks, goneSince, goneText, heldFirst, readSummary, REVOKE_NOTE, summarize } from '../view.ts'
+import { type ChainView, closedHacks, goneSince, goneText, heldFirst, readSummary, REVOKE_NOTE, summarize, unread } from '../view.ts'
 import { asked } from './check/asked.ts'
 import { Copy } from './copy.tsx'
 import { ClosingDoor } from './door/door.tsx'
@@ -33,7 +33,7 @@ export function Check(props: Props) {
   }, [nothing])
   if (!what || nothing || what === 'invalid') {
     return (
-      <main className={main}>
+      <main className={`${main} ${tall}`}>
         <h1 className="text-title">Check a wallet</h1>
         <div className="max-w-[620px]"><WalletForm key={hash} invalid={what === 'invalid'} /></div>
       </main>
@@ -42,6 +42,9 @@ export function Check(props: Props) {
   // A new key starts from nothing, so answers for an earlier wallet can never appear under this one.
   return <Result key={hash} wallet={what === 'example' ? null : what} {...props} />
 }
+
+// The footer starts under the window, so nothing that comes in later moves it.
+const tall = 'min-h-svh'
 
 type Views = Partial<Record<ChainId, ChainView>>
 export type Again = Partial<Record<ChainId, 'reading' | 'open' | 'failed'>> // chains read again after a visit to Revoke.cash
@@ -133,12 +136,14 @@ function Result({ wallet, example, hacks, covers, notChecked, bot }: Props & { w
   const { heading: summary } = summarize(done)
   const found: Found[] = heldFirst(done.flatMap(v => v.exposures.map(e => ({ ...e, chainId: v.chainId }))))
   const slugs = [...new Set(found.map(e => e.slug))]
-  const unknown = done.filter(v => v.state === 'unknown')
-  const missing = new Intl.ListFormat('en').format(unknown.map(v => CHAINS[v.chainId].name))
-  const clear = finished && !found.length && !unknown.length
+  const notRead = unread(done)
+  const hack = done.find(v => v.hack)?.hack // what was pasted is a contract
+  const clear = finished && !hack && !found.length && !notRead.length
   const alerts = wallet && finished && bot ? <TelegramAlerts wallet={wallet} bot={bot} /> : null
   const news = finished && gone.length > 0
-  const title = !finished ? `Checking ${hacks.length} hacks on six chains` : news ? goneText(gone, found, !unknown.length) : summary
+  const title = hack ? 'This is a hacked contract, not your wallet' : !finished ? `Checking ${hacks.length} hacks on six chains` : news ? goneText(gone, found, !notRead.length) : summary
+  // From here on a result stands over the chains. What is under it comes in again at its new place (`key`), and is not pushed there. The hacks keep theirs, because somebody may be about to press Revoke.
+  const moved = finished || slugs.length > 0 || notRead.length > 0
 
   useEffect(() => {
     const before = document.title
@@ -147,20 +152,20 @@ function Result({ wallet, example, hacks, covers, notChecked, bot }: Props & { w
   }, [title])
 
   useEffect(() => {
-    const shut = closedHacks(gone, found, finished && !unknown.length)
+    const shut = closedHacks(gone, found, finished && !notRead.length)
     if (!shut.length) return
     setClosed({ now: gone.some(g => shut.includes(g.slug) && !g.empty) })
     scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) // the news is up there
   }, [gone])
 
   return (
-    <main className="pb-16">
+    <main className={`${tall} pb-16`}>
       <ClosingDoor load={revoked || (!wallet && finished)} closed={closed}>
         <div className={`${page} flex flex-col gap-6 pt-8 sm:pt-12 lg:*:max-w-[min(620px,52vw)]`}>
           <WalletForm wallet={wallet ?? undefined} again />
           <div className="flex flex-col gap-3">
             {!wallet && <p className={label}>Example, not a real wallet</p>}
-            <h1 ref={heading} tabIndex={-1} aria-live="polite" className="text-title outline-none">
+            <h1 ref={heading} tabIndex={-1} aria-live="polite" className={`text-title outline-none ${finished ? '' : 'min-h-[2lh]'}`}>
               {title}
             </h1>
             {/* Below 1280px the field above is too short for an address, so there the result says whose it is. */}
@@ -168,6 +173,7 @@ function Result({ wallet, example, hacks, covers, notChecked, bot }: Props & { w
               <p className={`${mono} flex flex-wrap items-center gap-x-4 text-soft xl:hidden`}><span className="break-all">{wallet}</span><Copy text={wallet} what="the wallet address" /></p>
             )}
             {news && <p className="text-soft">{summary}.</p>}
+            {hack && <Hacked {...hack} />}
             {clear && (
               <div className="flex animate-enter flex-col items-start gap-1 text-soft">
                 <p>None of the hacked contracts we know about can take the tokens or NFTs we checked. {covers} {OTHER_CHAINS} Approvals do not expire, so a future hack could still affect this wallet.</p>
@@ -180,25 +186,19 @@ function Result({ wallet, example, hacks, covers, notChecked, bot }: Props & { w
           </div>
         </div>
       </ClosingDoor>
-      <div className={`${page} grid grid-cols-[minmax(0,1fr)] items-start gap-x-12 gap-y-8 pt-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[auto_1fr]`}>
+      {!hack && <div key={`clear ${clear}`} className={`${page} grid grid-cols-[minmax(0,1fr)] items-start gap-x-12 gap-y-8 pt-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[auto_1fr]`}>
         {/* With nothing to revoke, alerts are the next step, so on phones they come before the chains. */}
         {clear && alerts}
-        {(slugs.length > 0 || unknown.length > 0) && (
+        {(slugs.length > 0 || notRead.length > 0) && (
           <div className="flex min-w-0 flex-col gap-6">
             {slugs.length > 0 && <Exposures found={found} example={!wallet} again={again} onRevoke={revoke} onRead={id => lookAgain(id, controller.current!.signal)} />}
-            {unknown.length > 0 && (
-              <Notice tone="unknown" title="This is not an all-clear" enter={slugs.length} action={<button type="button" className={button.secondary} onClick={() => unknown.forEach(v => retry(v.chainId))}>Check {unknown.length === 1 ? missing : `${unknown.length} chains`} again</button>}>
-                {unknown.some(v => v.limited)
-                  ? `Your network asked for too many checks in the last minute, so we did not read ${missing}. Wait a minute, then check again.`
-                  : `${missing} did not answer, so we do not know if this wallet is exposed there. If it fails again, wait a minute.`}
-              </Notice>
-            )}
+            {notRead.length > 0 && <Unread chains={notRead} enter={slugs.length} onRetry={() => notRead.forEach(v => retry(v.chainId))} />}
           </div>
         )}
-        <ul aria-label="Chains checked" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:grid-cols-2">
+        <ul key={`chains ${moved}`} aria-label="Chains checked" className={`${moved ? 'animate-enter ' : ''}grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:grid-cols-2`}>
           {CHAIN_IDS.map(id => <ChainCard key={id} id={id} view={views[id]} hacks={hacks.filter(h => h.chains.includes(id)).length} />)}
         </ul>
-        <div className="flex flex-col gap-8 lg:col-start-1">
+        <div key={`checked ${moved}`} className={`${moved ? 'animate-enter ' : ''}flex flex-col gap-8 lg:col-start-1`}>
           {!clear && alerts}
           <div className="flex flex-col">
             {wallet && finished && <p className="text-sm text-quiet">{readSummary(done)}</p>}
@@ -213,8 +213,30 @@ function Result({ wallet, example, hacks, covers, notChecked, bot }: Props & { w
             </details>
           </div>
         </div>
-      </div>
+      </div>}
     </main>
+  )
+}
+
+const Hacked = ({ slug, name }: NonNullable<ChainView['hack']>) => (
+  <div className="flex animate-enter flex-col items-start gap-1 text-soft">
+    <p>It belongs to the {name}. Check your own wallet to see if it can still take your tokens.</p>
+    <a className={linkAlone} href={`/hacks/${slug}`}>Contracts and sources<Arrow /></a>
+  </div>
+)
+
+// Whatever was found elsewhere, we cannot speak for these chains.
+export function Unread({ chains, enter, onRetry }: { chains: ChainView[]; enter: number; onRetry: () => void }) {
+  const names = (of: ChainView[]) => new Intl.ListFormat('en').format(of.map(v => CHAINS[v.chainId].name))
+  const silent = chains.filter(v => v.state === 'unknown')
+  const partly = chains.filter(v => v.state !== 'unknown')
+  const limited = silent.some(v => v.limited)
+  return (
+    <Notice tone="unknown" title="This is not an all-clear" enter={enter} action={<button type="button" className={button.secondary} onClick={onRetry}>Check {chains.length === 1 ? names(chains) : `${chains.length} chains`} again</button>}>
+      {silent.length > 0 && (limited ? `Your network asked for too many checks in the last minute, so we did not read ${names(silent)}. ` : `${names(silent)} did not answer, so we do not know if this wallet is exposed there. `)}
+      {partly.length > 0 && `${names(partly)} could not be read completely, so more approvals may be open there. `}
+      {limited ? 'Wait a minute, then check again.' : 'If it fails again, wait a minute.'}
+    </Notice>
   )
 }
 
@@ -257,7 +279,7 @@ export function ChainCard({ id, view, hacks }: { id: ChainId; view?: ChainView; 
     <ChainPanel id={id} tone={tone} line={<span className={`text-sm ${words}`}>{text}</span>}>
       {/* The bar stands where the number will be, so the card keeps its height. */}
       <div className="mt-auto flex h-5 items-center text-sm text-quiet">
-        {view ? `${hacks} hacks ${state === 'unknown' ? 'not checked' : 'checked'}` : <div className="h-1 w-full overflow-hidden rounded-full bg-cell-off"><div className="h-full w-1/3 animate-slide rounded-full bg-bar" /></div>}
+        {view ? (state === 'exposed' && view.incomplete ? 'Partly checked' : `${hacks} hacks ${state === 'unknown' ? 'not checked' : 'checked'}`) : <div className="h-1 w-full overflow-hidden rounded-full bg-cell-off"><div className="h-full w-1/3 animate-slide rounded-full bg-bar" /></div>}
       </div>
     </ChainPanel>
   )

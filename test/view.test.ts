@@ -2,7 +2,7 @@ import type { Address } from 'viem'
 import { expect, test } from 'vitest'
 import type { ChainId } from '../src/chains.ts'
 import type { ChainResult, Exposure } from '../src/check.ts'
-import { type ChainView, formatAmount, formatDate, formatStolen, heldFirst, nameOf, readSummary, sourceOf, summarize, toView } from '../src/view.ts'
+import { type ChainView, formatAmount, formatDate, formatStolen, heldFirst, nameOf, readSummary, sourceOf, summarize, toView, unread } from '../src/view.ts'
 import { parseWallet } from '../src/wallet.ts'
 
 const W: Address = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045'
@@ -65,6 +65,13 @@ test('a capped approval is stated as its limit', () =>
     held: '5 USDC',
     can: 'Up to 91.19 USDC',
   }))
+
+// UNI and COMP store 96 bits, so this is what they answer after an approval without a limit.
+test('the most that a token can store is no limit', () => {
+  const uni = { ...token, symbol: 'UNI', decimals: 18 }
+  const view = toView(W, { ...result(0n, 0n), exposures: [{ chainId: 1, incident, contract: POD, token: uni, allowance: 2n ** 96n - 1n, balance: 5n * 10n ** 18n }] })
+  expect(view.exposures[0]).toMatchObject({ amount: 'all your UNI', later: 'Any UNI you receive later is at risk.', can: 'All your UNI, now and later' })
+})
 
 test('a balance that could not be read is stated, never shown as zero', () =>
   expect(toView(W, result(2n ** 256n - 1n, null)).exposures[0]).toMatchObject({ holding: 'Your balance could not be read.', held: 'Could not be read', can: 'All your USDC, now and later' }))
@@ -133,6 +140,11 @@ test.each<[string, ChainView[], ReturnType<typeof summarize>]>([
   ['two chains not checked', [chain(1, 'clear'), chain(56, 'clear'), chain(8453, 'unknown'), chain(42161, 'unknown')], { tone: 'unknown', heading: 'We found nothing so far, but Base and Arbitrum could not be checked' }],
   ['nothing checked', [chain(1, 'unknown'), chain(56, 'unknown'), chain(8453, 'unknown'), chain(42161, 'unknown')], { tone: 'unknown', heading: 'We could not check this wallet' }],
 ])('heading: %s', (_label, chains, expected) => expect(summarize(chains)).toEqual(expected))
+
+test('a chain that was read only in part counts as not read, also when something was found there', () => {
+  const partly = { ...chain(10, 'exposed', ['a']), incomplete: true }
+  expect(unread([chain(1, 'clear'), chain(56, 'exposed', ['b']), partly, chain(137, 'unknown')]).map(c => c.chainId)).toEqual([10, 137])
+})
 
 test('accepts spaces around an address and lower case', () => expect(parseWallet(`  ${W.toLowerCase()}\n`)).toBe(W))
 

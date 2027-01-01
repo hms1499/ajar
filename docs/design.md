@@ -216,7 +216,7 @@ The threshold of 3 wallets is a starting proposal and will be tuned with the rep
 - *Built:* three jobs. `/api/watch` looks for new hacks, `/api/alerts` checks the watched wallets, and `/api/refresh` updates the hack list. On 25 December 2026 the list gained a hack, and until our next deploy on 28 December the site said "clear" for wallets still exposed to it. The site now reads the list while it runs. It keeps the old list when the source is down, holds an entry of an unexpected shape, or lost a hack we know.
 - *Self-hosting:* the app needs Node.js, a PostgreSQL and something that calls three addresses every hour. See [running.md](running.md).
 
-**D7. No USD values, and limited approvals are shown as limits.** Some approvals are effectively unlimited, and others are capped: one wallet in E3 had approved only 91.19 USDC. An approval of a quadrillion tokens or more reads "can take all your USDC". Anything smaller reads "can take up to 91.19 USDC". Without USD values, no price source is needed.
+**D7. No USD values, and limited approvals are shown as limits.** Some approvals are effectively unlimited, and others are capped: one wallet in E3 had approved only 91.19 USDC. An approval of a quadrillion tokens or more reads "can take all your USDC", and so does 2^96 - 1, the most that tokens such as UNI can store. Anything smaller reads "can take up to 91.19 USDC". Without USD values, no price source is needed.
 
 ### Stack
 

@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vitest'
 import { asked } from '../src/app/check/asked.ts'
 import { CHAINS } from '../src/chains.ts'
-import { ChainCard, Exposures, TelegramAlerts } from '../src/app/checker.tsx'
+import { ChainCard, Check, Exposures, TelegramAlerts, Unread } from '../src/app/checker.tsx'
 import { WalletForm } from '../src/app/wallet-form.tsx'
 import { loadDataset } from '../src/data.ts'
 import { exampleResult } from '../src/example.ts'
@@ -96,6 +96,28 @@ test('after a visit to Revoke.cash the page says what it knows, and never that a
   expect(shown({ again: { 56: 'open' } })).not.toContain('Still open') // another chain
 })
 
+const notice = (...chains: Partial<ChainView>[]) =>
+  renderToStaticMarkup(<Unread chains={chains.map(c => ({ chainId: 10, state: 'unknown', incomplete: true, reads: 0, backup: 0, exposures: [], ...c }) as ChainView)} enter={0} onRetry={() => {}} />).replaceAll('<!-- -->', '')
+
+test('what could not be read is never an all-clear, also on a chain where something was found', () => {
+  expect(notice({})).toContain('Optimism did not answer, so we do not know if this wallet is exposed there.')
+  expect(notice({ limited: true })).toContain('Your network asked for too many checks in the last minute, so we did not read Optimism.')
+  const partly = notice({ state: 'exposed' })
+  expect(partly).toContain('This is not an all-clear')
+  expect(partly).toContain('Optimism could not be read completely, so more approvals may be open there.')
+  expect(partly).not.toContain('did not answer')
+  expect(partly).toContain('Check Optimism again')
+  const both = notice({ state: 'exposed' }, { chainId: 137 })
+  expect(both).toContain('Polygon did not answer')
+  expect(both).toContain('Optimism could not be read completely')
+  expect(both).toContain('Check 2 chains again')
+})
+
+// The page comes from the server before it knows the wallet. A footer in the window would be pushed away by the result.
+test('the footer starts under the window, so the result does not move it', () => {
+  expect(renderToStaticMarkup(<Check hacks={[]} covers="" notChecked="" example={[]} />)).toMatch(/<main class="[^"]*\bmin-h-svh\b/)
+})
+
 test('a list without the hacks of the example has no example', () => {
   expect(exampleResult({ ...loadDataset(), incidents: [] })).toEqual([])
   expect(renderToStaticMarkup(<WalletForm />)).not.toContain('example')
@@ -110,6 +132,7 @@ test('a chain card is red only when something there can be taken now', () => {
   expect(card(view(example[1]))).toContain('1 open approval')
   expect(card(view())).toContain('1 hacks checked') // not "1 open approval, 1 hacks", which reads as if all of them had it
   expect(card({ ...view(), state: 'unknown' })).toContain('1 hacks not checked')
+  expect(card({ ...view(...example), incomplete: true })).toContain('Partly checked')
   expect(card(view())).not.toContain('animate-slide') // the bar says that we are reading, and nothing else
   expect(renderToStaticMarkup(<ChainCard id={1} hacks={1} />)).toContain('animate-slide')
 })
