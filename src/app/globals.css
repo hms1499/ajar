@@ -204,54 +204,60 @@
   padding-block: 4rem 2.5rem;
 }
 .walk-cue,
+.walk-play,
 .walk-line,
 .walk-end {
   display: none;
 }
 /* Who scrolls goes through the door: the stage stays in view for the length of the way, and the first words stand behind the wall. */
-/* The question is WALK in door/frame.ts. Without scripts, and on paper, nobody walks. */
-@media screen and (prefers-reduced-motion: no-preference) and (height >= 34rem) and (scripting: enabled) {
-  .walk {
-    --way: 200lvh; /* through the door. door.tsx knows it too */
-    --stay: 90lvh; /* inside, until the first section is there */
-    height: calc(var(--wall) + var(--way) + var(--stay) + var(--story, 0lvh)); /* --story: story/story.css */
-  }
-  /* The first words inside. Who did not walk in does not see them, because they would not be true. */
-  .walk-line {
-    display: block;
-    max-width: none;
-    padding-inline: 1.25rem;
-    text-align: center;
-    > span {
+/* The question is WALK in door/frame.ts, and data-still is there too. Without scripts, and on paper, nobody walks. */
+@media screen and ((height >= 34rem) or ((width >= 64rem) and (height >= 26rem))) and (scripting: enabled) {
+  :where(:root:not([data-still])) {
+    .walk {
+      --way: 200lvh; /* through the door. door.tsx knows it too */
+      --stay: 90lvh; /* inside, until the first section is there */
+      height: calc(var(--wall) + var(--way) + var(--stay) + var(--story, 0lvh)); /* --story: story/story.css */
+    }
+    /* The first words inside. Who did not walk in does not see them, because they would not be true. */
+    .walk-line {
       display: block;
+      max-width: none;
+      padding-inline: 1.25rem;
+      text-align: center;
+      > span {
+        display: block;
+      }
+    }
+    .walk-inside > * {
+      grid-area: 1 / 1;
+    }
+    .walk-stage {
+      position: sticky;
+      top: min(0px, 100lvh - var(--wall)); /* its foot is what stays in view */
+      height: var(--wall);
+      padding-top: 0;
+    }
+    .walk-inside {
+      position: absolute;
+      inset: auto 0 0;
+      display: grid;
+      align-items: center;
+      height: 100lvh;
+      padding-block: 0;
+    }
+    .walk-end {
+      display: block;
+      position: absolute;
+      top: calc(var(--wall) - 100lvh + var(--way) * 0.97 + 6rem); /* 6rem: scroll-padding-top */
+    }
+    .walk #wallet {
+      scroll-margin-top: 100lvh; /* a link to it leads to the top, where it can be seen */
+    }
+    .walk-cue {
+      display: inline-flex;
     }
   }
-  .walk-inside > * {
-    grid-area: 1 / 1;
-  }
-  .walk-stage {
-    position: sticky;
-    top: min(0px, 100lvh - var(--wall)); /* its foot is what stays in view */
-    height: var(--wall);
-    padding-top: 0;
-  }
-  .walk-inside {
-    position: absolute;
-    inset: auto 0 0;
-    display: grid;
-    align-items: center;
-    height: 100lvh;
-    padding-block: 0;
-  }
-  .walk-end {
-    display: block;
-    position: absolute;
-    top: calc(var(--wall) - 100lvh + var(--way) * 0.97 + 6rem); /* 6rem: scroll-padding-top */
-  }
-  .walk #wallet {
-    scroll-margin-top: 100lvh; /* a link to it leads to the top, where it can be seen */
-  }
-  .walk-cue {
+  :root[data-still] .walk-play {
     display: inline-flex;
   }
 }
@@ -264,8 +270,8 @@
     animation-range: 0 80px !important;
   }
   /* A wall that is no higher than the window stands still while the door opens, so nothing comes under the header before that. */
-  @media (prefers-reduced-motion: no-preference) and (height >= 48rem), (prefers-reduced-motion: no-preference) and (width >= 64rem) and (height >= 42.5rem) {
-    header:has(+ main > .walk) {
+  @media (height >= 48rem), (width >= 64rem) and (height >= 42.5rem) {
+    :where(:root:not([data-still])) header:has(+ main > .walk) {
       animation-range: 50lvh 70lvh !important;
     }
   }

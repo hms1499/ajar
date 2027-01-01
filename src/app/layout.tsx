@@ -5,6 +5,7 @@ import { SITE } from '../alerts/messages.ts'
 import { toHacks } from '../hacks.ts'
 import { liveDataset } from '../live.ts'
 import { formatDate } from '../view.ts'
+import { stillScript } from './door/frame.ts'
 import { GitHub, Mark } from './icons.tsx'
 import { Nav } from './nav.tsx'
 import { Palette } from './palette.tsx'
@@ -34,7 +35,11 @@ export default async function Layout({ children }: { children: ReactNode }) {
   const hacks = toHacks(incidents).map(h => ({ name: h.name, href: `/hacks/${h.slug}`, note: formatDate(h.date) }))
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
+      <head>
+        {/* Two scripts, because themeScript comes from a client file: here it is a reference, and not yet a string. */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: stillScript }} />
+      </head>
       <body className="flex min-h-screen flex-col bg-ground font-sans text-body text-ink tabular-nums antialiased">
         {/* Not on a very low window, such as a phone on its side or a page at 400%: there it would cover too much. */}
         <header className="relative top-0 z-20 border-b border-line bg-ground [@media(height>=30rem)]:sticky">

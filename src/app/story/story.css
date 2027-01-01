@@ -8,91 +8,93 @@
 .story-last {
   display: none;
 }
-@media screen and (prefers-reduced-motion: no-preference) and (height >= 34rem) and (scripting: enabled) {
-  .walk {
-    --story: 640lvh; /* LONG in story.ts */
-  }
-  /* The visitor leaves through the door, and stands before the first screen again: the wallet field is the same one, under a new question. */
-  .story-heads {
-    display: grid;
-    align-items: end;
-    > * {
-      grid-area: 1 / 1;
+@media screen and ((height >= 34rem) or ((width >= 64rem) and (height >= 26rem))) and (scripting: enabled) {
+  :where(:root:not([data-still])) {
+    .walk {
+      --story: 640lvh; /* LONG in story.ts */
     }
-  }
-  .walk .story-last {
-    display: block;
-    opacity: 0;
-  }
-  .walk[data-leaving] {
-    .story-heads > h1 {
+    /* The visitor leaves through the door, and stands before the first screen again: the wallet field is the same one, under a new question. */
+    .story-heads {
+      display: grid;
+      align-items: end;
+      > * {
+        grid-area: 1 / 1;
+      }
+    }
+    .walk .story-last {
+      display: block;
       opacity: 0;
     }
-    .story-last {
-      opacity: 1;
+    .walk[data-leaving] {
+      .story-heads > h1 {
+        opacity: 0;
+      }
+      .story-last {
+        opacity: 1;
+      }
+      .walk-line,
+      .walk-cue {
+        visibility: hidden;
+      }
+      #wallet {
+        scroll-margin-top: 0; /* it can be seen where the story ends, so typing in it must not lead to the top */
+      }
     }
-    .walk-line,
-    .walk-cue {
-      visibility: hidden;
+    .story.shelf > :last-child {
+      display: none; /* said at the front door instead */
     }
-    #wallet {
-      scroll-margin-top: 0; /* it can be seen where the story ends, so typing in it must not lead to the top */
+    .story-room {
+      display: block;
+      position: absolute;
+      inset: auto 0 0;
+      height: 100lvh;
     }
-  }
-  .story.shelf > :last-child {
-    display: none; /* said at the front door instead */
-  }
-  .story-room {
-    display: block;
-    position: absolute;
-    inset: auto 0 0;
-    height: 100lvh;
-  }
-  /* The floor before the front door ends softly where the page goes on. --left: how much of the way out is done. */
-  main .walk-stage::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 0;
-    z-index: 3;
-    height: calc(var(--floor) * 0.8);
-    background: linear-gradient(transparent, var(--ground));
-    opacity: var(--left, 0);
-    pointer-events: none;
-  }
-  main .walk-inside {
-    align-items: start;
-    padding-top: 6.5rem;
-  }
-  main .walk-line {
-    text-align: left;
-    width: 100%;
-    max-width: 1328px;
-    margin-inline: auto;
-  }
-  .story {
-    --soft: var(--ink); /* the wall is darker than the page, so small words need the strongest colour */
-    --quiet: var(--ink);
-    gap: 0;
-    > * {
-      grid-area: 1 / 1;
+    /* The floor before the front door ends softly where the page goes on. --left: how much of the way out is done. */
+    main .walk-stage::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      z-index: 3;
+      height: calc(var(--floor) * 0.8);
+      background: linear-gradient(transparent, var(--ground));
+      opacity: var(--left, 0);
+      pointer-events: none;
     }
-    > * + * {
-      opacity: 0;
-    }
-  }
-  @media (width >= 40rem) {
-    main .walk-line {
-      padding-inline: 1.5rem;
-    }
-  }
-  @media (width >= 64rem) {
     main .walk-inside {
-      align-items: center;
-      padding-top: 0;
+      align-items: start;
+      padding-top: 6.5rem;
+    }
+    main .walk-line {
+      text-align: left;
+      width: 100%;
+      max-width: 1328px;
+      margin-inline: auto;
     }
     .story {
-      align-items: center;
-      max-width: 42%;
+      --soft: var(--ink); /* the wall is darker than the page, so small words need the strongest colour */
+      --quiet: var(--ink);
+      gap: 0;
+      > * {
+        grid-area: 1 / 1;
+      }
+      > * + * {
+        opacity: 0;
+      }
+    }
+    @media (width >= 40rem) {
+      main .walk-line {
+        padding-inline: 1.5rem;
+      }
+    }
+    @media (width >= 64rem) {
+      main .walk-inside {
+        align-items: center;
+        padding-top: 0;
+      }
+      .story {
+        align-items: center;
+        max-width: 42%;
+      }
     }
   }
 }

@@ -6,7 +6,7 @@ import { liveDataset } from '../live.ts'
 import { Down } from './icons.tsx'
 import { Compared, MADE_UP, Questions } from './landing.tsx'
 import { FoundVelo } from './story/found.tsx'
-import { ShelfStory } from './story/shelf-story.tsx'
+import { Play, ShelfStory } from './story/shelf-story.tsx'
 import { Yours } from './story/yours.tsx'
 import { linkAlone, page } from './styles.ts'
 import { WalletForm } from './wallet-form.tsx'
@@ -29,7 +29,7 @@ export default async function Page() {
             </div>
             <p className="text-soft">Paste a wallet. We check common tokens and NFTs against {hacks.length} hacks.</p>
           </div>
-          <WalletForm example={example.length > 0}><a href="#inside" className={`${linkAlone} walk-cue`}>See a real hack<Down /></a></WalletForm>
+          <WalletForm example={example.length > 0}><a href="#inside" className={`${linkAlone} walk-cue`}>See a real hack<Down /></a><Play /></WalletForm>
         </>}
         message={sent.text}
         buttons={sent.buttons?.flat().map(b => b.text) ?? []}

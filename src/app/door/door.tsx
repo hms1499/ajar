@@ -1,7 +1,7 @@
 'use client'
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react'
 import { link, page } from '../styles.ts'
-import { closingHeight, type Frame, framing, H, look, part, type Place, W, WALK, WIDE } from './frame.ts'
+import { closingHeight, type Frame, framing, H, look, part, type Place, still, W, walks, WIDE } from './frame.ts'
 import type { DoorScene, Hooks } from './scene.ts'
 
 // three.js comes after the text, and only when it is wanted.
@@ -74,7 +74,7 @@ export function Door({ hero, line, children, behind, onStep, leave = 0 }: { hero
   // walk goes from 0 to 1 on the way through the door, and on to 2 while the line is said and the first section comes.
   const onWalk = (walk: number, pointer = { x: 0, y: 0 }) => {
     const [front, back] = [words.current!.style, inside.current!.style]
-    if (!matchMedia(WALK).matches) {
+    if (!walks()) {
       for (const box of [front, back, wall.current!.style]) box.cssText = ''
       picture.current!.style.cssText = covered.current ? 'opacity: 0' : ''
       first.current!.style.cssText = ''
@@ -113,7 +113,7 @@ export function Door({ hero, line, children, behind, onStep, leave = 0 }: { hero
 
   useEffect(() => {
     const walked = () => {
-      if (!matchMedia(WALK).matches) return 0
+      if (!walks()) return 0
       const back = leave && 1 - (track.current!.getBoundingClientRect().bottom - seen()) / (leave * seen())
       leaving.current = back > 0
       if (back > 0) return Math.max(0, 1 - back)
@@ -195,7 +195,7 @@ export function ClosingDoor({ load, closed, children }: { load: boolean; closed:
     if (!closed || !scene.current) return setHeight(0)
     scene.current.meet(closed.now)
     setHeight(closingHeight(text.current!.offsetHeight))
-    const timer = setTimeout(() => scene.current?.shut(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : LOOK)
+    const timer = setTimeout(() => scene.current?.shut(), still() ? 0 : LOOK)
     return () => clearTimeout(timer)
   }, [closed])
   return (

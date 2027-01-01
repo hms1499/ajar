@@ -155,6 +155,7 @@ test('every way on from the home page is there', async () => {
   vi.stubEnv('TELEGRAM_BOT_NAME', 'some_bot')
   const html = await home()
   for (const way of ['href="/hacks"', 'href="/hacks/velo-farm-bridge"', 'href="/alerts"', 'href="/status"', 'href="/check#example"', 'href="#inside"', 'id="how"', 'id="questions"', 'id="check"']) expect(html).toContain(way)
+  expect(html).toMatch(/<a href="#inside"[^>]*walk-play[^>]*>Play the story/) // for a system that asks for less motion
 })
 
 test('without a bot the home page does not offer messages', async () => {

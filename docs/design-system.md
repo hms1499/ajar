@@ -34,7 +34,8 @@ The door is our signature. It is in two places, and nowhere else.
 - **One loud moment.** It is good news, and rare. A result with open approvals is plain, because bad news needs facts and a button. We looked at how other products carry one idea before we decided this.
 - **It shuts only when it is true.** Nothing of that hack may be left open, and every chain must have answered. If only a part is gone, the headline says so and no door shuts.
 - **One shelf is what is inside, and nothing else.** Behind the front door there is a wall with one shelf, a phone and four coins (`story/room.ts`). It has the camera of the door, and the light on it comes through that door: a thin stripe while an approval is open, wide and red while somebody takes something, out after a revoke. No other rooms, no keys, safes, locks or shields: the door already is the approval, and Ajar warns but does not stop a thief. Who did not walk in does not read "You just walked in", because it would not be true.
-- **Nobody has to walk.** The check is on the first screen and works at once. With "reduce motion", without scripts, on paper and in a window lower than 34rem, the sentences of the story stand one under the other below the wall. The question is `WALK` in `door/frame.ts`, and `globals.css` and `story/story.css` ask the same.
+- **Nobody has to walk.** The check is on the first screen and works at once. With "reduce motion", without scripts, on paper and in a window lower than 34rem (26rem from 64rem wide), the sentences of the story stand one under the other below the wall. The question is `walks` in `door/frame.ts`, and `globals.css` and `story/story.css` ask the same.
+- **Who asked for less motion can still choose the walk.** Many Windows machines have "Animation effects" off, and their owners do not know it. The first screen then has the link "Play the story" in the place of "See a real hack". It holds until the page is loaded again. Nothing moves before it is pressed.
 - **Never scenery.** No houses, no doors as icons for other things, no controls that look like parts of a door.
 - **Day and night** follow the theme. By day the room behind the front door is dark. By night its light falls into ours.
 - **It never carries the message alone.** Everything it shows is also in words, and the words never wait. On the home page a picture of the door and its words are there from the start, and stay when there is no WebGL. The story is then told by its sentences alone, also when the browser takes the canvas away. After a revoke there is only the headline then.
@@ -296,7 +297,7 @@ These are all the times and curves there are. `test/motion.test.ts` refuses any 
 
 The door and the wall that comes with it have their own times. Closing is faster than opening, because the visitor is done with it.
 
-With "reduce motion" on, all of it is off. The door is still there, changes at once, and is not gone through.
+With "reduce motion" on, all of it is off. The door is still there, changes at once, and is not gone through, unless the visitor presses "Play the story".
 
 ## Words
 

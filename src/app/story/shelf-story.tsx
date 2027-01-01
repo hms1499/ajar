@@ -2,13 +2,17 @@
 // The front door, and behind it one shelf that tells the story of the home page while the visitor scrolls. The words are always there. The room comes when it can be drawn.
 import { type ReactNode, useEffect, useRef } from 'react'
 import { Door, type Step } from '../door/door.tsx'
-import { part, WALK } from '../door/frame.ts'
-import { label } from '../styles.ts'
+import { part, play, walks } from '../door/frame.ts'
+import { Down } from '../icons.tsx'
+import { label, linkAlone } from '../styles.ts'
 import type { Room } from './room.ts'
 import { clock, LEAVE, LONG, SAID, said } from './story.ts'
 import './story.css'
 
 type Props = { hero: ReactNode; message: string; buttons: string[]; bot?: string }
+
+// Only for a system that asks for less motion. It takes that back, and the link then leads through the door.
+export const Play = () => <a href="#inside" onClick={play} className={`${linkAlone} walk-play`}>Play the story<Down /></a>
 
 export function ShelfStory({ hero, message, buttons, bot }: Props) {
   const box = useRef<HTMLDivElement>(null)
@@ -35,13 +39,13 @@ export function ShelfStory({ hero, message, buttons, bot }: Props) {
       room.current = null
     }
     const speak = (at: number) => {
-      const walks = matchMedia(WALK).matches
+      const walking = walks()
       const t = clock(at)
       SAID.forEach((when, i) => {
         const { come, leave } = said(t, when)
         const { style } = words.current!.children[i] as HTMLElement
-        style.opacity = walks ? `${come * (1 - leave)}` : ''
-        style.transform = walks ? `translateY(${(1 - come) * 28 - leave * 28}px)` : ''
+        style.opacity = walking ? `${come * (1 - leave)}` : ''
+        style.transform = walking ? `translateY(${(1 - come) * 28 - leave * 28}px)` : ''
       })
     }
     const tell = () => {
@@ -49,7 +53,7 @@ export function ShelfStory({ hero, message, buttons, bot }: Props) {
       const seen = box.current!.offsetHeight || innerHeight
       const t = Math.max(0, LONG - (track.getBoundingClientRect().bottom - seen) / seen)
       track.style.setProperty('--left', `${part(t, LONG - 0.7, LONG)}`)
-      track.toggleAttribute('data-leaving', t > LONG - LEAVE && matchMedia(WALK).matches)
+      track.toggleAttribute('data-leaving', t > LONG - LEAVE && walks())
       if (room.current) room.current.tell(t)
       else speak(t)
     }

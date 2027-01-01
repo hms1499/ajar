@@ -6,8 +6,17 @@ export const DEPTH = 0.16 // the wall
 // Tailwind's lg: from here on the scene is the backdrop, and the text stands on it. In rem, so it moves with the font size of the browser.
 export const WIDE = '(width >= 64rem)'
 
-// A visitor can go through the front door. In a lower window the first section would not fit. globals.css asks the same.
-export const WALK = '(prefers-reduced-motion: no-preference) and (height >= 34rem)'
+// A visitor can go through the front door. In a lower window the words inside would not fit. globals.css and story.css ask the same.
+// Beside the shelf they need less height. A laptop with Windows at 125% has a window of about 30rem.
+export const WALK = '((height >= 34rem) or ((width >= 64rem) and (height >= 26rem)))'
+
+// Many Windows machines ask for less motion, and their owners do not know it. So it is an attribute and not a media query: who presses "Play the story"
+// takes it back, until the page is loaded again. The script runs before the first paint.
+export const stillScript =
+  "{const q=matchMedia('(prefers-reduced-motion:reduce)');(q.onchange=()=>document.documentElement.toggleAttribute('data-still',q.matches))()}"
+export const still = () => 'still' in document.documentElement.dataset
+export const play = () => document.documentElement.toggleAttribute('data-still', false)
+export const walks = () => !still() && matchMedia(WALK).matches
 
 // home: the front door. closing: the wall that comes in after a revoke.
 export type Place = 'home' | 'closing'

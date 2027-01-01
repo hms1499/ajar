@@ -1,7 +1,7 @@
 // One door with real light and shadow. It is the front door of the home page, and the door that shuts after a revoke.
 import { type BufferGeometry, Color, CustomToneMapping, DirectionalLight, Group, type Material, Mesh, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Scene, Vector3, WebGLRenderer } from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { DEPTH, FOV, type Frame, framing, look, part, type Place, W, WIDE } from './frame.ts'
+import { DEPTH, FOV, type Frame, framing, look, part, type Place, still, W, WIDE } from './frame.ts'
 import { uniforms } from './light.ts'
 import { createMotion, REST } from './motion.ts'
 import * as shapes from './shapes.ts'
@@ -24,7 +24,6 @@ export type DoorScene = Awaited<ReturnType<typeof createScene>>
 
 // Throws when the browser has no WebGL.
 export async function createScene(box: HTMLElement, place: Place, { onFrame, onLost, onWalk, seen: inView }: Hooks & { onFrame: (frame: Frame) => void; onLost: () => void }) {
-  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
   const dark = () => document.documentElement.dataset.theme === 'dark'
   const motion = createMotion(still)
   const { s, to } = motion

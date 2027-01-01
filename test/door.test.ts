@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
-import { expect, test } from 'vitest'
-import { closingHeight, framing, H, look, type Place, W, WALK } from '../src/app/door/frame.ts'
+import { expect, test, vi } from 'vitest'
+import { closingHeight, framing, H, look, type Place, play, still, stillScript, W, WALK, walks } from '../src/app/door/frame.ts'
 import { createMotion, REST } from '../src/app/door/motion.ts'
 import type { ChainId } from '../src/chains.ts'
 import { type ChainView, closedHacks, type ExposureView, goneSince } from '../src/view.ts'
@@ -113,8 +113,29 @@ test('the way through the door starts at the first screen and ends with the firs
   }
 })
 
-test('globals.css and the door ask the same question before a visitor walks', () => {
-  const css = readFileSync('src/app/globals.css', 'utf8')
-  expect(css).toContain(`@media screen and ${WALK} and (scripting: enabled) {`)
-  expect(css).toContain('--way: 200lvh;') // door.tsx counts with two windows
+test('the style sheets and the door ask the same question before a visitor walks', () => {
+  const [globals, story] = ['src/app/globals.css', 'src/app/story/story.css'].map(file => readFileSync(file, 'utf8'))
+  for (const css of [globals, story]) {
+    expect(css).toContain(`@media screen and ${WALK} and (scripting: enabled) {\n  :where(:root:not([data-still])) {`)
+    expect(css).not.toContain('prefers-reduced-motion: no-preference') // "Play the story" could not take it back
+  }
+  expect(globals).toContain('--way: 200lvh;') // door.tsx counts with two windows
+})
+
+test('a visitor walks unless the system asks for less motion, until they press Play the story', () => {
+  const html = { dataset: {} as Record<string, string>, toggleAttribute: (_: string, on: boolean) => void (on ? (html.dataset.still = '') : delete html.dataset.still) }
+  const system = { matches: true, onchange: () => {} }
+  vi.stubGlobal('document', { documentElement: html })
+  vi.stubGlobal('localStorage', {})
+  vi.stubGlobal('matchMedia', (query: string) => (query.includes('reduced-motion') ? system : { matches: true }))
+  new Function(stillScript)()
+  expect([still(), walks()]).toEqual([true, false])
+  play()
+  expect([still(), walks()]).toEqual([false, true])
+  system.onchange()
+  expect(walks()).toBe(false)
+  system.matches = false
+  system.onchange()
+  expect(walks()).toBe(true)
+  vi.unstubAllGlobals()
 })
