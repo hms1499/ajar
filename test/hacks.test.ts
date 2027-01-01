@@ -21,6 +21,8 @@ test('the list can be narrowed by a part of the name, by a chain, or by both', (
   expect(names('', 8453)).toEqual(['Velo', 'Swap0x Hack'])
   expect(names('swap', 1)).toEqual(['SushiSwap Hack'])
   expect(names('nothing')).toEqual([])
+  expect(names('hack sushi')).toEqual(['SushiSwap Hack']) // every word, in any order, as in the search with Ctrl K
+  expect(names('sushi velo')).toEqual([])
 })
 
 // Who reads about a hack has the address of the contract, and "not on our list" would be wrong.

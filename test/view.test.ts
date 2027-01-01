@@ -148,6 +148,12 @@ test('a chain that was read only in part counts as not read, also when something
 
 test('accepts spaces around an address and lower case', () => expect(parseWallet(`  ${W.toLowerCase()}\n`)).toBe(W))
 
+// Without small letters there is no checksum, as without capitals.
+test('accepts an address in capitals', () => {
+  expect(parseWallet(`0x${W.slice(2).toUpperCase()}`)).toBe(W)
+  expect(parseWallet(W.toUpperCase())).toBe(W)
+})
+
 test.each([['a wrong checksum', '0xd8dA6BF26964aF9D7eEd9e03E53415D73aA96045'], ['an ENS name', 'vitalik.eth'], ['a transaction hash', `0x${'a'.repeat(64)}`], ['nothing', '']])(
   'rejects %s',
   (_label, input) => expect(parseWallet(input)).toBeNull(),

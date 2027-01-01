@@ -125,10 +125,12 @@ test('the link goes to Hippius itself, for five minutes, and does not carry the 
 
 const open = (slug: string) => GET(new Request('http://localhost'), { params: Promise.resolve({ slug }) })
 test('the link of the page leads there, and only to a file of a hack', async () => {
+  world.decisions = { approved: [hack('foo')], hidden: [] }
   const res = await open('foo')
   expect(res.status).toBe(307)
   expect(res.headers.get('location')).toMatch('https://s3.hippius.com/record/hacks/foo.json?')
-  for (const slug of ['../secret', 'a/b', 'Foo', '']) expect((await open(slug)).status).toBe(404)
+  const others = await Promise.all(['../secret', 'a/b', 'Foo', '', 'no-such-hack', 'pooltogether'].map(open))
+  expect(others.map(r => r.status)).toEqual(Array(6).fill(404))
   vi.stubEnv('HIPPIUS_BUCKET', '')
   expect((await open('foo')).status).toBe(404)
 })

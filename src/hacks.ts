@@ -17,10 +17,11 @@ export const toHacks = (incidents: Incident[]): Hack[] =>
     }))
     .sort((a, b) => b.date.localeCompare(a.date))
 
-// text: a part of the name, or the whole address of a contract.
+// text: words of the name in any order, or the whole address of a contract.
 export function findHacks(hacks: Hack[], text: string, chain?: ChainId): Hack[] {
   const wanted = text.trim().toLowerCase()
-  return hacks.filter(h => (h.name.toLowerCase().includes(wanted) || h.addresses.includes(wanted)) && (!chain || h.chains.includes(chain)))
+  const words = wanted.split(/\s+/)
+  return hacks.filter(h => (words.every(w => h.name.toLowerCase().includes(w)) || h.addresses.includes(wanted)) && (!chain || h.chains.includes(chain)))
 }
 
 // The hack that this address is a contract of.
