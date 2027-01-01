@@ -25,6 +25,8 @@ export const navLink = 'flex min-h-11 items-center text-quiet transition-colors 
 export const label = 'text-sm text-quiet'
 // Only for what is compared letter by letter or typed: addresses and commands.
 export const mono = 'font-mono text-code'
+// A whole row that leads somewhere: a hack in the list, a source on its page.
+export const rowLink = 'transition-colors duration-instant ease-hover hover:bg-surface active:bg-fill active:shadow-sunken'
 // A field is a box with an icon and an input in it. It is sunk into the page, because something is put in. The line of the one that is being typed in is drawn inside, so nothing moves.
 const box = 'flex items-center rounded-xl shadow-sunken outline-0 -outline-offset-1 outline-ink has-[input:focus-visible]:outline-2'
 export const field = `${box} h-11 bg-fill pl-4`

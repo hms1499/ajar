@@ -125,7 +125,7 @@ Learned from our own buttons, which a visitor can feel: **what can be pressed st
 |---|---|
 | `raised` | Filled buttons |
 | `shadow-lifted` | What was chosen in a `Choice`: it stands on its track |
-| `shadow-sunken` | Fields and the track of a `Choice`, always. Icon buttons, rows of the hack list and lines of the search, only while they are pressed |
+| `shadow-sunken` | Fields and the track of a `Choice`, always. Icon buttons, rows that lead somewhere and lines of the search, only while they are pressed |
 
 - **A card is never lifted.** Panels, chain cards and approvals are there to be read. If they stood up, somebody would press them, and nothing would happen. The same goes for the buttons in a picture of a message.
 - **A row is not lifted under the mouse,** because it would lie on its neighbours. It changes its colour.
@@ -224,7 +224,7 @@ A panel has one of four tones, and the tone always means the same:
 
 A chain card and a row with the tone `now` have only its border, because there can be many of them.
 
-From `styles.ts`: `button`, `iconButton`, `link`, `linkAlone`, `field`, `fieldBox`, `input`, `label`, `mono`, `inset`, `sheet` and `option` for the search, and `main` for a whole page.
+From `styles.ts`: `button`, `iconButton`, `link`, `linkAlone`, `rowLink`, `field`, `fieldBox`, `input`, `label`, `mono`, `inset`, `sheet` and `option` for the search, and `main` for a whole page.
 
 ## Components
 
@@ -248,7 +248,8 @@ From `styles.ts`: `button`, `iconButton`, `link`, `linkAlone`, `field`, `fieldBo
 | Telegram alerts | `checker.tsx` | Under a finished check, only when a bot is set. Names our only bot |
 | Example | `checker.tsx`, `example.ts` | The whole way, with real hacks, made-up balances, and a label that says so from the start. Its Revoke opens nothing, and it shows no number of reads. Never a real exposed wallet |
 | Hack matrix | `matrix.tsx` | One column per hack, one row per chain: reading, done, unknown, open. It stands under "What we checked", with what we did not check. That is open while the chains answer, and shuts when all have, so the result leads |
-| Page of a hack | `hacks/[slug]/page.tsx` | Four figures, then the question that matters to a visitor with the wallet field, then what happened and the sources. Of the contracts on a chain ten are shown, and the rest open on request |
+| Page of a hack | `hacks/[slug]/page.tsx` | What differs in length is in the wide column: what happened, the contracts, the sources. What is always short stands beside it: the question that matters to a visitor with the wallet field, and who put the hack on the list. On phones the question comes before the story. An address stands once, with a way to every chain it is on. Ten are shown, and the rest open on request |
+| Copy | `copy.tsx` | A word, or in a list an icon. It answers with the word "Copied", never with a check mark, which beside a hacked contract would look like good news |
 | Hack list | `hack-list.tsx` | Table on wide screens, stacked rows on phones. The names of the columns stay in view |
 | Search | `palette.tsx` | Every page, the theme and every hack, from every page: Ctrl K, ⌘K, or the glass in the header. Arrows and Enter choose, Esc or a press beside it closes. A pasted wallet leads to its check. It is the only window that opens over a page, and the page behind it steps back under `ground` at 80%, with no shadow and no blur |
 | Hack search | `hack-search.tsx` | All, some, none, and the chain in words, because on phones the choice shows only logos. Narrows the list by name and chain. An empty answer never says that a project was not hacked, and has one button that shows all again |
@@ -299,7 +300,7 @@ With "reduce motion" on, all of it is off. The door is still there, changes at o
 - Say what was found, never "safe". Clear reads "We found no hacked contract that can take your tokens", and says at once how many tokens on each chain we ask about and which chains we do not read. The number comes from the data, never from a text.
 - Every list with a Revoke button has the warning about fake copies of Revoke.cash over it, once, so it is read before the first button.
 - A price of somebody else stands with what they give for free, in the same cell.
-- A transaction is named `Transaction 0x589f…2247`. Any other source is its address on one line, cut where the line ends.
+- A source says who it is, and beside it when or where: `Transaction 0x589f…2247` and its chain, `@blockaid_ on X` and the time of the post, which is in its number, or the name of the site. Never a long address.
 - After a revoke, name the hack that "can no longer take your USDC" only when nothing of it is left open and every chain answered.
 - Name the source that answered. If PublicNode answered part of a check, the page says how much.
 - Dates are written `24 Dec 2026`. Amounts are `$165k` or `$3.2M`, and are the list's estimates.

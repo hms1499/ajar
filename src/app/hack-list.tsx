@@ -3,7 +3,7 @@ import Link, { useLinkStatus } from 'next/link'
 import type { Hack } from '../hacks.ts'
 import { formatDate, formatStolen } from '../view.ts'
 import { ChainLogos } from './logos.tsx'
-import { label } from './styles.ts'
+import { label, rowLink } from './styles.ts'
 
 const columns = 'md:grid md:grid-cols-[110px_minmax(0,5fr)_minmax(130px,3fr)_90px_80px] md:items-center md:gap-4'
 // Under the header of the page, which stays in view on the same windows.
@@ -23,7 +23,7 @@ export const HackList = ({ hacks }: { hacks: Hack[] }) => (
     <ul>
       {hacks.map(h => (
         <li key={h.slug} className="border-b border-line">
-          <Link href={`/hacks/${h.slug}`} prefetch={false} className={`flex flex-wrap items-center gap-x-3 gap-y-1 px-1 py-3 transition-colors duration-instant ease-hover hover:bg-surface active:bg-fill active:shadow-sunken md:min-h-11 md:px-3 md:py-2 ${columns}`}>
+          <Link href={`/hacks/${h.slug}`} prefetch={false} className={`flex flex-wrap items-center gap-x-3 gap-y-1 px-1 py-3 md:min-h-11 md:px-3 md:py-2 ${rowLink} ${columns}`}>
             <span className="order-3 text-sm text-quiet md:order-none md:text-body">{formatDate(h.date)}</span>
             <Name>{h.name}</Name>
             <span className="order-4 md:order-none"><ChainLogos ids={h.chains} /></span>

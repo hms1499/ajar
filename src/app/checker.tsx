@@ -4,6 +4,7 @@ import type { Address } from 'viem'
 import { CHAIN_IDS, CHAINS, type ChainId, OTHER_CHAINS } from '../chains.ts'
 import { type ChainView, closedHacks, goneSince, goneText, heldFirst, readSummary, REVOKE_NOTE, summarize } from '../view.ts'
 import { asked } from './check/asked.ts'
+import { Copy } from './copy.tsx'
 import { ClosingDoor } from './door/door.tsx'
 import { contractUrl, Exposure, type Found, HackHead } from './exposure.tsx'
 import { Arrow, Down, External } from './icons.tsx'
@@ -215,12 +216,6 @@ function Result({ wallet, example, hacks, covers, notChecked, bot }: Props & { w
       </div>
     </main>
   )
-}
-
-function Copy({ text, what }: { text: string; what: string }) {
-  const [word, setWord] = useState('Copy')
-  const copy = () => navigator.clipboard.writeText(text).then(() => 'Copied', () => 'Not copied').then(setWord)
-  return <button type="button" onClick={copy} onBlur={() => setWord('Copy')} className={`${linkAlone} shrink-0 font-sans text-sm`}><span aria-live="polite">{word}</span><span className="sr-only"> {what}</span></button>
 }
 
 const rowsOf = (views: Views) =>

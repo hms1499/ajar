@@ -32,7 +32,7 @@ test('there are only the depths of the design system, and only in the shared fil
   for (const depth of depths) expect(rules).toContain(`\`shadow-${depth}\``)
   for (const file of files) {
     const used = readFileSync(file, 'utf8').match(/(?<![\w-])(shadow-[\w[\]-]+|raised)(?![\w-])/g) ?? []
-    const allowed = ['src/app/ui.tsx', 'src/app/styles.ts'].includes(file) ? ['shadow-lifted', 'shadow-sunken', 'raised'] : file === 'src/app/hack-list.tsx' ? ['shadow-sunken'] : []
+    const allowed = ['src/app/ui.tsx', 'src/app/styles.ts'].includes(file) ? ['shadow-lifted', 'shadow-sunken', 'raised'] : []
     expect(used.filter(u => !allowed.includes(u)), file).toEqual([])
   }
 })

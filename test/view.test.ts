@@ -2,7 +2,7 @@ import type { Address } from 'viem'
 import { expect, test } from 'vitest'
 import type { ChainId } from '../src/chains.ts'
 import type { ChainResult, Exposure } from '../src/check.ts'
-import { type ChainView, formatAmount, formatDate, formatStolen, heldFirst, nameOf, readSummary, sourceName, summarize, toView } from '../src/view.ts'
+import { type ChainView, formatAmount, formatDate, formatStolen, heldFirst, nameOf, readSummary, sourceOf, summarize, toView } from '../src/view.ts'
 import { parseWallet } from '../src/wallet.ts'
 
 const W: Address = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045'
@@ -162,8 +162,17 @@ test('a hack that is only a slug in the list gets a name that can be read', () =
   expect(nameOf('1inch')).toBe('1inch')
 })
 
-test('a transaction is named by its short hash, and any other source by its address', () => {
-  expect(sourceName(`https://bscscan.com/tx/0x589f${'a'.repeat(56)}2247`)).toBe('Transaction 0x589f…2247')
-  expect(sourceName('https://x.com/veloprotocol/status/2137503829646008428')).toBe('x.com/veloprotocol/status/2137503829646008428')
-  expect(sourceName(`https://etherscan.io/address/${POD}`)).toBe(`etherscan.io/address/${POD}`)
+test('a source says who wrote it and when, or on which chain it is', () => {
+  const tx = `0x589f${'a'.repeat(56)}2247`
+  expect(sourceOf(`https://bscscan.com/tx/${tx}`)).toEqual({ name: 'Transaction 0x589f…2247', kind: 'On BNB Chain' })
+  expect(sourceOf(`https://optimistic.etherscan.io/tx/${tx}`).kind).toBe('On Optimism') // the one of Ethereum is a part of its name
+  expect(sourceOf(`https://blockscan.example/tx/${tx}`).kind).toBe('blockscan.example')
+  expect(sourceOf('https://x.com/blockaid_/status/2136048626380034170')).toEqual({ name: '@blockaid_ on X', kind: '24 Dec 2026, 10:37 UTC' })
+  expect(sourceOf('https://www.theblock.co/post/126072/defi-protocol')).toEqual({ name: 'theblock.co', kind: 'Web page' })
+  expect(sourceOf('https://web.archive.org/web/20221214005715/https://badger.com/technical-post-mortem')).toEqual({ name: 'badger.com', kind: 'Archived page' })
+})
+
+// The list comes from outside, so an odd link must not take the page down.
+test('a link that only looks like a post or a copy is a web page', () => {
+  for (const url of ['https://x.com/a/status/99999999999999999999999999', 'https://x.com/a', 'https://web.archive.org/web/2022/https://[']) expect(sourceOf(url).kind).toBe('Web page')
 })

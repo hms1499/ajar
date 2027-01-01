@@ -115,9 +115,18 @@ export function goneText(gone: ExposureView[], left: ExposureView[], complete: b
 export const nameOf = (slug: string) => slug.replace(/(^|-)([a-z])/g, (_, dash, first) => `${dash && ' '}${first.toUpperCase()}`)
 
 // A transaction has no name, and its hash is longer than a line.
-export function sourceName(url: string): string {
-  const hash = url.match(/\/tx\/(0x[0-9a-f]{64})$/i)?.[1]
-  return hash ? `Transaction ${hash.slice(0, 6)}…${hash.slice(-4)}` : url.replace('https://', '')
+export function sourceOf(url: string): { name: string; kind: string } {
+  const { hostname, pathname } = new URL(url)
+  const host = hostname.replace(/^www\./, '')
+  const hash = pathname.match(/^\/tx\/(0x[0-9a-f]{64})$/i)?.[1]
+  if (hash) {
+    const chain = Object.values(CHAINS).find(c => URL.parse(c.chain.blockExplorers?.default.url ?? '')?.hostname === hostname)
+    return { name: `Transaction ${hash.slice(0, 6)}…${hash.slice(-4)}`, kind: chain ? `On ${chain.name}` : host }
+  }
+  const post = /^(x|twitter)\.com$/.test(host) && pathname.match(/^\/(\w+)\/status\/(\d{1,19})(?!\d)/)
+  if (post) return { name: `@${post[1]} on X`, kind: formatTime(new Date(Number(BigInt(post[2]) >> 22n) + 1288834974657).toISOString()) }
+  const archived = host === 'web.archive.org' && URL.parse(pathname.replace(/^\/web\/\w+\//, ''))
+  return archived ? { name: archived.hostname.replace(/^www\./, ''), kind: 'Archived page' } : { name: host, kind: 'Web page' }
 }
 
 export function formatDate(date: string): string {

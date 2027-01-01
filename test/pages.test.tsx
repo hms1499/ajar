@@ -100,6 +100,16 @@ test('the page of a hack asks first if it concerns the visitor, and shows ten co
   expect(await page('pooltogether')).not.toContain('<details')
 })
 
+test('an address that was hacked on several chains stands once, with a way to each of them', async () => {
+  const page = async (slug: string) => renderToStaticMarkup(await Hack({ params: Promise.resolve({ slug }) })).replaceAll('<!-- -->', '')
+  const html = await page('butter-network')
+  expect(html).toContain('12 hacked contracts')
+  expect(html).toContain('at 2 addresses')
+  for (const { address } of loadDataset().incidents.find(i => i.slug === 'butter-network')!.contracts) expect(html.split(`>${address}</span>`)).toHaveLength(2)
+  expect(html.match(/href="https:[^"]+[/]address[/]0x/g)).toHaveLength(12)
+  expect(await page('402bridge')).toContain('1 hacked contract<')
+})
+
 test('without a bot there is no alerts page', async () => {
   vi.stubEnv('TELEGRAM_BOT_NAME', '')
   await expect(Alerts()).rejects.toThrow('not found')
