@@ -22,6 +22,7 @@ const { POST: hourly } = await import('../src/app/api/alerts/route.ts')
 const W = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045'
 const W2 = '0x00000000000000000000000000000000000000AA'
 const address = (n: number) => `0x${String(n).padStart(40, '0')}` as Address
+const wallet = (n: number) => address(1000 + n) // the small numbers are contracts and tokens
 const hack = (slug: string, name: string, ...contracts: Incident['contracts']): Incident => ({ slug, name, date: '2026-12-26', description: '', stolen: 1, sources: [], contracts })
 const OLD = { chainId: 56 as const, address: address(1) }
 const NEW = { chainId: 1 as const, address: address(2) }
@@ -87,6 +88,16 @@ test('signing up from the web page stores the wallet and tells its state at once
   expect(text).toMatch(/checks \d+ to \d+ common tokens on each chain, not every token/)
   expect(text).toMatch('does not read other chains yet, such as Avalanche')
   expect(await hour()).toEqual([])
+})
+
+// It approves nothing, so the bot would call it clear for ever, and the person would feel watched over.
+test('the address of a hacked contract is named as such, and not watched', async () => {
+  await say(OLD.address)
+  await say(`/start ${OLD.address}`)
+  expect(await all('subscriptions')).toEqual([])
+  expect(world.reader).not.toHaveBeenCalled()
+  expect(sent[0].reply_markup!.inline_keyboard.flat()).toEqual([{ text: 'Evidence', url: 'https://ajar-five.vercel.app/hacks/old' }])
+  for (const text of texts()) expect(text).toMatch(/hacked contract, not your wallet.*Old Hack.*Send me your own wallet/s)
 })
 
 test('old exposures come in one message at sign-up, and are not repeated by the next run', async () => {
@@ -235,13 +246,13 @@ test('a run in which no chain answers is an error', async () => {
 })
 
 test('at most 5 wallets a chat, and the same wallet only once', async () => {
-  for (let i = 1; i <= 5; i++) await say(address(i))
-  await say(address(1))
+  for (let i = 1; i <= 5; i++) await say(wallet(i))
+  await say(wallet(1))
   texts()
-  await say(address(6))
+  await say(wallet(6))
   expect(texts()[0]).toMatch('at most 5 wallets')
   expect(await all('subscriptions')).toHaveLength(5)
-  await say(address(6), 8)
+  await say(wallet(6), 8)
   expect(await all('subscriptions')).toHaveLength(6)
 })
 
@@ -262,15 +273,15 @@ test('lists wallets, and removes the one that was meant, also when the command i
 })
 
 test('two wallets that start alike are not removed together, and half a command removes nothing', async () => {
-  await say(address(1))
-  await say(address(2))
+  await say(wallet(1))
+  await say(wallet(2))
   await say('/remove_00000000')
   await say('/remove_')
   expect(await all('subscriptions')).toHaveLength(2)
   texts()
   await say('/list')
   await say(texts()[0].match(/\/remove_\w+/)![0])
-  expect(await all('subscriptions')).toMatchObject([{ wallet: address(2) }])
+  expect(await all('subscriptions')).toMatchObject([{ wallet: wallet(2) }])
 })
 
 test('deletes only what belongs to the chat', async () => {

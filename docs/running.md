@@ -34,7 +34,7 @@ If the source is down, has an entry we cannot read, or lost a hack we know, the 
 
 ## Telegram alerts
 
-A person sends the bot a wallet, or presses the button under a check. `POST /api/alerts`, with the same header as above, then checks every watched wallet once an hour. The bot writes when a hacked contract can take tokens, reminds after 24 and 72 hours while there is something to take, and says once when the approval is gone. A chain that did not answer is never reported as clear.
+A person sends the bot a wallet, or presses the button under a check. `POST /api/alerts`, with the same header as above, then checks every watched wallet once an hour. The bot writes when a hacked contract can take tokens, reminds after 24 and 72 hours while there is something to take, and says once when the approval is gone. A chain that did not answer is never reported as clear. The address of a hacked contract is refused, with a link to its hack, because it would read as clear for ever.
 
 We store the chat id, the wallet and what we sent. `/delete`, or blocking the bot, erases it.
 

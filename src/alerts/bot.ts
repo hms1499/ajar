@@ -1,11 +1,12 @@
 // Answers what people write to the bot.
 import { CHAIN_IDS } from '../chains.ts'
 import { type Db, withDb } from '../db.ts'
+import { hackOf } from '../hacks.ts'
 import { liveDataset } from '../live.ts'
 import { allow } from '../rate-limit.ts'
 import { shortAddress } from '../report.ts'
 import { INVALID_WALLET, parseWallet } from '../wallet.ts'
-import { list, removeCommand, welcome } from './messages.ts'
+import { hacked, list, removeCommand, welcome } from './messages.ts'
 import { decide, isOwner, proveAgain } from './review.ts'
 import { erase, MAX_WALLETS, remove, subscribe, tellStatus, wallets } from './subscriptions.ts'
 import { Blocked, callTelegram, type Message, send } from './telegram.ts'
@@ -77,6 +78,8 @@ async function answer(db: Db, chatId: string, text: string): Promise<Message | u
 
   const wallet = parseWallet(command === '/start' ? argument : text)
   if (!wallet) return { text: INVALID_WALLET }
+  const hack = hackOf((await liveDataset()).incidents, wallet)
+  if (hack) return hacked(hack)
   if (!mine.includes(wallet) && mine.length >= MAX_WALLETS) return { text: `You can watch at most ${MAX_WALLETS} wallets. /list shows them, with a command to remove one.` }
   await subscribe(db, chatId, wallet)
   return (await tell(db, chatId, wallet, true)) ? undefined : TOO_MANY

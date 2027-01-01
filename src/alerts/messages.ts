@@ -78,6 +78,11 @@ export const cleared = (wallet: Address, gone: { name: string; contract: Address
   text: gone.map(g => `✅ ${shortAddress(wallet)} no longer approves ${shortAddress(g.contract)} (${plain(g.name)}).`).join('\n'),
 })
 
+export const hacked = ({ slug, name }: { slug: string; name: string }): Message => ({
+  text: `This is a hacked contract, not your wallet. It belongs to the ${plain(name)}.\n\nSend me your own wallet to see if it can still take your tokens.`,
+  buttons: [[{ text: 'Evidence', url: `${SITE}/hacks/${slug}` }]],
+})
+
 export const welcome: Message = {
   text: 'Ajar tells you when a hacked contract can take tokens from your wallet.\n\nSend me a wallet address to start. I never ask you to connect a wallet, sign anything, or share a seed phrase or private key.',
 }
