@@ -225,11 +225,12 @@ export async function createScene(box: HTMLElement, place: Place, { onFrame, onL
     canvas.remove()
   }
 
-  s.day = dark() ? 0 : 1
-  s.light = home ? glow() : 0
   fit()
   // Building the shaders takes a second or more. In the background it does not freeze the page.
   await renderer.compileAsync(scene, camera)
+  // Only now, because somebody can switch the theme in that second, and from here on `themed` sees it.
+  s.day = dark() ? 0 : 1
+  s.light = home ? glow() : 0
   ready = true
   resized.observe(box)
   visible.observe(box)
