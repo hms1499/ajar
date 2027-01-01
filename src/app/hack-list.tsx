@@ -23,7 +23,7 @@ export const HackList = ({ hacks }: { hacks: Hack[] }) => (
     <ul>
       {hacks.map(h => (
         <li key={h.slug} className="border-b border-line">
-          <Link href={`/hacks/${h.slug}`} prefetch={false} className={`flex flex-wrap items-center gap-x-3 gap-y-1 px-1 py-3 transition-colors duration-instant ease-hover hover:bg-surface md:min-h-11 md:px-3 md:py-2 ${columns}`}>
+          <Link href={`/hacks/${h.slug}`} prefetch={false} className={`flex flex-wrap items-center gap-x-3 gap-y-1 px-1 py-3 transition-colors duration-instant ease-hover hover:bg-surface active:bg-fill active:shadow-sunken md:min-h-11 md:px-3 md:py-2 ${columns}`}>
             <span className="order-3 text-sm text-quiet md:order-none md:text-body">{formatDate(h.date)}</span>
             <Name>{h.name}</Name>
             <span className="order-4 md:order-none"><ChainLogos ids={h.chains} /></span>

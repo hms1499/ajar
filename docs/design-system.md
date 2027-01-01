@@ -54,6 +54,7 @@ Both themes use the same names. The page follows the visitor's system setting un
 | `line` | `#dde3e2` | `#27312f` | Dividers |
 | `edge` | `#84928f` | `#647572` | Borders of fields and buttons |
 | `fill` | `#ecf0ef` | `#1d2625` | Fields without a border, the track of a choice, and what we are waiting for |
+| `thumb` | `#ffffff` | `#33403d` | What was chosen in a choice. Lighter than its track in both themes, or it looks like a hole |
 | `brand` | `#0f5c5a` | `#7cc4be` | Main button, links, focus |
 | `ours`, `on-ours` | `#0f5c5a`, `#ffffff` | `#17413f`, `#e6ecea` | Ajar itself: the colour of the door by day and by night |
 | `hot` | `#c8321b` | `#ff7d60` | Can be taken now, and form errors |
@@ -116,6 +117,20 @@ These are all the steps there are. The number is the one in the class name: `gap
 - **Not on this scale:** the door and the words beside it, because their place comes from `door/frame.ts`, and the home page, which moves with the window (`story/story.css`).
 - **Locked.** `test/space.test.ts` reads the steps from this table and refuses any other. A new step needs a row here first.
 
+## Depth
+
+Learned from our own buttons, which a visitor can feel: **what can be pressed stands up or goes in, and where something is put in is sunk.** Everything else is flat.
+
+| Depth | Use |
+|---|---|
+| `raised` | Filled buttons |
+| `shadow-lifted` | What was chosen in a `Choice`: it stands on its track |
+| `shadow-sunken` | Fields and the track of a `Choice`, always. Icon buttons, rows of the hack list and lines of the search, only while they are pressed |
+
+- **A card is never lifted.** Panels, chain cards and approvals are there to be read. If they stood up, somebody would press them, and nothing would happen. The same goes for the buttons in a picture of a message.
+- **A row is not lifted under the mouse,** because it would lie on its neighbours. It changes its colour.
+- **Locked.** Tailwind's own shadows are switched off, and `test/space.test.ts` refuses any other.
+
 ## Buttons
 
 `text-body`, 12px corners, 44px high. The 36px ones use `text-sm`.
@@ -128,16 +143,17 @@ These are all the steps there are. The number is the one in the class name: `gap
 | `dense` | The outline, 36px on wide screens | Revoke when there is nothing to take now |
 | `danger` | Solid hot, raised, 36px on wide screens | Revoke when something can be taken now, and nothing else |
 
-- **Raised** is light on the upper edge and shade on the lower one (`raised` in `globals.css`). Only a filled button has it. It is the one place where we use a shadow, because a button is the one thing that goes in.
+- **Raised** is light on the upper edge and shade on the lower one (`raised` in `globals.css`). Only a filled button has it, so it is always the thing that stands out most.
 - **Pressed**: a raised button goes down 1.5px and its shade moves inside. An outline shrinks to 98%.
 - **Waiting**: an outline with `quiet` words, whatever it was before, so a button that cannot be pressed never looks like one that can.
 - Labels are one to three words, in sentence case.
 - An arrow means "go on" and slides 3px on hover. A diagonal arrow means the button leaves our site.
+- An icon button is flat, has `fill` under the mouse, and goes in when it is pressed.
 - A text link is `link`: sentence case, brand coloured and underlined. On a line of its own it is `linkAlone`: 44px high, so a finger can hit it.
 
 ## Fields
 
-- 44px high, 12px corners, a magnifying glass on the left. While someone types, a 2px `ink` line stands inside the edge, so nothing moves.
+- 44px high, 12px corners, a magnifying glass on the left. Sunk into the page, so the button inside the wallet field stands out more. While someone types, a 2px `ink` line stands inside the edge, so nothing moves.
 - `field` is a filter: `fill`, and no border. Its words stand in it, and its label is there for screen readers.
 - `fieldBox` is the wallet field: `ground` with an `edge` border, and the button inside. Its name stands in it, and its label is there for screen readers. What is typed is in mono. Under it, except on a result, are one note and the logos of the chains we read. It has a border because it is the one thing we ask for, and because it stands on the wall.
 
@@ -152,7 +168,7 @@ These are all the steps there are. The number is the one in the class name: `gap
 ## Layout
 
 - Content is at most 1280px wide, with 20px at the sides on phones and 24px above that.
-- Lines, not shadows, separate things. Only a filled button has a shadow.
+- Lines, not shadows, separate things. A shadow is for what a hand does ("Depth").
 - Below 1024px, tables become stacked rows with every value still visible. Nothing scrolls sideways.
 - On `/` the wall is as high as the window, or higher when its text needs that. What is inside stands in the middle of the window.
 - The first screen asks one question in two lines, says in one line what we check, and has the field. We check common tokens and not every token, so the line says "common". It has one button and two links under it: an example result, and "See a real hack", which leads through the door. The second one says that the page goes on, so it is there on every window in which the door can be walked through.
@@ -194,7 +210,7 @@ All of them are in `ui.tsx`. A page may give them a place (`className` with a wi
 | `Section` | A heading and what belongs to it |
 | `ChainPanel` | One chain in a row of six: under a result and on `/status` |
 | `Row` | One thing in a list, with a border of its own in the colour of its tone |
-| `Choice` | One of a few, such as the chain on `/hacks`. The light part slides to what was chosen. Below 1024px an option with a logo shows only the logo |
+| `Choice` | One of a few, such as the chain on `/hacks`. The part that stands up slides to what was chosen. Below 1024px an option with a logo shows only the logo |
 | `Skeleton` | Stands where an answer will be, with the same size |
 
 A panel has one of four tones, and the tone always means the same:
@@ -261,7 +277,7 @@ These are all the times and curves there are. `test/motion.test.ts` refuses any 
 | Hover | Colour, instant | Shows what can be pressed |
 | Press | Goes in, instant | Shows that the press arrived |
 | Arrow | 3px, fast | Points at the next step |
-| Choice | The light part slides, fast | Shows what changed, and from what |
+| Choice | The part that stands up slides, fast | Shows what changed, and from what |
 | More text | Opens in base, closes in fast. The arrow turns over | Shows where the text came from |
 | Search | Rises 8px and opens in base, closes in fast | It answers a key, so it can be typed into at once |
 | A hack that was pressed | Its name fades in and out like `Skeleton`, until its page is there | On a slow line nothing else says that the press arrived |

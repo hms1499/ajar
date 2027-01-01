@@ -17,7 +17,7 @@ export const button = {
 }
 // A picture of a button in a chat, which cannot be pressed.
 export const chatButton = 'grid min-h-9 place-items-center rounded-lg bg-fill px-3 text-sm text-brand'
-export const iconButton = 'grid size-11 cursor-pointer place-items-center rounded-xl text-quiet transition-colors duration-instant ease-hover hover:bg-fill hover:text-ink'
+export const iconButton = 'grid size-11 cursor-pointer place-items-center rounded-xl text-quiet transition-colors duration-instant ease-hover hover:bg-fill hover:text-ink active:bg-fill active:shadow-sunken active:*:translate-y-px'
 export const link = 'group text-brand underline decoration-current/40 decoration-1 underline-offset-5 transition-colors duration-instant ease-hover hover:text-brand-hover hover:decoration-current'
 // A link on a line of its own is as high as a button, so a finger can hit it.
 export const linkAlone = `${link} inline-flex min-h-11 cursor-pointer items-center gap-2`
@@ -25,8 +25,8 @@ export const navLink = 'flex min-h-11 items-center text-quiet transition-colors 
 export const label = 'text-sm text-quiet'
 // Only for what is compared letter by letter or typed: addresses and commands.
 export const mono = 'font-mono text-code'
-// A field is a box with an icon and an input in it. The line of the one that is being typed in is drawn inside, so nothing moves.
-const box = 'flex items-center rounded-xl outline-0 -outline-offset-1 outline-ink has-[input:focus-visible]:outline-2'
+// A field is a box with an icon and an input in it. It is sunk into the page, because something is put in. The line of the one that is being typed in is drawn inside, so nothing moves.
+const box = 'flex items-center rounded-xl shadow-sunken outline-0 -outline-offset-1 outline-ink has-[input:focus-visible]:outline-2'
 export const field = `${box} h-11 bg-fill pl-4`
 // The wallet field has a border too: it is the one thing we ask for, and it stands on the wall.
 export const fieldBox = `${box} border bg-ground p-1 transition-colors duration-instant ease-hover`
@@ -35,7 +35,7 @@ export const input = 'h-11 min-w-0 flex-1 bg-transparent px-3 text-ellipsis outl
 // The one window that opens over a page. How it comes in is in globals.css.
 export const sheet = 'mx-auto mt-5 w-[calc(100%-2.5rem)] max-w-[620px] rounded-xl border border-edge bg-ground text-ink sm:mt-16'
 // A line in it that can be chosen with the arrows or the mouse, with one mark for both.
-export const option = 'flex min-h-11 w-full cursor-pointer items-center justify-between gap-4 rounded-lg px-3 text-left aria-selected:bg-fill'
+export const option = 'flex min-h-11 w-full cursor-pointer items-center justify-between gap-4 rounded-lg px-3 text-left active:bg-fill active:shadow-sunken aria-selected:bg-fill'
 // Where text starts: at the sides of the page, and in every panel.
 export const inset = 'px-5 sm:px-6'
 export const page = `mx-auto w-full max-w-[1328px] grow ${inset}`

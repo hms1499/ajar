@@ -23,6 +23,20 @@ test('pages use only the spaces of the design system', () => {
   }
 })
 
+// What can be pressed stands up or goes in, and where something is put in is sunk. A shadow on a card would say that it can be pressed.
+test('there are only the depths of the design system, and only in the shared files', () => {
+  const css = readFileSync('src/app/globals.css', 'utf8')
+  const rules = readFileSync('docs/design-system.md', 'utf8')
+  const depths = [...css.matchAll(/--shadow-([a-z]+): /g)].map(m => m[1])
+  expect(depths).toEqual(['lifted', 'sunken'])
+  for (const depth of depths) expect(rules).toContain(`\`shadow-${depth}\``)
+  for (const file of files) {
+    const used = readFileSync(file, 'utf8').match(/(?<![\w-])(shadow-[\w[\]-]+|raised)(?![\w-])/g) ?? []
+    const allowed = ['src/app/ui.tsx', 'src/app/styles.ts'].includes(file) ? ['shadow-lifted', 'shadow-sunken', 'raised'] : file === 'src/app/hack-list.tsx' ? ['shadow-sunken'] : []
+    expect(used.filter(u => !allowed.includes(u)), file).toEqual([])
+  }
+})
+
 test('panels, buttons and fields come from the shared files, and corners from the design system', () => {
   for (const file of files) {
     const corners = readFileSync(file, 'utf8').match(/(?<![\w-])rounded(-[\w[\]().%]+)*/g) ?? []

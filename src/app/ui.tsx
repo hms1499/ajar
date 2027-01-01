@@ -84,13 +84,13 @@ export const Skeleton = ({ className }: { className: string }) => <span aria-hid
 
 type Option = { value: string; name: string; mark?: ReactNode }
 
-// One of a few. The options are equally wide, so the light one can slide to the next. Below 1024px an option with a mark shows only that.
+// One of a few. The options are equally wide, so the one that stands up can slide to the next. Its border is for forced colours, where there are no shadows. Below 1024px an option with a mark shows only that.
 export function Choice({ label, options, value, onChange }: { label: string; options: Option[]; value: string; onChange: (value: string) => void }) {
   const width = `calc((100% - 0.5rem) / ${options.length})`
   return (
-    <fieldset className="relative flex max-w-full rounded-xl bg-fill px-1 max-sm:w-full">
+    <fieldset className="relative flex max-w-full rounded-xl bg-fill px-1 shadow-sunken max-sm:w-full">
       <legend className="sr-only">{label}</legend>
-      <span aria-hidden="true" className="absolute inset-y-1 left-1 rounded-lg border border-line bg-ground transition-transform duration-fast ease-move" style={{ width, transform: `translateX(${options.findIndex(o => o.value === value) * 100}%)` }} />
+      <span aria-hidden="true" className="absolute inset-y-1 left-1 rounded-lg border border-transparent bg-thumb shadow-lifted transition-transform duration-fast ease-move" style={{ width, transform: `translateX(${options.findIndex(o => o.value === value) * 100}%)` }} />
       {options.map(o => (
         <label key={o.value} title={o.name} className="relative flex h-11 min-w-10 flex-1 basis-0 cursor-pointer items-center justify-center gap-2 rounded-lg px-1 text-sm whitespace-nowrap text-quiet outline-offset-2 outline-brand transition-colors duration-instant ease-hover hover:text-ink has-checked:text-ink has-focus-visible:outline-2 lg:min-w-31">
           <input type="radio" name={label} value={o.value} checked={o.value === value} onChange={() => onChange(o.value)} className="sr-only" />

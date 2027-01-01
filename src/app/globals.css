@@ -22,6 +22,9 @@
   --hot-tint: #fbede9;
   --warn-tint: #faf0cf;
   --fill: #ecf0ef;
+  --thumb: #fff;
+  --lifted: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -2px 0 rgb(20 32 31 / 0.09), 0 1px 2px rgb(20 32 31 / 0.2);
+  --sunken: inset 0 1px 2px rgb(20 32 31 / 0.16), inset 0 0 0 1px rgb(20 32 31 / 0.04);
   --cell-off: #e6ebea;
   --cell-on: #14201f;
   --cell-done: #9fb0ae;
@@ -47,6 +50,9 @@
   --hot-tint: #291814;
   --warn-tint: #2b2512;
   --fill: #1d2625;
+  --thumb: #33403d;
+  --lifted: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -2px 0 rgb(0 0 0 / 0.22), 0 1px 2px rgb(0 0 0 / 0.4);
+  --sunken: inset 0 1px 3px rgb(0 0 0 / 0.55), inset 0 -1px 0 rgb(255 255 255 / 0.05);
   --cell-off: #1d2625;
   --cell-on: #c9d4d1;
   --cell-done: #4c5c59;
@@ -74,6 +80,7 @@
   --color-hot-tint: var(--hot-tint);
   --color-warn-tint: var(--warn-tint);
   --color-fill: var(--fill);
+  --color-thumb: var(--thumb);
   --color-cell-off: var(--cell-off);
   --color-cell-on: var(--cell-on);
   --color-cell-done: var(--cell-done);
@@ -119,6 +126,11 @@
   --radius-sm: 0.25rem;
   --radius-lg: 0.5rem;
   --radius-xl: 0.75rem;
+
+  /* And only these depths, beside `raised` of the filled buttons. */
+  --shadow-*: initial;
+  --shadow-lifted: var(--lifted);
+  --shadow-sunken: var(--sunken);
 
   /* And only these times and curves. The door has its own, because it has weight. */
   --ease-*: initial;
