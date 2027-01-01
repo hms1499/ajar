@@ -1,6 +1,6 @@
 import type { Address } from 'viem'
 import { expect, test } from 'vitest'
-import { findHacks, toHacks } from '../src/hacks.ts'
+import { findHacks, readFilter, toHacks, writeFilter } from '../src/hacks.ts'
 
 const address: Address = '0x6F5587E191C8b222F634C78111F97c4851663ba4'
 const incident = (slug: string, date: string, chainIds: (1 | 8453)[]) => ({
@@ -21,4 +21,13 @@ test('the list can be narrowed by a part of the name, by a chain, or by both', (
   expect(names('', 8453)).toEqual(['Velo', 'Swap0x Hack'])
   expect(names('swap', 1)).toEqual(['SushiSwap Hack'])
   expect(names('nothing')).toEqual([])
+})
+
+test('what is chosen on the list stands in the address, and comes back from it', () => {
+  for (const filter of [{ name: '' }, { name: 'magic eden / limit' }, { name: 'a&b#c', chain: 56 as const }, { name: '', chain: 8453 as const }]) {
+    expect(readFilter(writeFilter(filter))).toEqual({ chain: undefined, ...filter })
+  }
+  expect(writeFilter({ name: ' ' })).toBe('')
+  expect(writeFilter({ name: 'velo', chain: 56 })).toMatch(/^#/) // after #, because somebody can paste a wallet here
+  expect(readFilter('#chain=999')).toEqual({ name: '', chain: undefined }) // an address can come from anybody
 })

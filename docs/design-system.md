@@ -177,11 +177,11 @@ Every state a visitor can be in has an address, so Back, reload and a copied lin
 |---|---|
 | `/` | Am I exposed? |
 | `/check#0x…`, `/check#example` | What is open in this wallet, and how do I close it? |
-| `/hacks`, `/hacks/[slug]` | What happened, and does it concern me? |
+| `/hacks`, `/hacks/[slug]` | What happened, and does it concern me? What is chosen on the list stands after `#`: `/hacks#find=finance&chain=1` |
 | `/alerts` | How do I hear about the next one, and is this bot real? |
 | `/status` | Do the subnets work? |
 
-The wallet stands after `#`, because a browser never sends that part to a server. Never put a wallet into a path or a query. `/incidents/…` was the address of a hack until December 2026, and redirects for good.
+The wallet stands after `#`, because a browser never sends that part to a server. Never put a wallet into a path or a query. What somebody types into a filter is after `#` too, because it can be a wallet. `/incidents/…` was the address of a hack until December 2026, and redirects for good.
 
 ## Shared components
 
@@ -234,7 +234,7 @@ From `styles.ts`: `button`, `iconButton`, `link`, `linkAlone`, `field`, `fieldBo
 | Hack matrix | `matrix.tsx` | One column per hack, one row per chain: reading, done, unknown, open. It stands under "What we checked", with what we did not check. That is open while the chains answer, and shuts when all have, so the result leads |
 | Page of a hack | `hacks/[slug]/page.tsx` | Four figures, then the question that matters to a visitor with the wallet field, then what happened and the sources. Of the contracts on a chain ten are shown, and the rest open on request |
 | Hack list | `hack-list.tsx` | Table on wide screens, stacked rows on phones. The names of the columns stay in view |
-| Hack search | `hack-search.tsx` | All, some, none, and the chain in words, because on phones the choice shows only logos. Narrows the list by name and chain. An empty answer never says that a project was not hacked |
+| Hack search | `hack-search.tsx` | All, some, none, and the chain in words, because on phones the choice shows only logos. Narrows the list by name and chain. An empty answer never says that a project was not hacked, and has one button that shows all again |
 | Whose result it is | `checker.tsx` | The whole address under the verdict, with Copy, below 1280px, where the field above cuts it. From 1280px up the field shows all of it |
 | Service panel | `status/service.tsx` | Asking, working, or a dashed border with the reason. A full dot answers, an empty one does not or we do not know, and the word beside it says which. Never red: red is for exposure. blockmachine has the whole width and its figures in a row (`Figures`), the other three stand side by side with theirs in a list |
 | Theme toggle | `theme-toggle.tsx` | Follows the system until used |
@@ -262,6 +262,7 @@ These are all the times and curves there are. `test/motion.test.ts` refuses any 
 | Arrow | 3px, fast | Points at the next step |
 | Choice | The light part slides, fast | Shows what changed, and from what |
 | More text | Opens in base, closes in fast. The arrow turns over | Shows where the text came from |
+| A hack that was pressed | Its name fades in and out like `Skeleton`, until its page is there | On a slow line nothing else says that the press arrived |
 | Door | Swings on its hinge, passes its goal a little, and bumps on the frame | It has weight |
 | Going through the door | Follows the scroll, over two heights of the window. First the door opens and its light goes on, then the camera goes in. The words inside come in two beats and make room for the story, over 0.9 more. At the end of the story the same way leads back out, over 1.8. Scrolling up runs all of it back. A link in or out is a walk too, of about a second | It has no clock, so nobody waits for it |
 | The story | Follows the scroll, over four and a half heights of the window: the light, the coins, the phone and the sentences (`story/story.ts`). It stays in the window with `position: sticky`, so the page keeps its own speed. | The hand tells the story. Nothing plays by itself |
